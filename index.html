@@ -1297,6 +1297,50 @@ html[dir="ltr"][data-theme="xmas"] .pcard .avatar::before { transform: scaleX(-1
 .kb-ball { position: relative; font-size: 3.2rem; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); animation: kbBounce 1.6s ease-in-out infinite; }
 @keyframes kbBounce { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-10px) rotate(-20deg); } }
 .kora-hub { padding-bottom: 30px; }
+/* ===== الرياضة: كارت الكورة وكارت البلياردو في الرئيسية ===== */
+.sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.sp-card { all: unset; box-sizing: border-box; position: relative; overflow: hidden; display: grid; align-content: end; gap: 3px; min-height: 128px; padding: 14px 14px 13px; border-radius: 22px; cursor: pointer; color: #fff; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.sp-card:active { transform: scale(.97); }
+.sp-card b { position: relative; font-family: var(--display); font-weight: 400; font-size: 1.3rem; line-height: 1.1; }
+.sp-card small { position: relative; font-size: .74rem; opacity: .88; line-height: 1.35; }
+.sp-card .sp-ic { position: absolute; top: 10px; inset-inline-end: 10px; font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+.sp-card .kb-new { top: 12px; inset-inline-start: 12px; }
+.sp-kora { background: radial-gradient(120% 120% at 85% 128%, #2fbf5b 0 33%, transparent 34%), linear-gradient(160deg, #0b1636, #1d2b5a 60%, #13365a); }
+.sp-kora .sp-ic { animation: kbBounce 1.6s ease-in-out infinite; }
+.sp-pool { background: radial-gradient(80% 60% at 30% 20%, rgba(255, 255, 255, .14), transparent 60%), radial-gradient(130% 120% at 50% 40%, #1f8f57, #0b4429 75%); box-shadow: 0 14px 28px -16px rgba(0, 0, 0, .7), inset 0 0 0 5px #5a2e14, inset 0 0 0 6.5px rgba(255, 220, 170, .3); }
+.sp-pool .sp-ic { top: 12px; inset-inline-end: 12px; animation: spRoll 3.4s ease-in-out infinite; }
+@keyframes spRoll { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-30deg) translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .sp-card .sp-ic { animation: none; } }
+/* ===== البلياردو: الشيت والعصيان ===== */
+.ph-top { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.ph-top h2 { margin: 0; }
+.ph-top .hint { margin: 2px 0 0; }
+.ph-top .coin-chip { margin-inline-start: auto; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); }
+.ph-ball { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; background: radial-gradient(circle at 50% 45%, #1f8f57, #0b4429); box-shadow: inset 0 0 0 3px #5a2e14; }
+.ph-lv button b { font-size: .95rem; }
+.ph-lv button small { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; color: #c9971c; opacity: 1; }
+.ph-lv button small svg { width: 11px; height: 11px; }
+.ph-felts { display: flex; flex-wrap: wrap; gap: 10px; }
+.ph-felt { all: unset; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 3px #5a2e14, 0 3px 8px rgba(0, 0, 0, .25); -webkit-tap-highlight-color: transparent; }
+.ph-felt[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #5a2e14, 0 0 0 3px var(--surface), 0 0 0 5.5px var(--accent); }
+.ph-cue { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--surface-2); }
+.ph-cue .pq-stick { flex: 1; }
+.ph-cue b { font-size: .95rem; white-space: nowrap; }
+.ph-cue .btn { padding: 8px 14px; font-size: .85rem; }
+.pq-stick { height: 10px; border-radius: 5px; min-width: 60px; box-shadow: 0 2px 4px rgba(0, 0, 0, .3); }
+.pq-list { display: grid; gap: 10px; margin: 6px 0 4px; }
+.pq { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 12px; border-radius: 18px; background: var(--surface-2); }
+.pq.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+.pq .pq-stick { grid-column: 1 / -1; height: 12px; }
+.pq-name { display: grid; gap: 6px; min-width: 0; }
+.pq-name b { font-size: 1rem; }
+.pq-st { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font-size: .74rem; color: var(--ink-2); }
+.pq-bar { display: flex; gap: 3px; }
+.pq-bar i { width: 16px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.pq-bar i.on { background: #f2b632; }
+.pq .btn { padding: 9px 14px; font-size: .88rem; white-space: nowrap; }
+.pq .btn svg { width: 14px; height: 14px; vertical-align: -2px; }
+.ph-how { margin: 0; padding-inline-start: 20px; display: grid; gap: 7px; font-size: .9rem; line-height: 1.5; }
 .kora-hub .gbar { padding: 10px 12px; }
 .kh-title { flex: 1; font-size: 1.15rem; }
 #kh-body { padding: 0 16px; display: grid; gap: 12px; }
@@ -2700,6 +2744,11 @@ var FIREBASE_CONFIG = {
       g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
       o.connect(g); g.connect(sfx); o.start(t); o.stop(t + 0.14);
     },
+    clack: function (t, v) { noiseHit(t, 3600, 7, 0.55 * v + 0.02, 0.022, sfx); ping(t, 2500, 0.1 * v + 0.01, 0.025, 'triangle'); },
+    cue: function (t, v) { noiseHit(t, 1700, 2.5, 0.22 + 0.3 * v, 0.035, sfx); ping(t, 420, 0.05 + 0.05 * v, 0.06, 'triangle'); },
+    cushion: function (t, v) { noiseHit(t, 260, 1.1, 0.4 * v + 0.02, 0.09, sfx); },
+    pocket: function (t) { noiseHit(t, 700, 1.6, 0.35, 0.08, sfx); ping(t + 0.04, 150, 0.18, 0.2); noiseHit(t + 0.11, 1200, 3, 0.16, 0.05, sfx); },
+    foul: function (t) { ping(t, 220, 0.1, 0.22, 'sawtooth'); ping(t + 0.16, 165, 0.08, 0.26, 'sawtooth'); },
     win: function (t) { [293.66, 369.99, 440, 587.33, 739.99].forEach(function (f, i) { pluck(f, t + i * 0.11, 0.13, sfx, 1.6); }); },
     lose: function (t) { [440, 369.99, 311.13].forEach(function (f, i) { pluck(f, t + i * 0.22, 0.1, sfx, 1.6); }); }
   };
@@ -2710,9 +2759,9 @@ var FIREBASE_CONFIG = {
     if (c.state === 'suspended') c.resume();
     if (on.music) startMusic();
   }
-  function play(name) {
+  function play(name, v) {
     if (!on.sfx || !ctx || ctx.state !== 'running' || !FX[name]) return;
-    try { FX[name](ctx.currentTime); } catch (e) { /* صوت فشل، مش مشكلة */ }
+    try { FX[name](ctx.currentTime, v == null ? 1 : Math.max(0, Math.min(1, v))); } catch (e) { /* صوت فشل، مش مشكلة */ }
   }
   function setMusic(v) { on.music = !!v; if (on.music) { if (ctx) startMusic(); } else stopMusic(); }
   function setSfx(v) { on.sfx = !!v; if (sfx) sfx.gain.value = on.sfx ? 0.8 : 0; }
@@ -2771,7 +2820,7 @@ function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } c
 var L = {
   ar: {
     tagline: 'طاولة ودومنة وصحاب',
-    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: '1 ضد 1 · أساطير · قوى خاصة', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['◀ ▶ للحركة، ⤒ للنطّ، 👟 للشوطة', 'العدّاد اللي جنب النتيجة بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'تقدر تخبط اللي قدامك بالشوطة لو جنبك', 'الكوينز من الماتشات بترقّي لعيبك أو تشتري أسطورة', 'لف الموبايل بالعرض… ولو الدوران مقفول اللعبة بتلف لوحدها'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
+    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', sportsSec: 'الرياضة 🏆', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: '1 ضد 1 · أساطير · قوى خاصة', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['◀ ▶ للحركة، ⤒ للنطّ، 👟 للشوطة', 'العدّاد اللي جنب النتيجة بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'تقدر تخبط اللي قدامك بالشوطة لو جنبك', 'الكوينز من الماتشات بترقّي لعيبك أو تشتري أسطورة', 'لف الموبايل بالعرض… ولو الدوران مقفول اللعبة بتلف لوحدها'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
     askName: 'نناديك بإيه؟', namePh: 'اكتب اسمك', needName: 'اكتب اسمك الأول', pickAvatar: 'اختار شكلك', start: 'يلا بينا',
     hi: 'أهلاً يا {name}', homeQ: 'هتلعب إيه النهارده؟',
     tawla: 'الطاولة', domino: 'الدومنة', ludo: 'لودو',
@@ -2907,7 +2956,7 @@ var L = {
   },
   en: {
     tagline: 'Tawla, domino and friends',
-    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: '1v1 · Legends · Super powers', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['◀ ▶ to move, ⤒ to jump, 👟 to shoot', 'The meter by the score fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'Your kick can knock the opponent back', 'Coins from matches upgrade your player or buy a legend', 'Turn your phone sideways… if rotation is locked, the game turns itself'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
+    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', sportsSec: 'Sports 🏆', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: '1v1 · Legends · Super powers', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['◀ ▶ to move, ⤒ to jump, 👟 to shoot', 'The meter by the score fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'Your kick can knock the opponent back', 'Coins from matches upgrade your player or buy a legend', 'Turn your phone sideways… if rotation is locked, the game turns itself'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
     askName: 'What should we call you?', namePh: 'Your name', needName: 'Type your name first', pickAvatar: 'Pick your look', start: 'Let’s go',
     hi: 'Hi {name}', homeQ: 'What are we playing today?',
     tawla: 'Tawla', domino: 'Domino', ludo: 'Ludo',
@@ -3057,7 +3106,7 @@ function applyLang() {
 
 var AVATARS = ['😎', '🧔🏽', '👩🏽', '🧕🏽', '👨🏽‍🦱', '🦁', '🐪', '🦅'];
 var SKINS = ['sadaf', 'khayamiya', 'neon', 'marble', 'pharaoh'];
-var APP_VER = '2.2.0';
+var APP_VER = '2.3.0';
 var BOTS = [{ k: 0, av: '🧑🏽' }, { k: 1, av: '👴🏽' }, { k: 2, av: '🧔🏽' }, { k: 3, av: '👵🏽' }];
 function botsFor(level, count) {
   var first = { easy: 0, medium: 1, hard: 2 }[level] || 0;
@@ -3349,10 +3398,9 @@ function koraLevel(n) {
 }
 function koraSfx(n) { try { Snd.play({ kick: 'hit', head: 'pop', post: 'tile', whistle: 'card', tackle: 'hit', super: 'dice', goal: 'win' }[n] || 'tap'); } catch (e) { } }
 function koraBannerHTML() {
-  return '<h3 class="hx-h">' + t('koraSec') + '</h3>' +
-    '<button type="button" class="kora-ban" id="h-kora"><span class="kb-lights" aria-hidden="true"></span>' +
-    '<span class="kb-txt"><b>' + t('koraT') + '</b><small>' + t('koraBanSub') + '</small></span>' +
-    '<span class="kb-new">' + t('koraNew') + '</span><span class="kb-ball" aria-hidden="true">⚽</span></button>';
+  return '<h3 class="hx-h">' + t('sportsSec') + '</h3><div class="sp-grid">' +
+    '<button type="button" class="sp-card sp-kora" id="h-kora"><span class="sp-ic" aria-hidden="true">⚽</span><b>' + t('koraT') + '</b><small>' + t('koraBanSub') + '</small></button>' +
+    '<button type="button" class="sp-card sp-pool" id="h-pool"><span class="kb-new">' + t('koraNew') + '</span><span class="sp-ic" aria-hidden="true">🎱</span><b>' + t('poolT') + '</b><small>' + t('poolBanSub') + '</small></button></div>';
 }
 var koraRoot = null;
 function openKora() {
@@ -3525,6 +3573,126 @@ function koraResult(cfg, r) {
   });
 }
 
+/* ----- بلياردو 8: الشيت والعصيان والنتيجة (المحرك في pool.js) ----- */
+var POOL_REWARD = [30, 50, 80, 120], POOL_CUE_PRICE = { classic: 0, nile: 800, pharaoh: 2000, storm: 3500, legend: 6000 };
+var FELT_HEX = { green: '#1d7d4c', wine: '#8a2d44', navy: '#24548f', sand: '#a8803f', noir: '#3a3a44', royal: '#5f3a9c' }, poolLoading = null;
+function PS() {
+  if (!S.pool) S.pool = { cues: ['classic'], cue: 'classic', lvl: 1, mode: 'ai', games: 0 };
+  var p = S.pool; if (!p.cues || p.cues.indexOf('classic') < 0) p.cues = ['classic'].concat(p.cues || []);
+  if (p.cues.indexOf(p.cue) < 0) p.cue = 'classic';
+  if (!p.felt || !ownsFelt(p.felt)) p.felt = ownsFelt(S.felt) ? (S.felt || 'green') : 'green';
+  return p;
+}
+function loadPool() {
+  if (window.Pool) return Promise.resolve(window.Pool);
+  if (poolLoading) return poolLoading;
+  poolLoading = new Promise(function (res, rej) {
+    var s = document.createElement('script'); s.src = 'pool.js?v=' + APP_VER;
+    s.onload = function () { window.Pool ? res(window.Pool) : rej(new Error('pool')); };
+    s.onerror = function () { poolLoading = null; rej(new Error('pool')); };
+    document.head.appendChild(s);
+  });
+  return poolLoading;
+}
+function poolCueName(id) { var n = t('poolCueN'); return (n && n[id]) || id; }
+function poolStick(id) {
+  var L = window.Pool.CUES[id].look;
+  return '<div class="pq-stick" style="background:linear-gradient(90deg,#2f6db5 0 2%,#f7f2e6 2% 6%,' + L[0] + ' 6%,' + L[1] + ' 48%,' + L[4] + ' 48% 50%,' + L[2] + ' 50% 74%,#151515 74% 88%,' + L[3] + ' 88%)"></div>';
+}
+function poolSheetHTML() {
+  var p = PS(), st = (S.stats && S.stats.pool) || { w: 0, p: 0 };
+  var rec = st.p ? t('poolRecord', { w: st.w, l: st.p - st.w }) : t('poolNoRecord');
+  var lv = t('poolLvl').map(function (n, i) { return [i, '<b>' + n + '</b><small>' + ICON.coin + POOL_REWARD[i] + '</small>']; });
+  var felts = Object.keys(FELTS).filter(ownsFelt).map(function (k) { return '<button type="button" class="ph-felt" data-pfelt="' + k + '" aria-pressed="' + (p.felt === k) + '" aria-label="' + t('ft_' + k) + '" style="background:radial-gradient(circle at 40% 35%,' + FELT_HEX[k] + ',' + FELT_HEX[k] + 'aa 70%,#0008)"></button>'; }).join('');
+  var more = Object.keys(FELTS).some(function (k) { return !ownsFelt(k); }) ? '<p class="hint">' + t('poolMoreFelts') + '</p>' : '';
+  return '<div class="ph"><div class="ph-top"><span class="ph-ball" aria-hidden="true">🎱</span><div><h2>' + t('poolT') + '</h2><p class="hint">' + rec + '</p></div>' + coinChip() + '</div>' +
+    field(t('poolMode'), segHTML('mode', [['ai', t('poolVsCpu')], ['local', t('poolLocal')]], p.mode)) +
+    '<div id="ph-lvl"' + (p.mode === 'local' ? ' hidden' : '') + '>' + field(t('poolLevel'), segHTML('lvl', lv, p.lvl).replace('class="seg"', 'class="seg ph-lv"')) + '</div>' +
+    field(t('poolTable'), '<div class="ph-felts">' + felts + '</div>', more) +
+    field(t('poolCue'), '<div class="ph-cue">' + poolStick(p.cue) + '<b>' + poolCueName(p.cue) + '</b><button type="button" class="btn plain" data-cues>' + t('poolChange') + '</button></div>') +
+    '<button type="button" class="btn plain sm wide" data-how>' + t('poolHow') + '</button>' +
+    '<button type="button" class="btn cta" data-go>' + t('poolGo') + '</button></div>';
+}
+function openPool() {
+  loadPool().then(function () {
+    if (current) { current.destroy(); current = null; }
+    setInGame(false);
+    var w = openSheet(poolSheetHTML()), p = PS();
+    bindSeg(w, function (k, v) {
+      if (k === 'mode') { p.mode = v; $('#ph-lvl', w).hidden = v === 'local'; }
+      if (k === 'lvl') p.lvl = +v;
+      save();
+    });
+    w.addEventListener('click', function (ev) {
+      var f = ev.target.closest('[data-pfelt]');
+      if (f) { p.felt = f.getAttribute('data-pfelt'); save(); Snd.play('tap'); $$('[data-pfelt]', w).forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); }); return; }
+      if (ev.target.closest('[data-cues]')) { Snd.play('tap'); openPoolCues(w); return; }
+      if (ev.target.closest('[data-how]')) { Snd.play('tap'); openSheet('<h2>' + t('poolHow') + '</h2><ol class="ph-how">' + t('poolHowSteps').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><button type="button" class="btn cta" data-ok style="margin-top:16px">' + t('koraGotIt') + '</button>').addEventListener('click', function (e) { if (e.target.closest('[data-ok]')) closeSheet(e.currentTarget); }); return; }
+      if (ev.target.closest('[data-go]')) { Snd.play('tap'); closeSheet(w); poolPlay({ mode: p.mode, lvl: p.lvl, felt: p.felt }); }
+    });
+  }).catch(function () { toast(t('poolLoadErr')); });
+}
+function openPoolCues(hub) {
+  var p = PS(), Pl = window.Pool;
+  var list = function () {
+    return Object.keys(POOL_CUE_PRICE).map(function (id) {
+      var c = Pl.CUES[id], own = p.cues.indexOf(id) >= 0, sel = p.cue === id;
+      var bar = function (n) { var h = ''; for (var i = 1; i <= 5; i++) h += '<i class="' + (i <= n ? 'on' : '') + '"></i>'; return '<span class="pq-bar">' + h + '</span>'; };
+      var btn = sel ? '<button type="button" class="btn plain" disabled>' + t('poolInUse') + '</button>'
+        : own ? '<button type="button" class="btn plain" data-use="' + id + '">' + t('poolUse') + '</button>'
+        : '<button type="button" class="btn cta" data-buy="' + id + '">' + ICON.coin + ' ' + POOL_CUE_PRICE[id] + '</button>';
+      return '<div class="pq' + (sel ? ' sel' : '') + '">' + poolStick(id) + '<div class="pq-name"><b>' + poolCueName(id) + '</b><div class="pq-st">' +
+        '<span>' + t('poolAim') + '</span>' + bar(c.aim) + '<span>' + t('poolPower') + '</span>' + bar(c.power) + '<span>' + t('poolSpin') + '</span>' + bar(c.spin) + '</div></div>' + btn + '</div>';
+    }).join('');
+  };
+  var w = openSheet('<div class="ph-top"><h2>' + t('poolCues') + '</h2>' + coinChip() + '</div><p class="hint" style="margin:-6px 0 10px">' + t('poolCuesSub') + '</p><div class="pq-list">' + list() + '</div>');
+  var refresh = function () {
+    $('.pq-list', w).innerHTML = list(); paintCoins();
+    if (hub && hub.isConnected) { var box = $('.ph-cue', hub); if (box) box.innerHTML = poolStick(p.cue) + '<b>' + poolCueName(p.cue) + '</b><button type="button" class="btn plain" data-cues>' + t('poolChange') + '</button>'; }
+  };
+  w.addEventListener('click', function (ev) {
+    var u = ev.target.closest('[data-use]'), b = ev.target.closest('[data-buy]');
+    if (u) { p.cue = u.getAttribute('data-use'); save(); Snd.play('tap'); refresh(); }
+    if (b) {
+      var id = b.getAttribute('data-buy'), price = POOL_CUE_PRICE[id];
+      if (coins() < price) { Snd.play('tap'); toast(t('poolNeed', { n: price - coins() })); return; }
+      S.coins = coins() - price; p.cues.push(id); p.cue = id; save(); Snd.play('win'); toast(t('poolBought')); refresh();
+    }
+  });
+}
+function poolPlay(cfg) {
+  loadPool().then(function (Pl) {
+    if (current) { current.destroy(); current = null; }
+    var p = PS(), m = null, lvl = Math.max(0, Math.min(3, cfg.lvl | 0));
+    setInGame(true);
+    var done = function () { if (m) m.destroy(); m = null; current = null; setInGame(false); };
+    current = { destroy: done, onLeave: function () { done(); openPool(); }, onBack: function () { return !!(m && m.back()); } };
+    m = Pl.start({ mount: document.body, mode: cfg.mode, ai: lvl, lang: S.lang, felt: FELT_HEX[cfg.felt] || FELT_HEX.green, cue: p.cue, first: (p.games || 0) % 2,
+      n1: S.name || t('you'), av1: S.avatar || '🙂', n2: cfg.mode === 'local' ? t('poolP2') : t('poolCpu', { l: t('poolLvl')[lvl] }),
+      sfx: function (n, v) { Snd.play(n, v); }, buzz: buzz, onExit: function () { confirmLeave(); },
+      onEnd: function (r) { done(); poolResult(cfg, r); } });
+  }).catch(function () { toast(t('poolLoadErr')); });
+}
+function poolResult(cfg, r) {
+  var p = PS(), local = cfg.mode === 'local', won = r.winner === 0, lvl = Math.max(0, Math.min(3, cfg.lvl | 0)), gain = 0;
+  p.games = (p.games || 0) + 1;
+  if (!local) {
+    S.stats = S.stats || {}; var st = S.stats.pool || (S.stats.pool = { w: 0, p: 0 }); st.p++; if (won) st.w++;
+    gain = won ? POOL_REWARD[lvl] : Math.round(POOL_REWARD[lvl] * 0.1);
+    S.coins = coins() + gain; paintCoins();
+  }
+  save();
+  if (won || local) { Snd.play('win'); confetti(); } else Snd.play('lose');
+  var title = local ? t('poolLocalWin', { n: won ? (S.name || t('you')) : t('poolP2') }) : won ? t('poolWin') : t('poolLose');
+  var oppName = local ? t('poolP2') : t('poolCpu', { l: t('poolLvl')[lvl] }), why = '';
+  if (window.Pool) why = r.reason === 'win8' && !won ? window.Pool.text('oppWin8', S.lang, { n: oppName }) : window.Pool.text(r.reason, S.lang);
+  var w = openSheet('<div class="kr"><p class="res-title">' + title + '</p>' + (why ? '<p class="res-sub">' + esc(why) + '</p>' : '') +
+    (gain ? '<p class="kr-gain">' + ICON.coin + '+' + gain + '</p>' : '') +
+    '<div class="row-btns"><button class="btn plain" data-back>' + t('poolBack') + '</button><button class="btn cta" data-again>' + t('poolAgain') + '</button></div></div>');
+  $('[data-back]', w).addEventListener('click', function () { closeSheet(w); openPool(); });
+  $('[data-again]', w).addEventListener('click', function () { closeSheet(w); poolPlay(cfg); });
+}
+
 /* ----- بابا نويل: بيطير فوق الرئيسية في الكريسماس، ودوسة عليه = هدية مرة في اليوم ----- */
 var SANTA_SVG = '<svg viewBox="0 0 262 112" aria-hidden="true"><defs><g id="lm-deer"><path class="lg" d="M10 4 24 12M6 6l12 10" stroke="#5c3a1e" stroke-width="3.2" stroke-linecap="round"/><path class="lg f" d="M-10 4-22 10M-6 6l-10 9" stroke="#5c3a1e" stroke-width="3.2" stroke-linecap="round"/><ellipse rx="17" ry="8.5" fill="#8a5a33"/><ellipse cx="1" cy="3" rx="11" ry="4" fill="#b07a4c"/><path d="M16-3q7-4 5 3z" fill="#fff"/><path d="M-12-3-19-15l6-2 7 12z" fill="#8a5a33"/><ellipse cx="-20" cy="-18" rx="7" ry="4.6" fill="#8a5a33" transform="rotate(-18 -20 -18)"/><circle cx="-26.5" cy="-16" r="2" fill="#3b2412"/><circle cx="-19" cy="-19.5" r="1" fill="#1a1010"/><path d="m-15-21 5-3-2 5z" fill="#5c3a1e"/><path d="m-18-22-2-9m.8 4.5-4-2M-15-22l3-8m-1.8 4 4-1.5" stroke="#d9b77a" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M-10-6q-3 6 0 10" stroke="#d7263d" stroke-width="2.6" fill="none"/><circle cx="-11" cy="0" r="1.6" fill="#f2c14e"/></g></defs><g class="tw" fill="#ffe08a"><circle cx="246" cy="78" r="2"/><circle cx="256" cy="70" r="1.3"/><circle cx="238" cy="86" r="1.5"/><path d="m252 84 1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g><path d="M152 61q-27 4-62-3M90 58q-30 6-60 2" stroke="#f2c14e" stroke-width="1.3" fill="none"/><use href="#lm-deer" x="40" y="62"/><use href="#lm-deer" x="100" y="58"/><g transform="translate(196 60)"><path d="M38 20h-72q-14 0-12-11 1-6 7-4" stroke="#f2c14e" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M-24 20v-9M20 20v-9" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/><path d="M14-4Q8-30 26-31q18 1 12 27z" fill="#7a4a2a"/><path d="M20-27q6 4 12 0" stroke="#5c3a1e" stroke-width="2" fill="none"/><rect x="26" y="-39" width="10" height="9" rx="1.5" fill="#2e9e5b"/><path d="M31-39v9" stroke="#f2c14e" stroke-width="2"/><ellipse cy="-10" rx="12" ry="11" fill="#d7263d"/><path d="M0-20V2" stroke="#fff" stroke-width="2.4"/><rect x="-11.5" y="-8" width="23" height="3.6" fill="#2a1a12"/><rect x="-2.5" y="-8.6" width="5" height="4.8" rx="1" fill="#f2c14e"/><circle cx="-1" cy="-27" r="7" fill="#f6c9a8"/><path d="M-8-27q-1 15 7 14 8-1 7-14-4 5-7 5t-7-5z" fill="#fff"/><path d="M-5-24q2-2 4 0 2-2 4 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-5.6" cy="-26.6" r="1.4" fill="#e8907a"/><circle cx="-4" cy="-29.3" r=".95" fill="#2a1a12"/><path d="M-9-31q3-13 15-12 8 1 10 8l-9 4z" fill="#d7263d"/><path d="M-9-31H8" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="16.5" cy="-35" r="2.7" fill="#fff"/><path d="M-7-15q-7-3-9-12" stroke="#d7263d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-16.5" cy="-29" r="3" fill="#fff"/><path d="M-40 11q-4-17 10-19h16q2 10 14 10t14-10h20q8 0 8 10v9z" fill="#d7263d"/><path d="M-38 4q0-8 8-8h16" stroke="#f2c14e" stroke-width="1.6" fill="none"/><path d="M-40 11h82" stroke="#a51b2d" stroke-width="2"/></g></svg>';
 var SANTA_GIFT = 25, santaTimer = null;
@@ -3650,6 +3818,7 @@ function renderHome() {
   if (S.name) setTimeout(function () { showWhatsNew(); maybeLoginReward(); checkUpdate(false); }, 500);
   santaSchedule(true);
   var kb = $('#h-kora', app); if (kb) kb.addEventListener('click', function () { Snd.play('tap'); openKora(); });
+  var pb = $('#h-pool', app); if (pb) pb.addEventListener('click', function () { Snd.play('tap'); openPool(); });
   var root = app;
   if (!app.hxWired) { app.hxWired = true; app.addEventListener('click', homeClick); }
 }
@@ -8797,7 +8966,7 @@ window.LammaBack = function () {
   if (top) return true;
   if ($('.gchat-panel')) { closeGameChat(); return true; }
   var cb = $('#chat-back'); if (chatWith && cb) { cb.click(); return true; }
-  if (current) { confirmLeave(); return true; }
+  if (current) { if (current.onBack && current.onBack()) return true; confirmLeave(); return true; }
   if (socialRoot) { closeSocial(); return true; }
   if (!$('.home') && S.name) { renderHome(); return true; }
   // على الرئيسية: أول ضغطة بتنبّه، والتانية خلال ثانيتين ونص بتقفل الأبلكيشن
@@ -8832,7 +9001,7 @@ window.__lamma = {
   },
   // للاختبارات: يفتح شاشة الأصحاب ببيانات تجريبية من غير فايربيز
   dev: { santa: function () { santaFly(); }, pushUrl: function (u) { pushCfg.url = u; }, chat: function (uid, rows) { openChat(uid); paintChat(rows); }, gchat: function (rows) { openGameChat({ online: { friend: { name: 'Amira' } }, chatRows: rows }); }, social: function (m) { devFb = true; myUid = m.uid || 'dev'; myCode = m.code || 'DEV123'; friendsData = m.friends || {}; requestsData = m.requests || {}; if (current) { current.destroy(); current = null; } openSocial(); } },
-  ui: { cardFace: cardFaceHTML, setSkin: setSkin, setTheme: setTheme, openShop: openShop, openHowTo: openHowTo, openProfile: openProfile, openSettings: openSettings, openFriendProfile: openFriendProfile, openStats: openStats, openDaily: openDaily, openWheel: openWheel, openSetup: openSetup }
+  ui: { cardFace: cardFaceHTML, setSkin: setSkin, setTheme: setTheme, openShop: openShop, openHowTo: openHowTo, openProfile: openProfile, openSettings: openSettings, openFriendProfile: openFriendProfile, openStats: openStats, openDaily: openDaily, openWheel: openWheel, openSetup: openSetup, openPool: openPool, poolPlay: poolPlay, poolResult: poolResult }
 };
 
 })();
