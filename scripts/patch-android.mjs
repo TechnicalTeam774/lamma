@@ -56,6 +56,10 @@ edit(path.join(RES, 'values', 'strings.xml'), (s) => s
 edit(path.join(APP, 'src/main/AndroidManifest.xml'), (s) => (s.includes('windowSoftInputMode')
   ? s
   : s.replace('android:launchMode="singleTask"', 'android:launchMode="singleTask"\n            android:windowSoftInputMode="adjustResize"')));
+// 5a) الشاشة بتلف مع الموبايل طول وعرض، حتى لو قفل التدوير شغال (sensor بيقرا الحساس على طول)
+edit(path.join(APP, 'src/main/AndroidManifest.xml'), (s) => (s.includes('android:screenOrientation')
+  ? s
+  : s.replace('android:launchMode="singleTask"', 'android:launchMode="singleTask"\n            android:screenOrientation="sensor"')));
 // 5b) أيقونة ولون الإشعارات
 edit(path.join(APP, 'src/main/AndroidManifest.xml'), (s) => (s.includes('default_notification_icon')
   ? s
