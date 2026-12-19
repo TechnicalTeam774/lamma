@@ -1342,6 +1342,56 @@ html[dir="ltr"][data-theme="xmas"] .pcard .avatar::before { transform: scaleX(-1
 .pq .btn svg { width: 14px; height: 14px; vertical-align: -2px; }
 .ph-how { margin: 0; padding-inline-start: 20px; display: grid; gap: 7px; font-size: .9rem; line-height: 1.5; }
 .kora-hub .gbar { padding: 10px 12px; }
+.kh-club { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, rgba(255, 255, 255, .08), transparent 70%), var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.kh-club canvas { width: 54px; height: 54px; flex: none; }
+.kh-club div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.kh-club b { font-family: var(--display); font-weight: 400; font-size: 1.35rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kh-club small { font-size: .74rem; color: var(--ink-2); font-weight: 700; }
+.kh-club button, .kh-btn { all: unset; flex: none; padding: 7px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.kh-me2 { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px 12px 10px; border-radius: 20px; background: radial-gradient(120% 100% at 0% 100%, rgba(47, 191, 91, .22), transparent 60%), var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.kh-me2.t2 { background: radial-gradient(120% 100% at 0% 100%, rgba(242, 201, 76, .3), transparent 60%), var(--surface-2); box-shadow: inset 0 0 0 1.5px rgba(242, 201, 76, .6); }
+.kh-fig { width: 112px; height: 150px; }
+.kh-mi2 { min-width: 0; display: grid; gap: 5px; }
+.kh-num { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 5px; border-radius: 7px; background: rgba(0, 0, 0, .3); font-weight: 900; font-size: .8rem; }
+.kh-sk { display: flex; gap: 6px; flex-wrap: wrap; }
+.kh-sk span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; background: rgba(255, 255, 255, .08); }
+.kh-sk span.empty { opacity: .55; box-shadow: inset 0 0 0 1px var(--line); background: transparent; }
+.kh-btns { display: flex; gap: 6px; margin-top: 2px; }
+.kh-btns .kh-btn { flex: 1; text-align: center; padding: 8px 6px; }
+.kh-btns .kh-btn.alt { background: rgba(255, 255, 255, .1); color: var(--ink); }
+.kg-badge { position: absolute; top: 50%; inset-inline-end: 14px; width: 60px; height: 60px; transform: translateY(-50%); }
+.kt-prev { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; padding: 10px 14px 6px; margin: 0 0 10px; border-radius: 18px; background: radial-gradient(100% 120% at 30% 100%, rgba(47, 191, 91, .28), transparent 65%), var(--surface-2); }
+.kt-prev .kt-fig { width: 100%; height: 170px; }
+.kt-prev .kt-bd { width: 74px; height: 74px; margin-bottom: 20px; }
+.kt-in { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 12px; border: 0; background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); }
+.kt-in:focus { outline: 2px solid var(--accent); }
+.kt-two { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
+.kt-pats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.kt-pat { all: unset; display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; background: var(--surface-2); cursor: pointer; font-size: .64rem; font-weight: 700; color: var(--ink-2); }
+.kt-pat canvas { width: 34px; height: 34px; }
+.kt-pat[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+.kt-sw { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.kt-sw button { all: unset; aspect-ratio: 1; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .25); }
+.kt-sw button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.kt-h { margin: 16px 0 4px; font-size: .95rem; }
+.kt-list { display: grid; gap: 8px; }
+.kt-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 62px; gap: 8px; align-items: center; }
+.kt-row canvas { width: 40px; height: 40px; }
+.kt-row .kt-in { padding: 9px 10px; }
+.kt-club { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--surface-2); cursor: pointer; }
+.kt-club canvas { width: 40px; height: 40px; }
+.kt-club b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kt-club small { font-size: .72rem; color: var(--ink-2); }
+.kk-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 12px; }
+.kk-slot { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); font-weight: 800; font-size: .85rem; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.kk-slot.empty { box-shadow: inset 0 0 0 1.5px dashed var(--line); color: var(--ink-2); font-weight: 700; }
+.kk-slot i { font-style: normal; font-size: 1.3rem; }
+.kk-list { display: grid; gap: 8px; }
+.kk { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 16px; background: var(--surface-2); }
+.kk.on { box-shadow: inset 0 0 0 2px #2fbf5b; }
+.kk > i { font-style: normal; font-size: 1.8rem; text-align: center; }
+.kk b { display: block; font-size: .92rem; } .kk small { display: block; font-size: .74rem; color: var(--ink-2); line-height: 1.4; }
+.kk .btn { padding: 8px 12px; font-size: .82rem; white-space: nowrap; }
+.kk .btn svg { width: 14px; height: 14px; vertical-align: -2px; }
 .kh-title { flex: 1; font-size: 1.15rem; }
 #kh-body { padding: 0 16px; display: grid; gap: 12px; }
 .kh-load { text-align: center; padding: 40px 0; }
@@ -1411,21 +1461,7 @@ html[dir="ltr"][data-theme="xmas"] .pcard .avatar::before { transform: scaleX(-1
 .kr { text-align: center; } .kr-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 6px 0; } .kr-score b { font-size: 2.4rem; font-weight: 900; } .kr-score span { font-size: .85rem; font-weight: 800; color: var(--ink-2); }
 .kr-stars { font-size: 2rem; letter-spacing: 6px; } .kr-stars i { font-style: normal; color: rgba(255, 255, 255, .2); } .kr-stars i.on { color: #f2c94c; text-shadow: 0 0 12px rgba(242, 201, 76, .6); }
 .kr-gain { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: 1.2rem; } .kr-gain svg { width: 22px; height: 22px; } .kr-msg { color: #f2c94c; font-weight: 800; font-size: .9rem; }
-/* الماتش */
-.kora-stage { position: fixed; inset: 0; z-index: 25; background: #05070f; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.kora-land { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.kora-cv { position: absolute; display: block; }
-.kx { all: unset; position: absolute; top: 10px; left: 12px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: 1rem; cursor: pointer; z-index: 2; }
-.kp { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; z-index: 2; }
-.kp-move, .kp-act { display: flex; gap: 12px; align-items: flex-end; pointer-events: auto; }
-.kb { all: unset; box-sizing: border-box; position: relative; overflow: hidden; width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-size: 1.7rem; color: #fff; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), 0 6px 14px rgba(0, 0, 0, .35); -webkit-tap-highlight-color: transparent; transition: transform .06s ease, background-color .06s ease; }
-.kb.on { transform: scale(.92); background: rgba(255, 255, 255, .34); }
-.kb-k { width: 80px; height: 80px; background: rgba(226, 59, 59, .55); } .kb-j { background: rgba(45, 125, 210, .5); }
-.kb-sup { width: 58px; height: 58px; margin-bottom: 52px; font-size: 1.4rem; background: rgba(0, 0, 0, .4); }
-.kb-sup i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(79, 195, 247, .55); }
-.kb-sup span { position: relative; }
-.kb-sup.ready { box-shadow: inset 0 0 0 3px #ffd23f, 0 0 18px #ffd23f; animation: supPulse .8s ease-in-out infinite alternate; } .kb-sup.ready i { background: rgba(255, 210, 63, .6); }
-@keyframes supPulse { to { transform: scale(1.08); } }
+/* الماتش: الستايل بييجي من kora.js نفسه */
 .kpl, .kpr { top: 0; bottom: 0; width: 50%; padding: 60px 10px 10px; flex-direction: column; justify-content: flex-end; }
 .kpl { left: 0; right: auto; align-items: flex-start; } .kpr { right: 0; left: auto; align-items: flex-end; }
 .kpl .kb, .kpr .kb { width: 58px; height: 58px; font-size: 1.4rem; } .kpl .kb-k, .kpr .kb-k { width: 64px; height: 64px; } .kpl .kb-sup, .kpr .kb-sup { width: 50px; height: 50px; margin: 0; }
@@ -2820,7 +2856,7 @@ function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } c
 var L = {
   ar: {
     tagline: 'طاولة ودومنة وصحاب',
-    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', sportsSec: 'الرياضة 🏆', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: '1 ضد 1 · أساطير · قوى خاصة', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['◀ ▶ للحركة، ⤒ للنطّ، 👟 للشوطة', 'العدّاد اللي جنب النتيجة بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'تقدر تخبط اللي قدامك بالشوطة لو جنبك', 'الكوينز من الماتشات بترقّي لعيبك أو تشتري أسطورة', 'لف الموبايل بالعرض… ولو الدوران مقفول اللعبة بتلف لوحدها'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
+    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraTeam: 'فريقي', koraTeamBtn: 'فريقي ✏️', koraClubName: 'اسم النادي', koraShort: 'اختصار', koraKitPattern: 'شكل الطقم', koraC1: 'اللون الأساسي', koraC2: 'اللون التاني', koraShorts: 'الشورت', koraSocks: 'الشراب', koraPlayers: 'أسامي اللعيبة', koraPlayersHint: 'سمّي أي لعيب باللي تحبه — الاسم بيظهر في الماتشات', koraNum: 'رقم', koraOthers: 'الأندية التانية', koraOthersHint: 'دوس على أي نادي وسمّيه وغيّر طقمه', koraDefault: 'رجّع الأصلي', koraDone: 'تمام', koraSkills: 'المهارات', koraSkillsHint: 'اشتري مهارات والبسها في الماتش — معاك خانتين', koraEquip: 'البسها', koraUnequip: 'اقلعها', koraSlotsFull: 'الخانتين مليانين — اقلع مهارة الأول', koraSkillBought: 'المهارة بقت بتاعتك 🎉', koraEmptySlot: 'خانة فاضية', koraVsClub: 'ضد {c}', koraClubOf: 'لعيب {c}', koraPat: { plain: 'سادة', stripes: 'طولي', hoops: 'عرضي', halves: 'نصّين', sash: 'وشاح', chevron: 'سهم' }, sportsSec: 'الرياضة 🏆', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: 'فريقك بطقمه · مهارات · قوى خاصة', koraRenewed: 'اتجدّد ✨', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['الأسهم للحركة، والأزرق للنطّ، والأحمر للشوطة', 'الشوطة على حسب مكان الكورة: على الأرض بتطير لفوق، وفي الهوا بتطلع فولي سريعة', 'العدّاد اللي تحت اسمك بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'ممنوع تركن جوه مرماك أكتر من ثانيتين', 'من «فريقي» سمّي ناديك ولعيبتك وغيّر الطقم، ومن «المهارات» اشتري مقصّية ونطّة دبل وغيرهم', 'العب بالطول أو بالعرض زي ما تحب'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
     askName: 'نناديك بإيه؟', namePh: 'اكتب اسمك', needName: 'اكتب اسمك الأول', pickAvatar: 'اختار شكلك', start: 'يلا بينا',
     hi: 'أهلاً يا {name}', homeQ: 'هتلعب إيه النهارده؟',
     tawla: 'الطاولة', domino: 'الدومنة', ludo: 'لودو',
@@ -2956,7 +2992,7 @@ var L = {
   },
   en: {
     tagline: 'Tawla, domino and friends',
-    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', sportsSec: 'Sports 🏆', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: '1v1 · Legends · Super powers', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['◀ ▶ to move, ⤒ to jump, 👟 to shoot', 'The meter by the score fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'Your kick can knock the opponent back', 'Coins from matches upgrade your player or buy a legend', 'Turn your phone sideways… if rotation is locked, the game turns itself'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
+    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraTeam: 'My team', koraTeamBtn: 'My team ✏️', koraClubName: 'Club name', koraShort: 'Short', koraKitPattern: 'Kit pattern', koraC1: 'Main color', koraC2: 'Second color', koraShorts: 'Shorts', koraSocks: 'Socks', koraPlayers: 'Player names', koraPlayersHint: 'Name any player whatever you like — it shows in matches', koraNum: 'No.', koraOthers: 'Other clubs', koraOthersHint: 'Tap a club to rename it and change its kit', koraDefault: 'Reset', koraDone: 'Done', koraSkills: 'Skills', koraSkillsHint: 'Buy skills and equip them for matches — you have 2 slots', koraEquip: 'Equip', koraUnequip: 'Remove', koraSlotsFull: 'Both slots are full — remove a skill first', koraSkillBought: 'The skill is yours 🎉', koraEmptySlot: 'Empty slot', koraVsClub: 'vs {c}', koraClubOf: '{c} player', koraPat: { plain: 'Plain', stripes: 'Stripes', hoops: 'Hoops', halves: 'Halves', sash: 'Sash', chevron: 'Chevron' }, sportsSec: 'Sports 🏆', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: 'Your club & kit · Skills · Super powers', koraRenewed: 'Renewed ✨', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['Arrows to move, blue to jump, red to shoot', 'Shots depend on the ball: on the ground it lifts, in the air it’s a fast volley', 'The meter under your name fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'No parking inside your own goal for more than 2 seconds', 'In My team, name your club and players and pick the kit; in Skills, buy bicycle kicks, double jumps and more', 'Play in portrait or landscape, as you like'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
     askName: 'What should we call you?', namePh: 'Your name', needName: 'Type your name first', pickAvatar: 'Pick your look', start: 'Let’s go',
     hi: 'Hi {name}', homeQ: 'What are we playing today?',
     tawla: 'Tawla', domino: 'Domino', ludo: 'Ludo',
@@ -3106,7 +3142,7 @@ function applyLang() {
 
 var AVATARS = ['😎', '🧔🏽', '👩🏽', '🧕🏽', '👨🏽‍🦱', '🦁', '🐪', '🦅'];
 var SKINS = ['sadaf', 'khayamiya', 'neon', 'marble', 'pharaoh'];
-var APP_VER = '2.3.0';
+var APP_VER = '2.4.0';
 var BOTS = [{ k: 0, av: '🧑🏽' }, { k: 1, av: '👴🏽' }, { k: 2, av: '🧔🏽' }, { k: 3, av: '👵🏽' }];
 function botsFor(level, count) {
   var first = { easy: 0, medium: 1, hard: 2 }[level] || 0;
@@ -3378,10 +3414,27 @@ function loadKora() {
 function KS() {
   if (!S.kora) S.kora = { owned: ['hamo'], sel: 'hamo', up: {}, lvl: 0, stars: {}, w: 0, d: 0, l: 0, disc: {} };
   var k = S.kora; k.up = k.up || {}; k.stars = k.stars || {}; k.disc = k.disc || {};
+  if (!Array.isArray(k.owned) || !k.owned.length) k.owned = ['hamo']; if (k.owned.indexOf(k.sel) < 0) k.sel = k.owned[0];
+  k.lvl = Math.max(0, Math.min(30, k.lvl | 0)); k.w = k.w | 0; k.d = k.d | 0; k.l = k.l | 0;
+  k.names = k.names || {}; k.nums = k.nums || {}; k.clubs = k.clubs || {}; k.club = k.club || {};
+  k.skills = k.skills || { own: [], eq: [] }; k.skills.own = k.skills.own || []; k.skills.eq = (k.skills.eq || []).filter(function (x) { return k.skills.own.indexOf(x) >= 0; });
   return k;
 }
+var KORA_NUM = { hamo: 10, asfour: 7, dozer: 4, hita: 5, bar2: 11, hawy: 8, madfa3: 9, nesr: 3, sa7er: 30, maestro: 6, emperor: 17, legend: 99 };
+function kNum(c) { var n = KS().nums[c.id]; return n != null && n !== '' ? n : (KORA_NUM[c.id] || 10); }
+/** نادينا: الاسم والاختصار والطقم اللي اللاعب اختارهم، أو الأصلي */
+function myClub() {
+  var d = window.Kora.MY_CLUB, c = KS().club, name = c.name || (S.lang === 'en' ? d.en : d.ar);
+  return { ar: name, en: name, short: c.short || d.short, kit: c.kit || d.kit };
+}
+/** نادي اللعيب لما يلعب ضدك (بالتعديلات اللي اللاعب عملها) */
+function oppClub(ch) {
+  var o = KS().clubs[ch.id] || {}, d = ch.club, name = o.name || (S.lang === 'en' ? d.en : d.ar);
+  return { ar: name, en: name, short: o.short || d.short, kit: o.kit || d.kit };
+}
+function aiSkills(ai, boss) { var s = ai >= 3 ? ['djump', 'phead'] : ai >= 2 ? ['djump'] : []; if (boss) s.push('keeper'); return s; }
 function kUp(id) { var k = KS(); return k.up[id] || (k.up[id] = { spd: 0, jmp: 0, sht: 0, hed: 0, sup: 0 }); }
-function kName(c) { return S.lang === 'en' ? c.en : c.ar; }
+function kName(c) { var n = KS().names[c.id]; return n || (S.lang === 'en' ? c.en : c.ar); }
 function kPrice(c) { var d = KS().disc[c.id]; return Math.round(c.price * (d || 1) / 10) * 10; }
 function kUpCost(c, cur) { return Math.round([150, 300, 550, 900, 1400][cur] * [1, 1.4, 2][c.tier] / 10) * 10; }
 var KORA_BOSS = ['bar2', 'madfa3', 'sa7er', 'emperor', 'legend'];
@@ -3399,7 +3452,7 @@ function koraLevel(n) {
 function koraSfx(n) { try { Snd.play({ kick: 'hit', head: 'pop', post: 'tile', whistle: 'card', tackle: 'hit', super: 'dice', goal: 'win' }[n] || 'tap'); } catch (e) { } }
 function koraBannerHTML() {
   return '<h3 class="hx-h">' + t('sportsSec') + '</h3><div class="sp-grid">' +
-    '<button type="button" class="sp-card sp-kora" id="h-kora"><span class="sp-ic" aria-hidden="true">⚽</span><b>' + t('koraT') + '</b><small>' + t('koraBanSub') + '</small></button>' +
+    '<button type="button" class="sp-card sp-kora" id="h-kora"><span class="kb-new" style="background:#2fbf5b">' + t('koraRenewed') + '</span><span class="sp-ic" aria-hidden="true">⚽</span><b>' + t('koraT') + '</b><small>' + t('koraBanSub') + '</small></button>' +
     '<button type="button" class="sp-card sp-pool" id="h-pool"><span class="kb-new">' + t('koraNew') + '</span><span class="sp-ic" aria-hidden="true">🎱</span><b>' + t('poolT') + '</b><small>' + t('poolBanSub') + '</small></button></div>';
 }
 var koraRoot = null;
@@ -3421,36 +3474,150 @@ function statBars(c, up, big) {
   }).join('');
 }
 function paintKora() {
-  var K = window.Kora, ks = KS(), me = K.CHAR[ks.sel] || K.CHAR.hamo, up = kUp(me.id), sp = K.SUPERS[me.sup];
-  var L = koraLevel(Math.min(ks.lvl, 29)), A = K.ARENAS[L.lg], opp = K.CHAR[L.opp], done = ks.lvl >= 30;
+  var K = window.Kora, ks = KS(), me = K.CHAR[ks.sel] || K.CHAR.hamo, up = kUp(me.id), sp = K.SUPERS[me.sup], club = myClub();
+  var L = koraLevel(Math.min(ks.lvl, 29)), A = K.ARENAS[L.lg], opp = K.CHAR[L.opp], oc = oppClub(opp), done = ks.lvl >= 30;
   var body = $('#kh-body', koraRoot); if (!body) return;
+  var skills = [0, 1].map(function (i) { var id = ks.skills.eq[i], sk = id && K.SKILLS[id]; return sk ? '<span>' + sk.ic + ' ' + (S.lang === 'en' ? sk.en : sk.ar) + '</span>' : '<span class="empty">＋ ' + t('koraEmptySlot') + '</span>'; }).join('');
   body.innerHTML =
-    '<div class="kh-me t' + me.tier + '"><canvas class="kh-pt" width="120" height="120"></canvas><div class="kh-mi">' +
-      '<div class="kh-nm"><b>' + kName(me) + '</b><span class="tier t' + me.tier + '">' + t('koraTier' + me.tier) + '</span><span class="rate">' + K.rating(me, up) + '</span></div>' +
-      statBars(me, up) + '<div class="kh-foot"><span class="kh-sup">' + sp.ic + ' ' + (S.lang === 'en' ? sp.en : sp.ar) + (up.sup ? ' <small>+' + up.sup + '</small>' : '') + '</span>' +
-      '<button type="button" class="kh-chg" id="kh-squad">' + t('koraSquad') + ' ‹</button></div></div></div>' +
+    '<div class="kh-club"><canvas class="kh-bd" width="54" height="54"></canvas><div><b dir="auto">' + esc(club.ar) + '</b><small>' + t('koraRecord', { w: ks.w || 0, d: ks.d || 0, l: ks.l || 0 }) + '</small></div>' +
+      '<button type="button" id="kh-team">' + t('koraTeamBtn') + '</button></div>' +
+    '<div class="kh-me2 t' + me.tier + '"><canvas class="kh-fig" width="112" height="150"></canvas><div class="kh-mi2">' +
+      '<div class="kh-nm"><span class="kh-num">' + esc(String(kNum(me))) + '</span><b dir="auto">' + esc(kName(me)) + '</b><span class="rate">' + K.rating(me, up) + '</span></div>' +
+      statBars(me, up) + '<span class="kh-sup">' + sp.ic + ' ' + (S.lang === 'en' ? sp.en : sp.ar) + (up.sup ? ' <small>+' + up.sup + '</small>' : '') + '</span>' +
+      '<div class="kh-sk">' + skills + '</div>' +
+      '<div class="kh-btns"><button type="button" class="kh-btn" id="kh-squad">' + t('koraSquad') + '</button><button type="button" class="kh-btn alt" id="kh-skills">' + t('koraSkills') + '</button></div></div></div>' +
     (done ? '<div class="kh-done">' + t('koraAllDone') + '</div>' :
     '<button type="button" class="kh-go" id="kh-career"><span class="kg-top">' + (L.boss ? '👑 ' + t('koraBoss') : t('koraMatchOf', { k: L.k + 1 })) + ' · ' + (S.lang === 'en' ? A.en : A.ar) + '</span>' +
-      '<span class="kg-mid"><b>▶ ' + t('koraCareer') + '</b><span class="kg-vs">' + t('koraVs', { n: kName(opp) }) + ' · ' + t('koraDiff')[L.ai] + '</span></span>' +
-      '<span class="kg-rw">' + ICON.coin + '+' + L.reward + '</span><canvas class="kg-opp" width="64" height="64"></canvas></button>') +
+      '<span class="kg-mid"><b>▶ ' + t('koraCareer') + '</b><span class="kg-vs" dir="auto">' + esc(t('koraVsClub', { c: oc.ar })) + ' · ' + esc(kName(opp)) + ' · ' + t('koraDiff')[L.ai] + '</span></span>' +
+      '<span class="kg-rw">' + ICON.coin + '+' + L.reward + '</span><canvas class="kg-badge" width="60" height="60"></canvas></button>') +
     '<div class="kh-row"><button type="button" class="kh-tile" id="kh-quick"><i>⚡</i><b>' + t('koraQuick') + '</b><small>' + t('koraQuickSub') + '</small></button>' +
       '<button type="button" class="kh-tile" id="kh-local"><i>👥</i><b>' + t('koraLocal') + '</b><small>' + t('koraLocalSub') + '</small></button></div>' +
     '<button type="button" class="kh-tile wide soon" id="kh-friend"><i>🏆</i><b>' + t('koraFriend') + '</b><small>' + t('koraFriendSub') + '</small><em>' + t('koraSoon') + '</em></button>' +
-    '<h3 class="kh-h">' + t('koraPath') + '<small>' + t('koraRecord', { w: ks.w || 0, d: ks.d || 0, l: ks.l || 0 }) + '</small></h3>' +
+    '<h3 class="kh-h">' + t('koraPath') + '</h3>' +
     '<div class="kh-path">' + K.ARENAS.map(function (a, lg) {
       var cells = ''; for (var k = 0; k < 6; k++) { var n = lg * 6 + k, st = ks.stars[n] || 0, cls = n < ks.lvl ? 'done' : n === ks.lvl ? 'now' : 'lock';
         cells += '<span class="kp-c ' + cls + (k === 5 ? ' boss' : '') + '">' + (k === 5 ? '👑' : n + 1) + '<i>' + (st ? '★'.repeat(st) : '') + '</i></span>'; }
       return '<div class="kp-lg' + (lg * 6 > ks.lvl ? ' lock' : '') + '"><b>' + (S.lang === 'en' ? a.en : a.ar) + '</b><div class="kp-cells">' + cells + '</div></div>';
     }).join('') + '</div>' +
     '<button type="button" class="kh-how" id="kh-how">' + t('koraHow') + '</button>';
-  K.portrait($('.kh-pt', body), me, { happy: true });
-  var oc = $('.kg-opp', body); if (oc) K.portrait(oc, opp);
+  K.badge($('.kh-bd', body), club);
+  K.figure($('.kh-fig', body), me, club.kit, { num: kNum(me), happy: true });
+  var gb = $('.kg-badge', body); if (gb) K.badge(gb, oc);
+  $('#kh-team', body).addEventListener('click', function () { Snd.play('tap'); openTeam(); });
   $('#kh-squad', body).addEventListener('click', function () { Snd.play('tap'); openSquad(); });
+  $('#kh-skills', body).addEventListener('click', function () { Snd.play('tap'); openSkills(); });
   var cb = $('#kh-career', body); if (cb) cb.addEventListener('click', function () { Snd.play('tap'); koraPlay({ career: L, opp: L.opp, ai: L.ai, oppUp: L.oppUp, arena: L.arena, time: L.time }); });
   $('#kh-quick', body).addEventListener('click', function () { Snd.play('tap'); openQuickPick(); });
   $('#kh-local', body).addEventListener('click', function () { Snd.play('tap'); openLocalPick(); });
   $('#kh-friend', body).addEventListener('click', function () { Snd.play('tap'); toast(t('koraFriendSoon'), 2600); });
   $('#kh-how', body).addEventListener('click', function () { Snd.play('tap'); openKoraHow(); });
+}
+/* ----- محرّر الطقم: نفس الأجزاء لنادينا وللأندية التانية ----- */
+function kitEditorHTML(kit) {
+  var K = window.Kora, pats = K.PATTERNS.map(function (p) { return '<button type="button" class="kt-pat" data-pat="' + p + '" aria-pressed="' + (kit.p === p) + '"><canvas width="34" height="34"></canvas>' + t('koraPat')[p] + '</button>'; }).join('');
+  var sw = function (key) { return '<div class="kt-sw" data-key="' + key + '">' + K.PALETTE.map(function (c) { return '<button type="button" data-col="' + c + '" aria-pressed="' + (kit[key] === c) + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join('') + '</div>'; };
+  return field(t('koraKitPattern'), '<div class="kt-pats">' + pats + '</div>') + field(t('koraC1'), sw('c1')) + field(t('koraC2'), sw('c2')) + field(t('koraShorts'), sw('sh')) + field(t('koraSocks'), sw('so'));
+}
+function paintPats(w, kit) {
+  $$('.kt-pat canvas', w).forEach(function (cv) {
+    var p = cv.parentNode.getAttribute('data-pat'), k2 = { p: p, c1: kit.c1, c2: kit.c2 === kit.c1 ? '#ffffff' : kit.c2, sh: kit.sh, so: kit.so };
+    window.Kora.badge(cv, { short: '', kit: k2 });
+  });
+}
+/** بيوصّل محرّر الطقم: أي تغيير بيتحفظ على طول ويحدّث المعاينة */
+function bindKitEditor(w, getKit, setKit, repaint) {
+  w.addEventListener('click', function (e) {
+    var pb = e.target.closest('[data-pat]'), cb = e.target.closest('[data-col]');
+    if (!pb && !cb) return;
+    var kit = Object.assign({}, getKit());
+    if (pb) { kit.p = pb.getAttribute('data-pat'); $$('[data-pat]', w).forEach(function (x) { x.setAttribute('aria-pressed', String(x === pb)); }); }
+    if (cb) { var key = cb.closest('[data-key]').getAttribute('data-key'); kit[key] = cb.getAttribute('data-col'); $$('[data-col]', cb.closest('[data-key]')).forEach(function (x) { x.setAttribute('aria-pressed', String(x === cb)); }); }
+    setKit(kit); save(); Snd.play('tap'); paintPats(w, kit); repaint();
+  });
+}
+function openTeam() {
+  var K = window.Kora, ks = KS(), me = K.CHAR[ks.sel] || K.CHAR.hamo, club = myClub();
+  var players = K.CHARS.map(function (c) {
+    return '<div class="kt-row"><canvas data-pc="' + c.id + '" width="40" height="40"></canvas><input class="kt-in" dir="auto" data-name="' + c.id + '" maxlength="18" placeholder="' + esc(S.lang === 'en' ? c.en : c.ar) + '" value="' + esc(ks.names[c.id] || '') + '">' +
+      '<input class="kt-in" inputmode="numeric" data-num="' + c.id + '" maxlength="2" placeholder="' + (KORA_NUM[c.id] || 10) + '" value="' + esc(ks.nums[c.id] != null ? String(ks.nums[c.id]) : '') + '" aria-label="' + t('koraNum') + '"></div>';
+  }).join('');
+  var clubs = K.CHARS.map(function (c) { var oc = oppClub(c); return '<button type="button" class="kt-club" data-club="' + c.id + '"><canvas width="40" height="40"></canvas><span><b dir="auto">' + esc(oc.ar) + '</b><small>' + esc(t('koraClubOf', { c: kName(c) })) + '</small></span><span>✏️</span></button>'; }).join('');
+  var w = openSheet('<h2>' + t('koraTeam') + '</h2><div class="kt-prev"><canvas class="kt-fig" width="220" height="170"></canvas><canvas class="kt-bd" width="74" height="74"></canvas></div>' +
+    field(t('koraClubName'), '<div class="kt-two"><input class="kt-in" id="kt-name" dir="auto" maxlength="22" placeholder="' + esc(S.lang === 'en' ? K.MY_CLUB.en : K.MY_CLUB.ar) + '" value="' + esc(ks.club.name || '') + '">' +
+      '<input class="kt-in" id="kt-short" dir="auto" maxlength="4" placeholder="' + K.MY_CLUB.short + '" value="' + esc(ks.club.short || '') + '" aria-label="' + t('koraShort') + '"></div>') +
+    kitEditorHTML(club.kit) +
+    '<h3 class="kt-h">' + t('koraPlayers') + '</h3><p class="hint" style="margin:0 0 8px">' + t('koraPlayersHint') + '</p><div class="kt-list">' + players + '</div>' +
+    '<h3 class="kt-h">' + t('koraOthers') + '</h3><p class="hint" style="margin:0 0 8px">' + t('koraOthersHint') + '</p><div class="kt-list">' + clubs + '</div>' +
+    '<div class="row-btns" style="margin-top:16px"><button type="button" class="btn plain" data-reset>' + t('koraDefault') + '</button><button type="button" class="btn cta" data-done>' + t('koraDone') + '</button></div>');
+  var repaint = function () {
+    var c = myClub(); K.figure($('.kt-fig', w), me, c.kit, { num: kNum(me), happy: true, cheer: true }); K.badge($('.kt-bd', w), c);
+    $$('[data-pc]', w).forEach(function (cv) { K.portrait(cv, K.CHAR[cv.getAttribute('data-pc')], { kit: ks.owned.indexOf(cv.getAttribute('data-pc')) >= 0 ? c.kit : oppClub(K.CHAR[cv.getAttribute('data-pc')]).kit }); });
+    $$('[data-club]', w).forEach(function (b) { var oc = oppClub(K.CHAR[b.getAttribute('data-club')]); K.badge($('canvas', b), oc); $('b', b).textContent = oc.ar; });
+  };
+  paintPats(w, club.kit); repaint();
+  bindKitEditor($('.sheet', w), function () { return myClub().kit; }, function (kit) { ks.club.kit = kit; }, repaint);
+  w.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.id === 'kt-name') ks.club.name = el.value.trim();
+    else if (el.id === 'kt-short') ks.club.short = el.value.trim().toUpperCase();
+    else if (el.hasAttribute('data-name')) { var v = el.value.trim(); if (v) ks.names[el.getAttribute('data-name')] = v; else delete ks.names[el.getAttribute('data-name')]; }
+    else if (el.hasAttribute('data-num')) { var n = el.value.replace(/\D/g, '').slice(0, 2); el.value = n; if (n) ks.nums[el.getAttribute('data-num')] = +n; else delete ks.nums[el.getAttribute('data-num')]; }
+    else return;
+    save(); repaint();
+  });
+  w.addEventListener('click', function (e) {
+    var cl = e.target.closest('[data-club]');
+    if (cl) { Snd.play('tap'); openClubEdit(cl.getAttribute('data-club'), repaint); return; }
+    if (e.target.closest('[data-reset]')) { ks.club = {}; save(); Snd.play('tap'); closeSheet(w); openTeam(); refreshKora(); return; }
+    if (e.target.closest('[data-done]')) { Snd.play('tap'); closeSheet(w); refreshKora(); }
+  });
+}
+function openClubEdit(id, after) {
+  var K = window.Kora, ks = KS(), ch = K.CHAR[id], oc = oppClub(ch), cur = ks.clubs[id] || {};
+  var w = openSheet('<h2 dir="auto">' + esc(oc.ar) + '</h2><div class="kt-prev"><canvas class="kt-fig" width="220" height="170"></canvas><canvas class="kt-bd" width="74" height="74"></canvas></div>' +
+    field(t('koraClubName'), '<div class="kt-two"><input class="kt-in" id="kc-name" dir="auto" maxlength="22" placeholder="' + esc(S.lang === 'en' ? ch.club.en : ch.club.ar) + '" value="' + esc(cur.name || '') + '">' +
+      '<input class="kt-in" id="kc-short" dir="auto" maxlength="4" placeholder="' + ch.club.short + '" value="' + esc(cur.short || '') + '" aria-label="' + t('koraShort') + '"></div>') +
+    kitEditorHTML(oc.kit) +
+    '<div class="row-btns" style="margin-top:16px"><button type="button" class="btn plain" data-reset>' + t('koraDefault') + '</button><button type="button" class="btn cta" data-done>' + t('koraDone') + '</button></div>');
+  var put = function () { ks.clubs[id] = ks.clubs[id] || {}; return ks.clubs[id]; };
+  var repaint = function () { var c = oppClub(ch); K.figure($('.kt-fig', w), ch, c.kit, { num: kNum(ch), happy: true }); K.badge($('.kt-bd', w), c); $('h2', w).textContent = c.ar; if (after) after(); };
+  paintPats(w, oc.kit); repaint();
+  bindKitEditor($('.sheet', w), function () { return oppClub(ch).kit; }, function (kit) { put().kit = kit; }, repaint);
+  w.addEventListener('input', function (e) {
+    if (e.target.id === 'kc-name') put().name = e.target.value.trim();
+    else if (e.target.id === 'kc-short') put().short = e.target.value.trim().toUpperCase();
+    else return;
+    save(); repaint();
+  });
+  w.addEventListener('click', function (e) {
+    if (e.target.closest('[data-reset]')) { delete ks.clubs[id]; save(); Snd.play('tap'); closeSheet(w); if (after) after(); refreshKora(); return; }
+    if (e.target.closest('[data-done]')) { Snd.play('tap'); closeSheet(w); refreshKora(); }
+  });
+}
+/* ----- المهارات: بتتشترى بالكوينز وبتتلبس في خانتين ----- */
+function openSkills() {
+  var K = window.Kora, ks = KS(), sk = ks.skills;
+  var w = openSheet('<div class="sh-head"><h2>' + t('koraSkills') + '</h2><span class="coin-pill">' + ICON.coin + '<b data-coins>' + coins() + '</b></span></div><p class="hint" style="margin:-4px 0 10px">' + t('koraSkillsHint') + '</p><div class="kk-slots"></div><div class="kk-list"></div>');
+  var paint = function () {
+    $('.kk-slots', w).innerHTML = [0, 1].map(function (i) { var id = sk.eq[i], d = id && K.SKILLS[id]; return d ? '<div class="kk-slot"><i>' + d.ic + '</i>' + (S.lang === 'en' ? d.en : d.ar) + '</div>' : '<div class="kk-slot empty"><i>＋</i>' + t('koraEmptySlot') + '</div>'; }).join('');
+    $('.kk-list', w).innerHTML = Object.keys(K.SKILLS).map(function (id) {
+      var d = K.SKILLS[id], own = sk.own.indexOf(id) >= 0, on = sk.eq.indexOf(id) >= 0;
+      var btn = on ? '<button type="button" class="btn plain" data-off="' + id + '">' + t('koraUnequip') + '</button>' : own ? '<button type="button" class="btn plain" data-on="' + id + '">' + t('koraEquip') + '</button>' : '<button type="button" class="btn cta" data-buysk="' + id + '">' + ICON.coin + ' ' + d.price + '</button>';
+      return '<div class="kk' + (on ? ' on' : '') + '"><i>' + d.ic + '</i><div><b>' + (S.lang === 'en' ? d.en : d.ar) + '</b><small>' + (S.lang === 'en' ? d.dEn : d.dAr) + '</small></div>' + btn + '</div>';
+    }).join('');
+    paintCoins();
+  };
+  paint();
+  w.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-buysk]'), on = e.target.closest('[data-on]'), off = e.target.closest('[data-off]');
+    if (b) {
+      var id = b.getAttribute('data-buysk'), price = K.SKILLS[id].price;
+      if (coins() < price) { toast(t('notEnough')); return; }
+      S.coins = coins() - price; sk.own.push(id); if (sk.eq.length < K.SKILL_SLOTS) sk.eq.push(id); save(); Snd.play('win'); buzz(20); toast(t('koraSkillBought')); paint(); refreshKora(); return;
+    }
+    if (on) { if (sk.eq.length >= K.SKILL_SLOTS) { toast(t('koraSlotsFull')); return; } sk.eq.push(on.getAttribute('data-on')); save(); Snd.play('tap'); paint(); refreshKora(); return; }
+    if (off) { sk.eq = sk.eq.filter(function (x) { return x !== off.getAttribute('data-off'); }); save(); Snd.play('tap'); paint(); refreshKora(); }
+  });
 }
 function openKoraHow() {
   var w = openSheet('<h2>' + t('koraHow') + '</h2><ol class="how-steps">' + t('koraHowSteps').map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><button class="btn cta" data-close>' + t('koraGotIt') + '</button>');
@@ -3468,7 +3635,7 @@ function openSquad() {
     [0, 1, 2].map(function (tier) {
       return '<h3 class="kq-h t' + tier + '">' + t('koraTier' + tier + 's') + '</h3><div class="kq-grid">' + K.CHARS.filter(function (c) { return c.tier === tier; }).map(charCard).join('') + '</div>';
     }).join(''));
-  $$('.kc canvas', w).forEach(function (cv) { K.portrait(cv, K.CHAR[cv.parentNode.getAttribute('data-ch')]); });
+  $$('.kc canvas', w).forEach(function (cv) { var id = cv.parentNode.getAttribute('data-ch'); K.portrait(cv, K.CHAR[id], { kit: kKitFor(id) }); });
   w.addEventListener('click', function (e) { var b = e.target.closest('[data-ch]'); if (b) { Snd.play('tap'); openChar(b.getAttribute('data-ch'), w); } });
 }
 function openChar(id, parent) {
@@ -3486,7 +3653,7 @@ function openChar(id, parent) {
       }).join('') + '</div>' +
       (own ? (ks.sel === id ? '<p class="kd-on">✓ ' + t('koraSelected') + '</p>' : '<button type="button" class="btn cta" data-sel>' + t('koraSelect') + '</button>')
         : '<button type="button" class="btn cta" data-buy>' + t('koraBuy') + ' · ' + ICON.coin + price + '</button>' + (ks.disc[id] ? '<p class="kd-disc">' + t('koraDiscOn') + '</p>' : ''));
-    K.portrait($('.kd-pt', d), c, { happy: true });
+    K.portrait($('.kd-pt', d), c, { happy: true, kit: kKitFor(id) });
   }
   paint();
   w.addEventListener('click', function (e) {
@@ -3505,8 +3672,9 @@ function openChar(id, parent) {
     if (e.target.closest('[data-sel]')) { ks.sel = id; save(); Snd.play('tap'); paint(); refreshKora(parent); }
   });
 }
+function kKitFor(id) { return KS().owned.indexOf(id) >= 0 ? myClub().kit : oppClub(window.Kora.CHAR[id]).kit; }
 function refreshKora(squadSheet) {
-  if (squadSheet && squadSheet.isConnected) { $$('.kc', squadSheet).forEach(function (b) { var tmp = document.createElement('div'); tmp.innerHTML = charCard(window.Kora.CHAR[b.getAttribute('data-ch')]); var nb = tmp.firstChild; b.replaceWith(nb); window.Kora.portrait($('canvas', nb), window.Kora.CHAR[nb.getAttribute('data-ch')]); }); }
+  if (squadSheet && squadSheet.isConnected) { $$('.kc', squadSheet).forEach(function (b) { var tmp = document.createElement('div'); tmp.innerHTML = charCard(window.Kora.CHAR[b.getAttribute('data-ch')]); var nb = tmp.firstChild; b.replaceWith(nb); window.Kora.portrait($('canvas', nb), window.Kora.CHAR[nb.getAttribute('data-ch')], { kit: kKitFor(nb.getAttribute('data-ch')) }); }); }
   if (koraRoot && koraRoot.isConnected) paintKora();
 }
 function openQuickPick() {
@@ -3524,8 +3692,8 @@ function openLocalPick() {
   var K = window.Kora, ks = KS();
   var w = openSheet('<h2>' + t('koraLocal') + '</h2><p class="hint">' + t('koraP2Pick') + '</p><div class="kq-grid">' + K.CHARS.filter(function (c) { return ks.owned.indexOf(c.id) >= 0 || c.tier === 0; }).map(function (c) {
     return '<button type="button" class="kc t' + c.tier + '" data-ch="' + c.id + '"><canvas width="84" height="84"></canvas><b>' + kName(c) + '</b><span class="kc-r">' + K.rating(c) + '</span></button>'; }).join('') + '</div>');
-  $$('.kc canvas', w).forEach(function (cv) { K.portrait(cv, K.CHAR[cv.parentNode.getAttribute('data-ch')]); });
-  w.addEventListener('click', function (e) { var b = e.target.closest('[data-ch]'); if (!b) return; closeSheet(w); koraPlay({ mode: 'local', opp: b.getAttribute('data-ch'), oppUp: {}, arena: 2, time: 90 }); });
+  $$('.kc canvas', w).forEach(function (cv) { var id = cv.parentNode.getAttribute('data-ch'); K.portrait(cv, K.CHAR[id], { kit: oppClub(K.CHAR[id]).kit }); });
+  w.addEventListener('click', function (e) { var b = e.target.closest('[data-ch]'); if (!b) return; closeSheet(w); koraPlay({ mode: 'local', opp: b.getAttribute('data-ch'), oppUp: {}, arena: 3, time: 90 }); });
 }
 function koraPlay(cfg) {
   loadKora().then(function (K) {
@@ -3534,7 +3702,10 @@ function koraPlay(cfg) {
     setInGame(true);
     var done = function () { if (m) m.destroy(); m = null; current = null; setInGame(false); };
     current = { destroy: done, onLeave: function () { done(); openKora(); } };
-    m = K.start({ mount: document.body, c1: me, u1: kUp(me.id), c2: K.CHAR[cfg.opp], u2: cfg.oppUp || {}, mode: cfg.mode || 'ai', ai: cfg.ai, arena: cfg.arena, time: cfg.time,
+    var club = myClub(), opp = K.CHAR[cfg.opp], oc = oppClub(opp), boss = !!(cfg.career && cfg.career.boss);
+    m = K.start({ mount: document.body, c1: me, u1: kUp(me.id), s1: ks.skills.eq.slice(), kit1: club.kit, club1: club, n1: kName(me), num1: kNum(me),
+      c2: opp, u2: cfg.oppUp || {}, s2: cfg.mode === 'local' ? [] : aiSkills(cfg.ai | 0, boss), kit2: oc.kit, club2: oc, n2: kName(opp), num2: kNum(opp),
+      mode: cfg.mode || 'ai', ai: cfg.ai, arena: cfg.arena, time: cfg.time,
       lang: S.lang, sfx: koraSfx, onExit: function () { confirmLeave(); },
       onEnd: function (r) { done(); openKora(); koraResult(cfg, r); } });
   }).catch(function () { toast(t('koraLoadErr')); });
