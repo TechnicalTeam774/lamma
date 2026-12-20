@@ -1360,6 +1360,10 @@ html[dir="ltr"][data-theme="xmas"] .pcard .avatar::before { transform: scaleX(-1
 .mv-pk-btns .btn { flex: 1; min-width: 0; padding-inline: 8px; }
 .mv-pk-btns .btn[hidden] { display: none; }
 .mv-more { width: 100%; }
+.mv-wk { margin-top: -6px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); font-size: .82rem; font-weight: 700; color: var(--ink-2); }
+.mv-wk.err { color: #ffb4a8; }
+.mv-dl { color: var(--ink-2); font-size: .84rem; }
+.mv-src { all: unset; cursor: pointer; font-size: .76rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .1); white-space: nowrap; }
 @media (min-width: 700px) {   /* بالعرض وعلى التابلت: الاختيارات في صفوف أطول والكروت عمودين */
   .mv-hub .mv-gen { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
   .mv-hub .mv-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -2916,7 +2920,7 @@ function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } c
 var L = {
   ar: {
     tagline: 'طاولة ودومنة وصحاب',
-    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraArena: 'الملعب', koraArenaRnd: '🎲 عشوائي', mvSec: 'تسلية 🍿', mvT: 'أفلام ومسلسلات', mvBanSub: 'مش عارف تتفرج على إيه؟ عربي وأجنبي وهندي وكوري وإسباني', mvIntro: 'اختار أفلام أو مسلسلات والبلد والنوع، ودوس «اختارلي»: كل مرة حاجة جديدة ومتتكررش', mvGemIntro: 'أفلام مش مشهورة قوي، بس لو اتفرجت عليها هتنبهر: غموض وتويستات ورعب بيشغّل دماغك', mvTabs: { film: '🎬 أفلام', series: '📺 مسلسلات', gem: '💎 جواهر' }, mvOrgL: 'البلد', mvGenL: 'النوع', mvOrg: { all: '🌐 الكل', ar: '🇪🇬 عربي', fr: '🌍 أجنبي', in: '🇮🇳 هندي', kr: '🇰🇷 كوري', es: '🇪🇸 إسباني' }, mvAll: 'الكل', mvSeriesTag: '📺 مسلسل', mvGemTag: '💎 جوهرة', mvG: { horror: 'رعب', action: 'أكشن', romance: 'رومانسي', comedy: 'كوميدي', drama: 'دراما', thriller: 'إثارة وغموض', scifi: 'خيال علمي', animation: 'أنيميشن' }, mvRand: '🎲 اختارلي', mvAgain: 'غيره 🎲', mvOk: 'تمام', mvPicked: '🎲 رشّحنالك ده', mvPrev: '↩︎ اللي قبله', mvLeft: 'فاضل {u} من {n} لسه مظهرتش في «اختارلي»', mvLeftNone: 'ظهروا كلهم — اللفة الجاية هتبدأ من الأول', mvDone: '🎉 شفت الـ{n} كلهم في الاختيار ده!', mvDoneSub: 'ابدأ لفة جديدة من الأول، أو جرّب بلد أو نوع تاني', mvRestart: 'ابدأ لفة جديدة 🔄', mvMore: 'عرض أكتر ({n})', mvCountF: ['فيلم واحد', 'فيلمين', 'أفلام', 'فيلم'], mvCountS: ['مسلسل واحد', 'مسلسلين', 'مسلسلات', 'مسلسل'], mvCountG: ['جوهرة واحدة', 'جوهرتين', 'جواهر', 'جوهرة'], mvSave: '☆ هتفرج عليه', mvSaved: '★ في قايمتي', mvList: 'قايمتي', mvListEmpty: 'لسه مضفتش أفلام — دوس «هتفرج عليه» على أي فيلم وهيتحفظ هنا', mvEmpty: 'مفيش حاجة هنا لسه — جرّب نوع أو بلد تاني', mvLoadErr: 'مقدرناش نحمّل الأفلام — اتأكد إن النت شغال وجرّب تاني', mvRetry: 'جرّب تاني', mvNote: 'الوصف من عندنا ومن غير حرق للأحداث. التقييم والتصنيف العمري تلاقيهم على IMDb — وفي أفلام للكبار بس.', koraTeam: 'فريقي', koraTeamBtn: 'فريقي ✏️', koraClubName: 'اسم النادي', koraShort: 'اختصار', koraKitPattern: 'شكل الطقم', koraC1: 'اللون الأساسي', koraC2: 'اللون التاني', koraShorts: 'الشورت', koraSocks: 'الشراب', koraPlayers: 'أسامي اللعيبة', koraPlayersHint: 'سمّي أي لعيب باللي تحبه — الاسم بيظهر في الماتشات', koraNum: 'رقم', koraOthers: 'الأندية التانية', koraOthersHint: 'دوس على أي نادي وسمّيه وغيّر طقمه', koraDefault: 'رجّع الأصلي', koraDone: 'تمام', koraSkills: 'المهارات', koraSkillsHint: 'اشتري مهارات والبسها في الماتش — معاك خانتين', koraEquip: 'البسها', koraUnequip: 'اقلعها', koraSlotsFull: 'الخانتين مليانين — اقلع مهارة الأول', koraSkillBought: 'المهارة بقت بتاعتك 🎉', koraEmptySlot: 'خانة فاضية', koraVsClub: 'ضد {c}', koraClubOf: 'لعيب {c}', koraPat: { plain: 'سادة', stripes: 'طولي', hoops: 'عرضي', halves: 'نصّين', sash: 'وشاح', chevron: 'سهم' }, sportsSec: 'الرياضة 🏆', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: 'فريقك بطقمه · مهارات · قوى خاصة', koraRenewed: 'اتجدّد ✨', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['الأسهم للحركة، والأزرق للنطّ، والأحمر للشوطة', 'الشوطة على حسب مكان الكورة: على الأرض بتطير لفوق، وفي الهوا بتطلع فولي سريعة', 'العدّاد اللي تحت اسمك بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'ممنوع تركن جوه مرماك أكتر من ثانيتين', 'من «فريقي» سمّي ناديك ولعيبتك وغيّر الطقم، ومن «المهارات» اشتري مقصّية ونطّة دبل وغيرهم', 'العب بالطول أو بالعرض زي ما تحب'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
+    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraArena: 'الملعب', koraArenaRnd: '🎲 عشوائي', mvSec: 'تسلية 🍿', mvT: 'أفلام ومسلسلات', mvBanSub: 'مش عارف تتفرج على إيه؟ عربي وأجنبي وهندي وكوري وإسباني', mvIntro: 'اختار أفلام أو مسلسلات والبلد والنوع، ودوس «اختارلي»: كل مرة حاجة جديدة ومتتكررش', mvGemIntro: 'أفلام مش مشهورة قوي، بس لو اتفرجت عليها هتنبهر: غموض وتويستات ورعب بيشغّل دماغك', mvTabs: { film: '🎬 أفلام', series: '📺 مسلسلات', gem: '💎 جواهر' }, mvOrgL: 'البلد', mvGenL: 'النوع', mvOrg: { all: '🌐 الكل', ar: '🇪🇬 عربي', fr: '🌍 أجنبي', in: '🇮🇳 هندي', kr: '🇰🇷 كوري', es: '🇪🇸 إسباني' }, mvAll: 'الكل', mvSeriesTag: '📺 مسلسل', mvGemTag: '💎 جوهرة', mvG: { horror: 'رعب', action: 'أكشن', romance: 'رومانسي', comedy: 'كوميدي', drama: 'دراما', thriller: 'إثارة وغموض', scifi: 'خيال علمي', animation: 'أنيميشن' }, mvRand: '🎲 اختارلي', mvAgain: 'غيره 🎲', mvOk: 'تمام', mvPicked: '🎲 رشّحنالك ده', mvPrev: '↩︎ اللي قبله', mvLeft: 'فاضل {u} من {n} لسه مظهرتش في «اختارلي»', mvLeftNone: 'ظهروا كلهم — اللفة الجاية هتبدأ من الأول', mvDone: '🎉 شفت الـ{n} كلهم في الاختيار ده!', mvDoneSub: 'ابدأ لفة جديدة من الأول، أو جرّب بلد أو نوع تاني', mvRestart: 'ابدأ لفة جديدة 🔄', mvMore: 'عرض أكتر ({n})', mvCountMix: '{a} بوصف عربي + {b} من ويكيبيديا', mvWkLoading: '⏳ بنجيب أفلام أكتر من ويكيبيديا…', mvWkErr: 'مقدرناش نجيب الأفلام الزيادة دلوقتي — اتأكد من النت.', mvWkRetry: 'جرّب تاني', mvWkTag: '🌐 ويكيبيديا', mvWkDescLoading: '⏳ بنجيب القصة…', mvWkNoDesc: 'مفيش وصف متاح — شوف القصة على IMDb.', mvWkSrc: '📖 ويكيبيديا', mvWkNote: 'الأفلام الزيادة جاية من ويكي داتا والوصف بتاعها من ويكيبيديا (CC BY-SA)، وزرار IMDb بيفتح صفحة الفيلم على طول.', mvCountF: ['فيلم واحد', 'فيلمين', 'أفلام', 'فيلم'], mvCountS: ['مسلسل واحد', 'مسلسلين', 'مسلسلات', 'مسلسل'], mvCountG: ['جوهرة واحدة', 'جوهرتين', 'جواهر', 'جوهرة'], mvSave: '☆ هتفرج عليه', mvSaved: '★ في قايمتي', mvList: 'قايمتي', mvListEmpty: 'لسه مضفتش أفلام — دوس «هتفرج عليه» على أي فيلم وهيتحفظ هنا', mvEmpty: 'مفيش حاجة هنا لسه — جرّب نوع أو بلد تاني', mvLoadErr: 'مقدرناش نحمّل الأفلام — اتأكد إن النت شغال وجرّب تاني', mvRetry: 'جرّب تاني', mvNote: 'الوصف من عندنا ومن غير حرق للأحداث. التقييم والتصنيف العمري تلاقيهم على IMDb — وفي أفلام للكبار بس.', koraTeam: 'فريقي', koraTeamBtn: 'فريقي ✏️', koraClubName: 'اسم النادي', koraShort: 'اختصار', koraKitPattern: 'شكل الطقم', koraC1: 'اللون الأساسي', koraC2: 'اللون التاني', koraShorts: 'الشورت', koraSocks: 'الشراب', koraPlayers: 'أسامي اللعيبة', koraPlayersHint: 'سمّي أي لعيب باللي تحبه — الاسم بيظهر في الماتشات', koraNum: 'رقم', koraOthers: 'الأندية التانية', koraOthersHint: 'دوس على أي نادي وسمّيه وغيّر طقمه', koraDefault: 'رجّع الأصلي', koraDone: 'تمام', koraSkills: 'المهارات', koraSkillsHint: 'اشتري مهارات والبسها في الماتش — معاك خانتين', koraEquip: 'البسها', koraUnequip: 'اقلعها', koraSlotsFull: 'الخانتين مليانين — اقلع مهارة الأول', koraSkillBought: 'المهارة بقت بتاعتك 🎉', koraEmptySlot: 'خانة فاضية', koraVsClub: 'ضد {c}', koraClubOf: 'لعيب {c}', koraPat: { plain: 'سادة', stripes: 'طولي', hoops: 'عرضي', halves: 'نصّين', sash: 'وشاح', chevron: 'سهم' }, sportsSec: 'الرياضة 🏆', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: 'فريقك بطقمه · مهارات · قوى خاصة', koraRenewed: 'اتجدّد ✨', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['الأسهم للحركة، والأزرق للنطّ، والأحمر للشوطة', 'الشوطة على حسب مكان الكورة: على الأرض بتطير لفوق، وفي الهوا بتطلع فولي سريعة', 'العدّاد اللي تحت اسمك بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'ممنوع تركن جوه مرماك أكتر من ثانيتين', 'من «فريقي» سمّي ناديك ولعيبتك وغيّر الطقم، ومن «المهارات» اشتري مقصّية ونطّة دبل وغيرهم', 'العب بالطول أو بالعرض زي ما تحب'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
     askName: 'نناديك بإيه؟', namePh: 'اكتب اسمك', needName: 'اكتب اسمك الأول', pickAvatar: 'اختار شكلك', start: 'يلا بينا',
     hi: 'أهلاً يا {name}', homeQ: 'هتلعب إيه النهارده؟',
     tawla: 'الطاولة', domino: 'الدومنة', ludo: 'لودو',
@@ -3052,7 +3056,7 @@ var L = {
   },
   en: {
     tagline: 'Tawla, domino and friends',
-    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraArena: 'Pitch', koraArenaRnd: '🎲 Random', mvSec: 'Fun 🍿', mvT: 'Movies & Series', mvBanSub: 'Don’t know what to watch? Arabic, foreign, Indian, Korean and Spanish', mvIntro: 'Pick movies or series, a country and a genre, then tap “Pick for me”: something new every time, no repeats', mvGemIntro: 'Lesser-known films that hit hard: mystery, twists and mind-bending horror', mvTabs: { film: '🎬 Movies', series: '📺 Series', gem: '💎 Gems' }, mvOrgL: 'Country', mvGenL: 'Genre', mvOrg: { all: '🌐 All', ar: '🇪🇬 Arabic', fr: '🌍 Foreign', in: '🇮🇳 Indian', kr: '🇰🇷 Korean', es: '🇪🇸 Spanish' }, mvAll: 'All', mvSeriesTag: '📺 Series', mvGemTag: '💎 Gem', mvG: { horror: 'Horror', action: 'Action', romance: 'Romance', comedy: 'Comedy', drama: 'Drama', thriller: 'Thriller', scifi: 'Sci-fi', animation: 'Animation' }, mvRand: '🎲 Pick for me', mvAgain: 'Another 🎲', mvOk: 'OK', mvPicked: '🎲 Our pick for you', mvPrev: '↩︎ Previous', mvLeft: '{u} of {n} not picked yet', mvLeftNone: 'All shown — the next spin starts over', mvDone: '🎉 You’ve seen all {n} here!', mvDoneSub: 'Start a new round, or try another country or genre', mvRestart: 'Start over 🔄', mvMore: 'Show more ({n})', mvCountF: ['movie', 'movies'], mvCountS: ['series', 'series'], mvCountG: ['gem', 'gems'], mvSave: '☆ Watch later', mvSaved: '★ Saved', mvList: 'My list', mvListEmpty: 'Nothing saved yet — tap “Watch later” on any movie', mvEmpty: 'Nothing here yet — try another genre or country', mvLoadErr: 'Couldn’t load the movies — check your connection and try again', mvRetry: 'Try again', mvNote: 'Descriptions are ours and spoiler-free. Ratings and age ratings are on IMDb — some movies are adults only.', koraTeam: 'My team', koraTeamBtn: 'My team ✏️', koraClubName: 'Club name', koraShort: 'Short', koraKitPattern: 'Kit pattern', koraC1: 'Main color', koraC2: 'Second color', koraShorts: 'Shorts', koraSocks: 'Socks', koraPlayers: 'Player names', koraPlayersHint: 'Name any player whatever you like — it shows in matches', koraNum: 'No.', koraOthers: 'Other clubs', koraOthersHint: 'Tap a club to rename it and change its kit', koraDefault: 'Reset', koraDone: 'Done', koraSkills: 'Skills', koraSkillsHint: 'Buy skills and equip them for matches — you have 2 slots', koraEquip: 'Equip', koraUnequip: 'Remove', koraSlotsFull: 'Both slots are full — remove a skill first', koraSkillBought: 'The skill is yours 🎉', koraEmptySlot: 'Empty slot', koraVsClub: 'vs {c}', koraClubOf: '{c} player', koraPat: { plain: 'Plain', stripes: 'Stripes', hoops: 'Hoops', halves: 'Halves', sash: 'Sash', chevron: 'Chevron' }, sportsSec: 'Sports 🏆', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: 'Your club & kit · Skills · Super powers', koraRenewed: 'Renewed ✨', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['Arrows to move, blue to jump, red to shoot', 'Shots depend on the ball: on the ground it lifts, in the air it’s a fast volley', 'The meter under your name fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'No parking inside your own goal for more than 2 seconds', 'In My team, name your club and players and pick the kit; in Skills, buy bicycle kicks, double jumps and more', 'Play in portrait or landscape, as you like'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
+    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraArena: 'Pitch', koraArenaRnd: '🎲 Random', mvSec: 'Fun 🍿', mvT: 'Movies & Series', mvBanSub: 'Don’t know what to watch? Arabic, foreign, Indian, Korean and Spanish', mvIntro: 'Pick movies or series, a country and a genre, then tap “Pick for me”: something new every time, no repeats', mvGemIntro: 'Lesser-known films that hit hard: mystery, twists and mind-bending horror', mvTabs: { film: '🎬 Movies', series: '📺 Series', gem: '💎 Gems' }, mvOrgL: 'Country', mvGenL: 'Genre', mvOrg: { all: '🌐 All', ar: '🇪🇬 Arabic', fr: '🌍 Foreign', in: '🇮🇳 Indian', kr: '🇰🇷 Korean', es: '🇪🇸 Spanish' }, mvAll: 'All', mvSeriesTag: '📺 Series', mvGemTag: '💎 Gem', mvG: { horror: 'Horror', action: 'Action', romance: 'Romance', comedy: 'Comedy', drama: 'Drama', thriller: 'Thriller', scifi: 'Sci-fi', animation: 'Animation' }, mvRand: '🎲 Pick for me', mvAgain: 'Another 🎲', mvOk: 'OK', mvPicked: '🎲 Our pick for you', mvPrev: '↩︎ Previous', mvLeft: '{u} of {n} not picked yet', mvLeftNone: 'All shown — the next spin starts over', mvDone: '🎉 You’ve seen all {n} here!', mvDoneSub: 'Start a new round, or try another country or genre', mvRestart: 'Start over 🔄', mvMore: 'Show more ({n})', mvCountMix: '{a} with Arabic notes + {b} from Wikipedia', mvWkLoading: '⏳ Loading more films from Wikipedia…', mvWkErr: 'Couldn’t load the extra films right now — check your connection.', mvWkRetry: 'Try again', mvWkTag: '🌐 Wikipedia', mvWkDescLoading: '⏳ Loading the story…', mvWkNoDesc: 'No description available — see the story on IMDb.', mvWkSrc: '📖 Wikipedia', mvWkNote: 'Extra films come from Wikidata and their descriptions from Wikipedia (CC BY-SA); the IMDb button opens the film’s page directly.', mvCountF: ['movie', 'movies'], mvCountS: ['series', 'series'], mvCountG: ['gem', 'gems'], mvSave: '☆ Watch later', mvSaved: '★ Saved', mvList: 'My list', mvListEmpty: 'Nothing saved yet — tap “Watch later” on any movie', mvEmpty: 'Nothing here yet — try another genre or country', mvLoadErr: 'Couldn’t load the movies — check your connection and try again', mvRetry: 'Try again', mvNote: 'Descriptions are ours and spoiler-free. Ratings and age ratings are on IMDb — some movies are adults only.', koraTeam: 'My team', koraTeamBtn: 'My team ✏️', koraClubName: 'Club name', koraShort: 'Short', koraKitPattern: 'Kit pattern', koraC1: 'Main color', koraC2: 'Second color', koraShorts: 'Shorts', koraSocks: 'Socks', koraPlayers: 'Player names', koraPlayersHint: 'Name any player whatever you like — it shows in matches', koraNum: 'No.', koraOthers: 'Other clubs', koraOthersHint: 'Tap a club to rename it and change its kit', koraDefault: 'Reset', koraDone: 'Done', koraSkills: 'Skills', koraSkillsHint: 'Buy skills and equip them for matches — you have 2 slots', koraEquip: 'Equip', koraUnequip: 'Remove', koraSlotsFull: 'Both slots are full — remove a skill first', koraSkillBought: 'The skill is yours 🎉', koraEmptySlot: 'Empty slot', koraVsClub: 'vs {c}', koraClubOf: '{c} player', koraPat: { plain: 'Plain', stripes: 'Stripes', hoops: 'Hoops', halves: 'Halves', sash: 'Sash', chevron: 'Chevron' }, sportsSec: 'Sports 🏆', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: 'Your club & kit · Skills · Super powers', koraRenewed: 'Renewed ✨', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['Arrows to move, blue to jump, red to shoot', 'Shots depend on the ball: on the ground it lifts, in the air it’s a fast volley', 'The meter under your name fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'No parking inside your own goal for more than 2 seconds', 'In My team, name your club and players and pick the kit; in Skills, buy bicycle kicks, double jumps and more', 'Play in portrait or landscape, as you like'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
     askName: 'What should we call you?', namePh: 'Your name', needName: 'Type your name first', pickAvatar: 'Pick your look', start: 'Let’s go',
     hi: 'Hi {name}', homeQ: 'What are we playing today?',
     tawla: 'Tawla', domino: 'Domino', ludo: 'Ludo',
@@ -3202,7 +3206,7 @@ function applyLang() {
 
 var AVATARS = ['😎', '🧔🏽', '👩🏽', '🧕🏽', '👨🏽‍🦱', '🦁', '🐪', '🦅'];
 var SKINS = ['sadaf', 'khayamiya', 'neon', 'marble', 'pharaoh'];
-var APP_VER = '2.6.0';
+var APP_VER = '2.7.0';
 var BOTS = [{ k: 0, av: '🧑🏽' }, { k: 1, av: '👴🏽' }, { k: 2, av: '🧔🏽' }, { k: 3, av: '👵🏽' }];
 function botsFor(level, count) {
   var first = { easy: 0, medium: 1, hard: 2 }[level] || 0;
@@ -3835,7 +3839,7 @@ function loadMovies() {
 }
 function MVS() {
   if (!S.movies) S.movies = { tab: 'film', org: 'all', gen: 'all', saved: [] };
-  var m = S.movies; m.saved = m.saved || [];
+  var m = S.movies; m.saved = m.saved || []; m.extra = m.extra || {};
   if (['film', 'series', 'gem'].indexOf(m.tab) < 0) m.tab = 'film';
   if (['all', 'ar', 'fr', 'in', 'kr', 'es'].indexOf(m.org) < 0) m.org = 'all';
   if (!m.gen) m.gen = 'all';
@@ -3848,26 +3852,198 @@ function mvPool() { var ms = MVS(); return window.Movies.filter({ tab: ms.tab, c
 function mvUnseen(pool) { var s = {}; mvSeen().forEach(function (id) { s[id] = 1; }); return pool.filter(function (m) { return !s[m.id]; }); }
 function mvMarkSeen(id) { var a = mvSeen(); if (a.indexOf(id) < 0) { a.push(id); mvSeenSet(a); } }
 function mvResetPool(pool) { var ids = {}; pool.forEach(function (m) { ids[m.id] = 1; }); mvSeenSet(mvSeen().filter(function (id) { return !ids[id]; })); }
+/* ----- مكتبة أكبر من النت: ويكي داتا (الاسم والسنة ورقم IMDb) + ويكيبيديا (الوصف) — من غير أي مفتاح ----- */
+var WK = {
+  TTL: 14 * 86400000, PREF: 'lamma.wk2.', KEEP: 8, mem: {}, idx: {}, busy: {}, err: {}, merged: {},
+  G: { horror: 'wd:Q200092', action: 'wd:Q188473', romance: 'wd:Q1054574', comedy: 'wd:Q157443', drama: 'wd:Q130232', thriller: 'wd:Q2484376 wd:Q1200678', scifi: 'wd:Q471839', animation: 'wd:Q202866' },
+  C: { fr: 'Q30 Q145 Q16 Q408 Q664 Q27 Q142 Q183 Q38 Q17 Q148 Q8646 Q865 Q35 Q34 Q20 Q33 Q55 Q31 Q40 Q39 Q159 Q36 Q213 Q28 Q43 Q794 Q869 Q252 Q928 Q155 Q258',
+    kr: 'Q884', es: 'Q29 Q96 Q414 Q739 Q298 Q419 Q77 Q717 Q241', 'in': 'Q668',
+    ar: 'Q79 Q851 Q822 Q858 Q810 Q948 Q1028 Q262 Q796 Q878 Q817 Q1049 Q219060 Q846 Q398 Q842 Q805 Q1016' },
+  MIN: { fr: 10, kr: 4, es: 5, 'in': 4, ar: 2, all: 20 }
+};
+function wkKey(org, gen) { return org + '.' + gen; }
+/** أشهر الأفلام الأول (بعدد لغات ويكيبيديا اللي كاتبة عنها) — نفس الكويري متجرّب نحويًا بـ rdflib */
+function wkQuery(org, gen, light) {
+  var c = WK.C[org], g = WK.G[gen], path = light ? 'wdt:P136' : 'wdt:P136/wdt:P279*';
+  var inner = 'SELECT DISTINCT ?f ?l WHERE{VALUES ?t{wd:Q11424 wd:Q24869 wd:Q29168811 wd:Q202866}' +
+    (c ? 'VALUES ?c{' + c.split(' ').map(function (x) { return 'wd:' + x; }).join(' ') + '}?f wdt:P495 ?c.' : '') +
+    '?f wdt:P31 ?t;wikibase:sitelinks ?l.FILTER(?l>=' + WK.MIN[org] + ')' +
+    (g ? (gen === 'animation' ? '{VALUES ?g0{wd:Q202866 wd:Q11425}?f ' + path + ' ?g0}UNION{VALUES ?ta{wd:Q29168811 wd:Q202866}?f wdt:P31 ?ta}' : 'VALUES ?g0{' + g + '}?f ' + path + ' ?g0.') : '') +
+    '}ORDER BY DESC(?l) LIMIT ' + (light ? 800 : g ? 1500 : 2000);
+  return 'SELECT ?f ?l (SAMPLE(?e) AS ?en)(SAMPLE(?a) AS ?ar)(MIN(?yy) AS ?y)(SAMPLE(?i) AS ?im)(SAMPLE(?an) AS ?aw)(SAMPLE(?nn) AS ?ew) WHERE{{' + inner + '}' +
+    'OPTIONAL{?f wdt:P345 ?i}OPTIONAL{?f wdt:P577 ?d BIND(YEAR(?d) AS ?yy)}' +
+    'OPTIONAL{?f rdfs:label ?e FILTER(LANG(?e)="en")}OPTIONAL{?f rdfs:label ?a FILTER(LANG(?a)="ar")}' +
+    'OPTIONAL{?x schema:about ?f;schema:isPartOf <https://ar.wikipedia.org/>;schema:name ?an}' +
+    'OPTIONAL{?z schema:about ?f;schema:isPartOf <https://en.wikipedia.org/>;schema:name ?nn}}GROUP BY ?f ?l ORDER BY DESC(?l)';
+}
+/** صف متخزّن [qid, عربي, إنجليزي, سنة, imdb, مقال عربي, مقال إنجليزي] → كارت */
+function wkItem(r, org, gen) {
+  var ar = r[1], en = r[2], m = { id: 'w:' + r[0], k: 'film', wk: 1, c: org === 'all' ? null : org, g: gen === 'all' ? [] : [gen],
+    t: org === 'ar' ? (ar || en) : (en || ar), o: en || ar, y: r[3] || 0, im: r[4] || '', aw: r[5] === 1 ? ar : (r[5] || ''), ew: r[6] === 1 ? en : (r[6] || ''), d: '' };
+  return m;
+}
+function wkRead(key) { try { var j = JSON.parse(localStorage.getItem(WK.PREF + key) || 'null'); return j && Date.now() - j.ts < WK.TTL ? j.r : null; } catch (e) { return null; } }
+function wkWrite(key, rows) {
+  var idxKey = WK.PREF + 'idx', idx;
+  try { idx = JSON.parse(localStorage.getItem(idxKey) || '[]'); } catch (e) { idx = []; }
+  idx = idx.filter(function (k) { return k !== key; }); idx.push(key);
+  while (idx.length > WK.KEEP) { try { localStorage.removeItem(WK.PREF + idx.shift()); } catch (e) { /* */ } }
+  for (var tries = 0; tries < 4; tries++) {
+    try { localStorage.setItem(WK.PREF + key, JSON.stringify({ ts: Date.now(), r: rows })); localStorage.setItem(idxKey, JSON.stringify(idx)); return; }
+    catch (e) { if (idx.length <= 1) return; try { localStorage.removeItem(WK.PREF + idx.shift()); } catch (e2) { /* */ } }
+  }
+}
+function wkUse(key, rows, org, gen) {
+  var list = rows.map(function (r) { return wkItem(r, org, gen); }).filter(function (m) { return m.t && !/^Q\d+$/.test(m.t); });
+  list.forEach(function (m) {
+    var ex = WK.idx[m.id]; if (!ex) { WK.idx[m.id] = m; return; }
+    if (!ex.c && m.c) ex.c = m.c;
+    m.g.forEach(function (g) { if (ex.g.indexOf(g) < 0) ex.g.push(g); });
+  });
+  WK.mem[key] = list.map(function (m) { return WK.idx[m.id]; }); delete WK.merged[key];
+  return WK.mem[key];
+}
+/** طلب واحد لويكي داتا بمهلة؛ لو الرد مقطوع أو فيه خطأ بيرمي */
+function wkFetch(q, ms) {
+  var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+  return fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), ctl ? { signal: ctl.signal } : {})
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (j) { clearTimeout(timer); if (!j || !j.results || !j.results.bindings) throw new Error('bad'); return j.results.bindings; },
+      function (e) { clearTimeout(timer); throw e; });
+}
+/** بيجيب الأفلام الزيادة للاختيار ده مرة واحدة وبيخزّنها أسبوعين (ولو الكويري الكامل اتأخر، بنجرّب نسخة أخف) */
+function wkLoad(org, gen) {
+  var key = wkKey(org, gen);
+  if (WK.mem[key]) return Promise.resolve(WK.mem[key]);
+  var cached = wkRead(key); if (cached) return Promise.resolve(wkUse(key, cached, org, gen));
+  if (WK.busy[key]) return WK.busy[key];
+  delete WK.err[key];
+  WK.busy[key] = wkFetch(wkQuery(org, gen), 65000)
+    .catch(function () { return wkFetch(wkQuery(org, gen, true), 40000); })
+    .then(function (bs) {
+      var v = function (b, k) { return b[k] ? b[k].value : ''; };
+      var rows = bs.map(function (b) {
+        var ar = v(b, 'ar'), en = v(b, 'en'), aw = v(b, 'aw'), ew = v(b, 'ew'), im = v(b, 'im');
+        return [v(b, 'f').split('/').pop(), ar, en, +v(b, 'y') || 0, /^tt\d+$/.test(im) ? im : '', aw && aw === ar ? 1 : aw, ew && ew === en ? 1 : ew];
+      });
+      if (!rows.length) throw new Error('empty');
+      wkWrite(key, rows); delete WK.busy[key]; return wkUse(key, rows, org, gen);
+    })
+    .catch(function (e) { delete WK.busy[key]; WK.err[key] = String(e && e.message || e); throw e; });
+  return WK.busy[key];
+}
+/** وصف الفيلم من ويكيبيديا: العربي لو موجود ومش قصير، وإلا الإنجليزي */
+function wkSum(lang, title) {
+  return fetch('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')))
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { return j && j.extract ? { d: j.extract, u: (j.content_urls && j.content_urls.mobile && j.content_urls.mobile.page) || ('https://' + lang + '.m.wikipedia.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_'))) } : null; })
+    .catch(function () { return null; });
+}
+function wkTrim(s) {
+  s = String(s).replace(/\s+/g, ' ').trim(); if (s.length <= 330) return s;
+  var cut = s.slice(0, 330), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('، '), cut.lastIndexOf('؛ '));
+  return (i > 140 ? cut.slice(0, i + 1) : cut) + '…';
+}
+function wkDesc(m) {
+  if (m.dP) return m.dP;
+  if (m.dDone) return (m.dP = Promise.resolve(m));
+  m.dP = (m.aw ? wkSum('ar', m.aw) : Promise.resolve(null))
+    .then(function (a) { return a && a.d.length >= 90 ? a : (m.ew ? wkSum('en', m.ew).then(function (e) { return e || a; }) : a); })
+    .then(function (r) { m.d = r ? wkTrim(r.d) : ''; m.du = r ? r.u : ''; m.dDone = 1; var x = (MVS().extra || {})[m.id]; if (x) { x.d = m.d; x.du = m.du; save(); } return m; });
+  return m.dP;
+}
+var wkQ = [], wkRun = 0;
+function wkPump() { while (wkRun < 4 && wkQ.length) { var f = wkQ.shift(); wkRun++; f().then(wkDone, wkDone); } }
+function wkDone() { wkRun--; wkPump(); }
+function wkDescHTML(m) {
+  if (!m.dDone) return '<span class="mv-dl">' + t('mvWkDescLoading') + '</span>';
+  return m.d ? esc(m.d) + (m.du ? ' <button type="button" class="mv-src" data-wiki="' + esc(m.du) + '">' + t('mvWkSrc') + '</button>' : '') : '<span class="mv-dl">' + t('mvWkNoDesc') + '</span>';
+}
+function wkFill(m) { $$('.mv-card[data-mid="' + m.id + '"] .mv-d').forEach(function (p) { p.innerHTML = wkDescHTML(m); }); }
+/** الوصف بيتجاب بس للكروت اللي باينة على الشاشة */
+var wkIO = null;
+function mvLazy(root) {
+  if (!window.IntersectionObserver) { $$('.mv-card[data-wk="1"]', root).forEach(function (c) { var m = mvGet(c.getAttribute('data-mid')); if (m && !m.dDone) wkQ.push(function () { return wkDesc(m).then(wkFill); }); }); wkPump(); return; }
+  if (!wkIO) wkIO = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; wkIO.unobserve(e.target);
+      var m = mvGet(e.target.getAttribute('data-mid')); if (!m || m.dDone) return;
+      wkQ.push(function () { return wkDesc(m).then(wkFill); }); wkPump();
+    });
+  }, { rootMargin: '200px' });
+  $$('.mv-card[data-wk="1"]:not([data-obs])', root).forEach(function (c) { c.setAttribute('data-obs', '1'); wkIO.observe(c); });
+}
+/** كارت أي فيلم بالرقم بتاعه: من القايمة، أو من ويكيبيديا اللي اتحمّلت، أو من نسخة «قايمتي» المحفوظة */
+function mvGet(id) {
+  var MV = window.Movies; if (!MV) return null;
+  var m = MV.get(id); if (m) return m;
+  if (String(id).indexOf('w:') !== 0) return null;
+  if (WK.idx[id]) return WK.idx[id];
+  var x = (MVS().extra || {})[id]; if (!x) return null;
+  m = { id: id, k: 'film', wk: 1, c: x.c || null, g: x.g || [], t: x.t, o: x.o || x.t, y: x.y || 0, im: x.im || '', aw: x.aw || '', ew: x.ew || '', d: x.d || '', du: x.du || '', dDone: !!x.d };
+  WK.idx[id] = m; return m;
+}
+function mvImdbUrl(m) { return m.im ? 'https://www.imdb.com/title/' + m.im + '/' : window.Movies.imdb(m); }
+function mvNormKeys(m, wide) {
+  var out = [];
+  [m.t, m.o].forEach(function (s) {
+    if (!s) return;
+    var n = String(s).toLowerCase().replace(/^the\s+/, '').replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/^ال/, '').replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+    if (!n) return;
+    if (wide) { out.push(n + '|' + (m.y - 1), n + '|' + m.y, n + '|' + (m.y + 1)); } else out.push(n + '|' + m.y);
+  });
+  return out;
+}
+/** القايمة كلها للاختيار ده: أفلامنا بالوصف العربي الأول، وبعدها اللي جه من ويكيبيديا من غير تكرار */
+function mvPoolAll() {
+  var ms = MVS(), cur = mvPool(); if (ms.tab !== 'film') return cur;
+  var key = wkKey(ms.org, ms.gen), on = WK.mem[key]; if (!on) return cur;
+  var hit = WK.merged[key]; if (hit && hit.n === cur.length) return hit.list;
+  var seen = {}; cur.forEach(function (m) { mvNormKeys(m, true).forEach(function (k) { seen[k] = 1; }); });
+  var extra = on.filter(function (m) { return !mvNormKeys(m).some(function (k) { return seen[k]; }); });
+  var list = cur.concat(extra); WK.merged[key] = { n: cur.length, list: list, extra: extra.length };
+  return list;
+}
+function mvExtraCount() { var ms = MVS(), hit = WK.merged[wkKey(ms.org, ms.gen)]; return ms.tab === 'film' && hit ? hit.extra : 0; }
+/** بيبدأ يجيب الزيادة للاختيار الحالي، ولما توصل بيرسم القايمة تاني لو لسه على نفس الاختيار */
+function wkEnsure() {
+  var ms = MVS(); if (ms.tab !== 'film') return;
+  var key = wkKey(ms.org, ms.gen); if (WK.mem[key] || WK.busy[key]) return;
+  if (WK.err[key] && !wkEnsure.force) return; wkEnsure.force = false;
+  wkLoad(ms.org, ms.gen).then(function () { var m2 = MVS(); if (mvRoot && mvRoot.isConnected && m2.tab === 'film' && wkKey(m2.org, m2.gen) === key) paintMovies(); },
+    function () { var m2 = MVS(); if (mvRoot && mvRoot.isConnected && wkKey(m2.org, m2.gen) === key) paintMovies(); });
+}
+function wkStatusHTML() {
+  var ms = MVS(); if (ms.tab !== 'film') return '';
+  var key = wkKey(ms.org, ms.gen);
+  if (WK.mem[key]) return '';
+  if (WK.busy[key]) return '<div class="mv-wk">' + t('mvWkLoading') + '</div>';
+  if (WK.err[key]) return '<div class="mv-wk err">' + t('mvWkErr') + ' <button type="button" class="mv-src" id="mv-wk-retry">' + t('mvWkRetry') + '</button></div>';
+  return '';
+}
+
 function openExternal(url) { if (isNativeApp()) window.open(url, '_system'); else window.open(url, '_blank', 'noopener'); }
 function movieCardHTML(m, hi, showOrg) {
   var saved = MVS().saved.indexOf(m.id) >= 0, MV = window.Movies, tags = [];
-  if (showOrg) tags.push(t('mvOrg')[m.c]);
+  if (showOrg && m.c) tags.push(t('mvOrg')[m.c]);
+  if (m.wk) tags.push(t('mvWkTag'));
   if (m.k === 'series') tags.push(t('mvSeriesTag'));
   if (m.gem) tags.push(t('mvGemTag'));
   m.g.forEach(function (g) { tags.push(MV.GIC[g] + ' ' + t('mvG')[g]); });
-  return '<article class="mv-card' + (hi ? ' hi' : '') + '" data-mid="' + m.id + '"><div class="mv-h"><b><bdi>' + esc(m.t) + '</bdi></b><span class="mv-y">' + m.y + '</span></div>' +
+  return '<article class="mv-card' + (hi ? ' hi' : '') + '" data-mid="' + m.id + '"' + (m.wk ? ' data-wk="1"' : '') + '><div class="mv-h"><b><bdi>' + esc(m.t) + '</bdi></b><span class="mv-y">' + (m.y || '—') + '</span></div>' +
     '<div class="mv-tags">' + tags.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
-    '<p class="mv-d" dir="rtl">' + esc(m.d) + '</p><div class="mv-act"><button type="button" class="mv-imdb" data-imdb="' + m.id + '">IMDb ↗</button>' +
+    (m.wk ? '<p class="mv-d" dir="auto">' + wkDescHTML(m) + '</p>' : '<p class="mv-d" dir="rtl">' + esc(m.d) + '</p>') + '<div class="mv-act"><button type="button" class="mv-imdb" data-imdb="' + m.id + '">IMDb ↗</button>' +
     '<button type="button" class="mv-sv" data-sv="' + m.id + '" aria-pressed="' + saved + '">' + t(saved ? 'mvSaved' : 'mvSave') + '</button></div></article>';
 }
 /** دوسات أزرار الكارت (IMDb / هتفرج عليه) في أي مكان: الشاشة أو الشيت */
 function movieActions(root, after) {
   root.addEventListener('click', function (e) {
     var im = e.target.closest('[data-imdb]'), sv = e.target.closest('[data-sv]'), MV = window.Movies;
-    if (im) { Snd.play('tap'); var mm = MV.get(im.getAttribute('data-imdb')); if (mm) openExternal(MV.imdb(mm)); return; }
+    var wl = e.target.closest('[data-wiki]'); if (wl) { Snd.play('tap'); openExternal(wl.getAttribute('data-wiki')); return; }
+    if (im) { Snd.play('tap'); var mm = mvGet(im.getAttribute('data-imdb')); if (mm) openExternal(mvImdbUrl(mm)); return; }
     if (sv) {
       var id = sv.getAttribute('data-sv'), ms = MVS(), i = ms.saved.indexOf(id);
-      if (i >= 0) ms.saved.splice(i, 1); else ms.saved.unshift(id);
+      if (i >= 0) { ms.saved.splice(i, 1); delete ms.extra[id]; } else { ms.saved.unshift(id); var w = mvGet(id); if (w && w.wk) ms.extra[id] = { c: w.c, g: w.g, t: w.t, o: w.o, y: w.y, im: w.im, aw: w.aw, ew: w.ew, d: w.d, du: w.du }; }
       save(); Snd.play('tap');
       $$('[data-sv="' + id + '"]').forEach(function (b) { var on = ms.saved.indexOf(id) >= 0; b.setAttribute('aria-pressed', String(on)); b.textContent = t(on ? 'mvSaved' : 'mvSave'); });
       if (after) after();
@@ -3879,7 +4055,7 @@ function openMovies() {
   setInGame(false);
   app.innerHTML = '<div class="screen mv-hub"><div class="gbar"><button class="ib" id="mv-back" aria-label="' + t('koraBack') + '">' + ICON.back + '</button>' +
     '<b class="kh-title">🎬 ' + t('mvT') + '</b><button type="button" class="mv-wl" id="mv-wl">⭐ ' + t('mvList') + ' <span></span></button></div><div id="mv-body"><p class="hint kh-load">…</p></div></div>';
-  mvRoot = app.firstChild; mvShown = MV_PAGE;
+  mvRoot = app.firstChild; mvShown = MV_PAGE; WK.err = {};
   $('#mv-back', mvRoot).addEventListener('click', function () { Snd.play('tap'); renderHome(); });
   $('#mv-wl', mvRoot).addEventListener('click', function () { Snd.play('tap'); openWatchlist(); });
   loadMovies().then(function () { if (mvRoot && mvRoot.isConnected) { wireMovies(); paintMovies(); } })
@@ -3888,13 +4064,14 @@ function openMovies() {
 /** العدد بالعربي زي ما بنقوله: فيلم واحد، فيلمين، ٣ أفلام، ١١ فيلم */
 function mvCountText(n) {
   var k = MVS().tab, f = t(k === 'series' ? 'mvCountS' : k === 'gem' ? 'mvCountG' : 'mvCountF');
-  if (S.lang === 'en') return n + ' ' + (n === 1 ? f[0] : f[1]);
-  return n === 1 ? f[0] : n === 2 ? f[1] : n >= 3 && n <= 10 ? n + ' ' + f[2] : n + ' ' + f[3];
+  if (S.lang === 'en') return mvNum(n) + ' ' + (n === 1 ? f[0] : f[1]);
+  return n === 1 ? f[0] : n === 2 ? f[1] : n >= 3 && n <= 10 ? n + ' ' + f[2] : mvNum(n) + ' ' + f[3];
 }
-function mvLeftText(pool) { var u = mvUnseen(pool).length; return u ? t('mvLeft', { u: u, n: pool.length }) : t('mvLeftNone'); }
+function mvNum(n) { return Number(n).toLocaleString('en'); }
+function mvLeftText(pool) { var u = mvUnseen(pool).length; return u ? t('mvLeft', { u: mvNum(u), n: mvNum(pool.length) }) : t('mvLeftNone'); }
 function paintMovies() {
   var MV = window.Movies, ms = MVS(), body = $('#mv-body', mvRoot); if (!body) return;
-  var tab = ms.tab, org = ms.org, gen = ms.gen, list = mvPool();
+  var tab = ms.tab, org = ms.org, gen = ms.gen, cur = mvPool(), list = mvPoolAll(), extra = mvExtraCount();
   var orgs = ['all'].concat(MV.ORIGINS).map(function (c) {
     var n = MV.filter({ tab: tab, c: c, g: 'all' }).length;
     return '<button type="button" class="mv-g" data-org="' + c + '" aria-pressed="' + (org === c) + '"' + (n ? '' : ' disabled') + '>' + t('mvOrg')[c] + '</button>';
@@ -3909,17 +4086,17 @@ function paintMovies() {
     '<div class="mv-lbl">' + t('mvGenL') + '</div><div class="mv-gen">' + gens + '</div>' +
     '<button type="button" class="btn cta" id="mv-rand"' + (list.length ? '' : ' disabled') + '>' + t('mvRand') + '</button>' +
     '<div class="mv-sub" id="mv-left">' + (list.length ? mvLeftText(list) : '') + '</div>' +
-    '<div class="mv-meta">' + mvCountText(list.length) + '</div>' +
+    '<div class="mv-meta">' + (extra ? t('mvCountMix', { a: mvCountText(cur.length), b: mvNum(extra) }) : mvCountText(list.length)) + '</div>' + wkStatusHTML() +
     (list.length ? '<div class="mv-list" id="mv-list">' + list.slice(0, mvShown).map(function (m) { return movieCardHTML(m, false, org === 'all'); }).join('') + '</div>' + mvMoreHTML(list.length)
       : '<div class="mv-empty">' + t('mvEmpty') + '</div>') +
-    '<p class="hint">' + t('mvNote') + '</p>';
-  paintWlCount();
+    '<p class="hint">' + t('mvNote') + (tab === 'film' ? ' ' + t('mvWkNote') : '') + '</p>';
+  paintWlCount(); mvLazy(body); wkEnsure();
 }
-function mvMoreHTML(n) { return n > mvShown ? '<button type="button" class="btn plain mv-more" id="mv-more">' + t('mvMore', { n: n - mvShown }) + '</button>' : ''; }
+function mvMoreHTML(n) { return n > mvShown ? '<button type="button" class="btn plain mv-more" id="mv-more">' + t('mvMore', { n: (n - mvShown).toLocaleString('en') }) + '</button>' : ''; }
 function wireMovies() {
   if (!mvRoot || mvRoot.mvWired) return; mvRoot.mvWired = true;
   var ms0 = MVS(), keep = [];
-  ms0.saved.forEach(function (id) { var m = window.Movies.get(id); if (m && keep.indexOf(m.id) < 0) keep.push(m.id); });   // أرقام 2.5.0 بتتحوّل للجديدة
+  ms0.saved.forEach(function (id) { var m = mvGet(id); if (m && keep.indexOf(m.id) < 0) keep.push(m.id); });   // أرقام 2.5.0 بتتحوّل للجديدة
   if (keep.join() !== ms0.saved.join()) { ms0.saved = keep; save(); }
   bindSeg(mvRoot, function (k, v) {
     if (k !== 'tab') return;
@@ -3933,34 +4110,37 @@ function wireMovies() {
     var g = e.target.closest('[data-gen]'), o = e.target.closest('[data-org]'), ms = MVS();
     if (o && !o.disabled) { Snd.play('tap'); ms.org = o.getAttribute('data-org'); if (!window.Movies.filter({ tab: ms.tab, c: ms.org, g: ms.gen }).length) ms.gen = 'all'; mvShown = MV_PAGE; save(); paintMovies(); return; }
     if (g && !g.disabled) { Snd.play('tap'); ms.gen = g.getAttribute('data-gen'); mvShown = MV_PAGE; save(); paintMovies(); return; }
+    if (e.target.closest('#mv-wk-retry')) { Snd.play('tap'); wkEnsure.force = true; wkEnsure(); paintMovies(); return; }
     if (e.target.closest('#mv-more')) {
-      Snd.play('tap'); var list = mvPool(), from = mvShown; mvShown += MV_PAGE;
+      Snd.play('tap'); var list = mvPoolAll(), from = mvShown; mvShown += MV_PAGE;
       $('#mv-list', mvRoot).insertAdjacentHTML('beforeend', list.slice(from, mvShown).map(function (m) { return movieCardHTML(m, false, ms.org === 'all'); }).join(''));
-      var mb = $('#mv-more', mvRoot); if (mb) { if (list.length > mvShown) mb.textContent = t('mvMore', { n: list.length - mvShown }); else mb.remove(); }
-      return;
+      var mb = $('#mv-more', mvRoot); if (mb) { if (list.length > mvShown) mb.textContent = t('mvMore', { n: (list.length - mvShown).toLocaleString('en') }); else mb.remove(); }
+      mvLazy(mvRoot); return;
     }
     if (e.target.closest('#mv-rand')) { Snd.play('dice'); openMoviePick(); }
   });
 }
 function paintWlCount() { var c = mvRoot && $('#mv-wl span', mvRoot); if (c) c.textContent = MVS().saved.length ? '(' + MVS().saved.length + ')' : ''; }
-function paintMvLeft() { var el = mvRoot && $('#mv-left', mvRoot); if (el) { var p = mvPool(); el.textContent = p.length ? mvLeftText(p) : ''; } }
+function paintMvLeft() { var el = mvRoot && $('#mv-left', mvRoot); if (el) { var p = mvPoolAll(); el.textContent = p.length ? mvLeftText(p) : ''; } }
 /** «اختارلي»: كل مرة حاجة مشفتهاش في الاختيار ده، ولما يخلصوا كلهم بنقولك ونبدأ لفة جديدة */
 function openMoviePick() {
-  var pool = mvPool(), showOrg = MVS().org === 'all'; if (!pool.length) return;
+  var pool = mvPoolAll(), showOrg = MVS().org === 'all'; if (!pool.length) return;
   var hist = [], pos = -1;
   var w = openSheet('<p class="mv-pick-lbl">' + t('mvPicked') + '</p><div class="mv-pk"></div><div class="mv-sub mv-pk-left"></div>' +
     '<div class="row-btns mv-pk-btns"><button type="button" class="btn plain" data-prev>' + t('mvPrev') + '</button><button type="button" class="btn plain" data-again>' + t('mvAgain') + '</button><button type="button" class="btn cta" data-ok>' + t('mvOk') + '</button></div>');
   var box = $('.mv-pk', w), left = $('.mv-pk-left', w), bPrev = $('[data-prev]', w), bAgain = $('[data-again]', w);
   var counts = function () { left.textContent = mvLeftText(pool); paintMvLeft(); bPrev.disabled = pos <= 0; };
-  var show = function (m) { box.innerHTML = movieCardHTML(m, true, showOrg); bAgain.hidden = false; counts(); };
+  var show = function (m) { box.innerHTML = movieCardHTML(m, true, showOrg); bAgain.hidden = false; counts(); if (m.wk && !m.dDone) wkDesc(m).then(wkFill); };
   var done = function () {
-    box.innerHTML = '<div class="mv-done"><b>' + t('mvDone', { n: pool.length }) + '</b><span>' + t('mvDoneSub') + '</span><button type="button" class="btn cta" data-restart>' + t('mvRestart') + '</button></div>';
+    box.innerHTML = '<div class="mv-done"><b>' + t('mvDone', { n: mvNum(pool.length) }) + '</b><span>' + t('mvDoneSub') + '</span><button type="button" class="btn cta" data-restart>' + t('mvRestart') + '</button></div>';
     bAgain.hidden = true; pos = hist.length; counts();
   };
   var next = function () {
     if (pos < hist.length - 1) { pos++; show(hist[pos]); return; }   // رجعت ورا وبعدين قدّام: نكمّل في نفس الترتيب
+    pool = mvPoolAll();   // لو الزيادة من ويكيبيديا وصلت والشيت مفتوح
     var un = mvUnseen(pool); if (!un.length) { done(); return; }
-    var m = un[Math.floor(Math.random() * un.length)]; mvMarkSeen(m.id); hist.push(m); pos = hist.length - 1; show(m);
+    var cur = un.filter(function (x) { return !x.wk; }), onl = un.filter(function (x) { return x.wk; }), src = cur.length && (!onl.length || Math.random() < 0.5) ? cur : onl;
+    var m = src[Math.floor(Math.random() * src.length)]; mvMarkSeen(m.id); hist.push(m); pos = hist.length - 1; show(m);
   };
   movieActions(w, paintWlCount);
   w.addEventListener('click', function (e) {
@@ -3975,9 +4155,9 @@ function openWatchlist() {
   loadMovies().then(function (MV) {
     var w = openSheet('<h2>⭐ ' + t('mvList') + '</h2><div class="mv-list" id="wl-list"></div>');
     var paint = function () {
-      var ms = MVS(), items = ms.saved.map(function (id) { return MV.get(id); }).filter(Boolean);
+      var ms = MVS(), items = ms.saved.map(function (id) { return mvGet(id); }).filter(Boolean);
       $('#wl-list', w).innerHTML = items.length ? items.map(function (m) { return movieCardHTML(m, false, true); }).join('') : '<div class="mv-empty">' + t('mvListEmpty') + '</div>';
-      paintWlCount();
+      paintWlCount(); mvLazy(w);
     };
     paint(); movieActions(w, function () { paint(); if (mvRoot && mvRoot.isConnected) paintMovies(); });
   });
