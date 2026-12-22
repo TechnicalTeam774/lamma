@@ -240,7 +240,6 @@ html.in-game .amb { display: none; }
 .dice.quad .die { width: 34px; height: 34px; padding: 3px; border-radius: 9px; }
 .die.used { opacity: .3; transform: scale(.86); }
 .die.roll { animation: tumble .55s cubic-bezier(.3, .7, .4, 1); }
-@keyframes tumble { 0% { transform: translateY(-16px) rotate(-220deg) scale(.7); } 65% { transform: translateY(3px) rotate(18deg); } 100% { transform: none; } }
 .die[data-v="1"] i:nth-child(5),
 .die[data-v="2"] i:nth-child(1), .die[data-v="2"] i:nth-child(9),
 .die[data-v="3"] i:nth-child(1), .die[data-v="3"] i:nth-child(5), .die[data-v="3"] i:nth-child(9),
@@ -352,10 +351,6 @@ html.in-game .amb { display: none; }
 .rtable td:last-child, .rtable td:nth-child(2) { text-align: end; font-variant-numeric: tabular-nums; }
 .rtable tr.win td { font-weight: 800; color: var(--teal); }
 
-/* احتفال */
-.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
-.confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
-@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
 /* ===== أشكال البورد ===== */
 [data-skin="sadaf"] {
@@ -1530,6 +1525,160 @@ html[dir="ltr"][data-theme="xmas"] .pcard .avatar::before { transform: scaleX(-1
 .kpl { left: 0; right: auto; align-items: flex-start; } .kpr { right: 0; left: auto; align-items: flex-end; }
 .kpl .kb, .kpr .kb { width: 58px; height: 58px; font-size: 1.4rem; } .kpl .kb-k, .kpr .kb-k { width: 64px; height: 64px; } .kpl .kb-sup, .kpr .kb-sup { width: 50px; height: 50px; margin: 0; }
 .kpl .kp-act, .kpr .kp-act { margin-bottom: 10px; }
+
+/* ===== 3.0: شكل واحد للعبة كلها =====
+   الخيط المشترك هو الخيامية: نجمة تمن رؤوس، وغرزة خياطة على الكروت، وشريط على راس كل شيت.
+   واللون الدهبي (--hl) معناه «ده المختار» في كل حتة. */
+:root {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l3.2 3.3h4.5v4.5L23 12l-3.3 3.2v4.5h-4.5L12 23l-3.2-3.3H4.3v-4.5L1 12l3.3-3.2V4.3h4.5z'/%3E%3C/svg%3E");
+  --frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M14 1l1.8 1.9h2.5v2.5L20.200 7l-1.900 1.700v2.500h-2.500L14 13l-1.800-1.800H9.700V8.700L7.800 7l1.900-1.600V2.900h2.500zM0 3.500L3.500 7 0 10.500zM28 3.500L24.500 7l3.500 3.500z'/%3E%3C/svg%3E");
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+/* الأزرار: نفس الحافة ونفس اللمعة في كل المقاسات */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-align: center; }
+.btn svg { width: 1.15em; height: 1.15em; flex: none; }
+.btn.cta { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .34), 0 5px 0 var(--accent-shadow), 0 14px 20px -12px rgba(0, 0, 0, .6); }
+.btn.cta:active { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .2), 0 1px 0 var(--accent-shadow); }
+.btn.cta.sm, .ch .btn.cta { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 3px 0 var(--accent-shadow); }
+.btn.cta.sm:active, .ch .btn.cta:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-shadow); }
+.btn.cta:disabled { filter: saturate(.35); opacity: .6; }
+.btn.plain { box-shadow: var(--rim), inset 0 0 0 1px var(--line); }
+.btn.plain:active { transform: scale(.98); }
+.shop-item .btn.sm { display: flex; width: 100%; font-family: var(--body); font-weight: 800; font-size: .92rem; }
+/* المختار دهبي في كل مكان */
+.seg button[aria-pressed="true"], .kq-a[aria-pressed="true"] { background: var(--hl); color: #1a1230; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 3px 10px -4px rgba(0, 0, 0, .5); }
+.seg button { align-content: center; transition: background .16s, color .16s; }
+.sw-btn { box-shadow: inset 0 0 0 1px var(--line); }
+.sw-btn[aria-checked="true"] { background: var(--hl); }
+:root[data-theme="sand"] .seg button[aria-pressed="true"], :root[data-theme="sand"] .kq-a[aria-pressed="true"] { color: #fff8ef; }
+/* الشيت: شريط خيامية على الراس */
+.sheet::before { content: ""; display: block; height: 14px; margin: -10px -18px 8px; background: var(--hl); opacity: .5; -webkit-mask: var(--frieze) 50% 0 / 28px 14px repeat-x; mask: var(--frieze) 50% 0 / 28px 14px repeat-x; -webkit-mask-position: 50% 3px; mask-position: 50% 3px; }
+.grip { margin-bottom: 14px; }
+@media (min-width: 700px) { .sheet { bottom: 14px; border-radius: 26px; } }
+/* العناوين: نجمة بدل الإيموجي */
+.hx-h, .sheet .sec-h { display: flex; align-items: center; gap: 7px; font-size: .95rem; color: var(--ink); letter-spacing: 0; }
+.hx-h::before, .sheet .sec-h::before { content: ""; width: 13px; height: 13px; flex: none; background: var(--hl); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
+.st-rows + .sec-h { margin-top: 22px; }
+.st-row { grid-template-columns: 124px minmax(0, 1fr) auto; }
+/* الرئيسية: كروت الألعاب بمقاس واحد وحوافي مخيّطة */
+.hx-grid { grid-auto-rows: 1fr; }
+.gt { min-height: 168px; padding: 16px 15px 15px; }
+.gt.wide { min-height: 150px; padding: 16px 18px; }
+.gt-art { --ah: 68px; justify-items: center; }
+.gt::after, .sp-card::after, .mv-ban::after { content: ""; position: absolute; inset: 6px; border: 1.5px dashed rgba(255, 255, 255, .26); border-radius: 17px; pointer-events: none; }
+.sp-pool::after { inset: 11px; border-radius: 12px; }
+.gt-tx { justify-items: start; } .gt-rec { white-space: nowrap; margin-top: 5px; }
+.sp-grid { margin-bottom: 6px; } .mv-ban { margin-bottom: 6px; }
+.sp-card { min-height: 148px; padding: 18px 16px 17px; }
+.sp-card .sp-ic, .sp-pool .sp-ic { top: 20px; inset-inline-end: 18px; width: 52px; height: 52px; font-size: 0; filter: none; }
+.sp-ic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sp-card .kb-new, .mv-ban .kb-new { top: 16px; inset-inline-start: 16px; }
+.mv-ban { padding: 18px 20px; }
+.cat span { white-space: normal; font-size: .72rem; overflow: visible; }
+.pn-suits .pn-s { min-width: 42px; padding-inline: 10px; box-sizing: border-box; white-space: nowrap; }
+.pn-suits:not(.big) .pn-s:last-child { font-size: .95rem; display: inline-grid; place-items: center; }
+/* الترابيزة: كل الألعاب على نفس ترابيزة القهوة */
+.game { position: relative; isolation: isolate; }
+.game::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--g-ink); opacity: .035; -webkit-mask: var(--star) 0 0 / 46px 46px; mask: var(--star) 0 0 / 46px 46px; }
+.game::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(75% 46% at 50% 46%, color-mix(in srgb, var(--hl) 13%, transparent), transparent 72%), radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, .42)); }
+.game .ib { box-shadow: var(--rim); }
+.ch-main, .c4-main { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+.lu .me-bar { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+/* البورد المربع: اللاعيبة لازقين فيه بدل ما يبقى في فراغ فوق وتحت */
+@media (max-aspect-ratio: 5/4) {
+  .ch-main, .c4-main { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .ch-main .ch-wrap { flex: 0 1 min(100vw - 20px, 620px); }
+  .c4-main .c4-wrap { flex: 0 1 auto; }
+  .lu .lu-seats { margin-top: auto; padding-bottom: 12px; }
+  .lu .lu-wrap { flex: 0 1 min(100vw - 10px, 640px); }
+  .lu.snl .lu-wrap { flex-basis: min(112vw - 10px, 640px); }
+  .lu .me-bar { margin-bottom: auto; min-height: 72px; padding-top: 12px; }
+}
+.ch-main .seat, .c4-main .seat { padding: 7px 14px 7px 7px; border-radius: 99px; background: var(--g-chip); box-shadow: var(--rim); align-self: stretch; }
+[dir="rtl"] .ch-main .seat, [dir="rtl"] .c4-main .seat { padding: 7px 7px 7px 14px; }
+.ch-main .seat.turn, .c4-main .seat.turn { box-shadow: var(--rim), inset 0 0 0 1.5px var(--hl); }
+.sn-n { paint-order: stroke; stroke: rgba(255, 255, 255, .7); stroke-width: .5; }
+
+/* الموبايل بالعرض والكمبيوتر: البورد واخد الطول كله واللاعيبة على جنبه */
+@media (min-aspect-ratio: 5/4) {
+  .ch-main, .c4-main { width: 100%; max-width: 150vh; margin-inline: auto; }
+  .c4-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 28%); grid-template-rows: auto 1fr auto; grid-template-areas: "board op" "board ." "board me"; }
+  .c4-main .c4-wrap { grid-area: board; } .c4-main .seat.op { grid-area: op; } .c4-main .seat.me { grid-area: me; }
+  .c4-board { width: min(100%, 94vh, 720px); }
+  .game.lu { display: grid; grid-template-columns: minmax(8px, 1fr) minmax(0, 92vh) minmax(180px, 230px) minmax(8px, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "bar bar bar bar" ". board seats ." ". board . ." ". board me ."; column-gap: 14px; }
+  .lu .gbar { grid-area: bar; } .lu .lu-wrap { grid-area: board; padding-bottom: 10px; } .lu .me-bar { grid-area: me; flex-direction: column; align-items: stretch; gap: 10px; }
+  .lu .lu-seats { grid-area: seats; flex-direction: column; justify-content: flex-start; gap: 10px; }
+  .lu .lu-seats .seat { flex: none; max-width: none; flex-direction: row; justify-content: flex-start; text-align: start; gap: 9px; } .lu .lu-seats .seat .who { justify-items: start; }
+  .lu-dz { justify-content: center; } .lboard, .snboard { max-width: none; }
+}
+@media (min-aspect-ratio: 5/4) and (max-height: 620px) {
+  .es-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; align-items: center; padding-block: 8px; }
+  .es-panel > * { margin: 0 !important; grid-column: 1 / -1; } .es-panel > .pn-suits:not(.big) { grid-column: 1; } .es-panel > .pn-suits:not(.big) + .pn-act { grid-column: 2; }
+  .pn-h { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
+}
+@media (max-width: 350px) { .sp-card .sp-ic, .sp-pool .sp-ic { width: 38px; height: 38px; inset-inline-end: 14px; } }
+.es-panel, .tr-chip { color: var(--ink); }
+
+/* ----- الحركة ----- */
+.die { background: linear-gradient(150deg, color-mix(in srgb, var(--die-face), #fff 45%), var(--die-face) 45%, color-mix(in srgb, var(--die-face), #000 9%)); }
+.die i { box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, .45); }
+.die.roll { animation: tumble .62s cubic-bezier(.25, .75, .45, 1); }
+.die.roll:nth-child(even) { animation-name: tumble2; animation-duration: .7s; }
+@keyframes tumble { 0% { transform: translate(70px, -46px) rotate(-420deg) scale(.7); } 45% { transform: translate(14px, 5px) rotate(-120deg) scale(1.08, .94); } 65% { transform: translate(5px, -12px) rotate(-45deg); } 85% { transform: translate(0, 3px) rotate(8deg) scale(1.05, .95); } 100% { transform: none; } }
+@keyframes tumble2 { 0% { transform: translate(-60px, -58px) rotate(380deg) scale(.7); } 48% { transform: translate(-12px, 5px) rotate(110deg) scale(1.08, .94); } 68% { transform: translate(-4px, -10px) rotate(38deg); } 86% { transform: translate(0, 3px) rotate(-7deg) scale(1.05, .95); } 100% { transform: none; } }
+.die.set { animation: dieset .22s ease-out; }
+@keyframes dieset { 40% { transform: scale(1.14); } }
+.es-slot .card { animation: none; }
+.bs-ground .card.take { box-shadow: 0 0 0 3px var(--hl), 0 0 18px var(--hl); }
+.bs-ground .card.flown, .es-slot .card.flown { animation: none; }
+.hand.dealing .ht { animation: dealin .34s cubic-bezier(.2, .8, .3, 1) backwards; }
+.hand.dealing .ht:nth-child(2) { animation-delay: .05s } .hand.dealing .ht:nth-child(3) { animation-delay: .1s } .hand.dealing .ht:nth-child(4) { animation-delay: .15s }
+.hand.dealing .ht:nth-child(5) { animation-delay: .2s } .hand.dealing .ht:nth-child(6) { animation-delay: .25s } .hand.dealing .ht:nth-child(7) { animation-delay: .3s }
+.dt.drop.late { animation: thud calc(.2s * var(--pace, 1)) ease-out calc(.23s * var(--pace, 1)) backwards; }
+@keyframes thud { 0% { opacity: 0; transform: scale(1.16); } 1% { opacity: 1; } 60% { transform: scale(.96); } 100% { transform: none; } }
+.fly-g { position: fixed; left: 0; top: 0; z-index: 25; pointer-events: none; will-change: transform; filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .45)); }
+.fly-g svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.c4-disc.drop { animation: c4drop calc(.2s + .045s * var(--from, 4)) cubic-bezier(.35, 0, .7, 1); }
+
+/* ----- الاحتفال ----- */
+.fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+.win-md { position: relative; width: 132px; height: 118px; margin: 0 auto 2px; display: grid; place-items: center; }
+.win-md svg { width: 112px; height: 112px; overflow: visible; }
+.rays { position: absolute; top: 50%; left: 50%; width: 340px; height: 340px; margin: -170px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--hl) 26%, transparent) 0 11deg, transparent 11deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%); mask: radial-gradient(circle, #000 12%, transparent 66%); animation: raysin .7s ease-out backwards, spin 26s linear infinite; }
+@keyframes raysin { from { opacity: 0; transform: scale(.3); } }
+.sheet { overflow-x: hidden; }
+.md-in { transform-box: fill-box; transform-origin: center; animation: mdin .75s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+@keyframes mdin { from { transform: scale(.2) rotate(-135deg); opacity: 0; } }
+.md-top { transform-box: fill-box; transform-origin: 50% 80%; animation: mdtop .5s cubic-bezier(.2, 1.6, .4, 1) .35s backwards; }
+@keyframes mdtop { from { transform: translateY(10px) scale(.2); opacity: 0; } }
+.won .res-title { color: var(--hl); font-size: 2.5rem; animation: pop .45s cubic-bezier(.2, 1.4, .4, 1) .2s backwards; position: relative; }
+:root[data-theme="sand"] .won .res-title { color: var(--accent); }
+.kr-stars i { display: inline-block; } .kr-stars i.on { animation: starin .5s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.kr-stars i:nth-child(1) { animation-delay: .35s; } .kr-stars i:nth-child(2) { animation-delay: .6s; } .kr-stars i:nth-child(3) { animation-delay: .85s; }
+@keyframes starin { from { transform: scale(2.6) rotate(-60deg); opacity: 0; } }
+
+/* ----- الجوايز ----- */
+.rw { position: relative; height: 178px; margin: 4px auto 8px; display: grid; place-items: center; }
+.rw > svg { position: relative; width: 168px; height: 168px; overflow: visible; }
+.rw .rays { animation-delay: .62s, 0s; }
+.rw-chest { transform-box: fill-box; transform-origin: 50% 100%; animation: rwshake .6s ease-in-out; }
+@keyframes rwshake { 0% { transform: translateY(-60px) scale(.7); opacity: 0; } 35% { transform: none; opacity: 1; } 45% { transform: scale(1.06, .92); } 55% { transform: rotate(-4deg); } 68% { transform: rotate(4deg); } 80% { transform: rotate(-3deg); } 92% { transform: scale(1.05, .94); } 100% { transform: none; } }
+.rw-lid { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(-9px) rotate(-14deg); animation: rwlid .42s cubic-bezier(.2, 1.5, .4, 1) .58s backwards; }
+@keyframes rwlid { from { transform: none; } }
+.rw-glow { animation: rwfade .4s ease-out .62s backwards; }
+@keyframes rwfade { from { opacity: 0; } }
+.rw-item { transform-box: fill-box; transform-origin: 50% 100%; animation: rwitem .6s cubic-bezier(.2, 1.4, .4, 1) .68s backwards; }
+@keyframes rwitem { from { transform: translateY(52px) scale(.15); opacity: 0; } }
+.rw-late { animation: fadeUp .35s ease-out .8s backwards; }
+.rw-num { font: 400 30px var(--display); fill: #1a1230; text-anchor: middle; }
+.ld.now { animation: ldnow .5s cubic-bezier(.2, 1.6, .4, 1) .3s backwards; box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl) 35%, transparent); }
+@keyframes ldnow { from { transform: scale(.6); } }
+.wheel-pin.tick { transform-origin: 50% 0; animation: ptick .13s linear infinite; }
+@keyframes ptick { 50% { transform: translateX(-50%) rotate(-16deg); } }
+.wheel-box.won::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--hl), 0 0 40px var(--hl); animation: rwfade .3s 3 alternate; pointer-events: none; }
+[data-coins].up { display: inline-block; animation: coinup .3s ease-out; }
+@keyframes coinup { 40% { transform: scale(1.25); color: var(--hl); } }
 </style>
 </head>
 <body>
@@ -2920,7 +3069,7 @@ function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } c
 var L = {
   ar: {
     tagline: 'طاولة ودومنة وصحاب',
-    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraArena: 'الملعب', koraArenaRnd: '🎲 عشوائي', mvSec: 'تسلية 🍿', mvT: 'أفلام ومسلسلات', mvBanSub: 'مش عارف تتفرج على إيه؟ عربي وأجنبي وهندي وكوري وإسباني', mvIntro: 'اختار أفلام أو مسلسلات والبلد والنوع، ودوس «اختارلي»: كل مرة حاجة جديدة ومتتكررش', mvGemIntro: 'أفلام مش مشهورة قوي، بس لو اتفرجت عليها هتنبهر: غموض وتويستات ورعب بيشغّل دماغك', mvTabs: { film: '🎬 أفلام', series: '📺 مسلسلات', gem: '💎 جواهر' }, mvOrgL: 'البلد', mvGenL: 'النوع', mvOrg: { all: '🌐 الكل', ar: '🇪🇬 عربي', fr: '🌍 أجنبي', in: '🇮🇳 هندي', kr: '🇰🇷 كوري', es: '🇪🇸 إسباني' }, mvAll: 'الكل', mvSeriesTag: '📺 مسلسل', mvGemTag: '💎 جوهرة', mvG: { horror: 'رعب', action: 'أكشن', romance: 'رومانسي', comedy: 'كوميدي', drama: 'دراما', thriller: 'إثارة وغموض', scifi: 'خيال علمي', animation: 'أنيميشن' }, mvRand: '🎲 اختارلي', mvAgain: 'غيره 🎲', mvOk: 'تمام', mvPicked: '🎲 رشّحنالك ده', mvPrev: '↩︎ اللي قبله', mvLeft: 'فاضل {u} من {n} لسه مظهرتش في «اختارلي»', mvLeftNone: 'ظهروا كلهم — اللفة الجاية هتبدأ من الأول', mvDone: '🎉 شفت الـ{n} كلهم في الاختيار ده!', mvDoneSub: 'ابدأ لفة جديدة من الأول، أو جرّب بلد أو نوع تاني', mvRestart: 'ابدأ لفة جديدة 🔄', mvMore: 'عرض أكتر ({n})', mvCountMix: '{a} بوصف عربي + {b} من ويكيبيديا', mvWkLoading: '⏳ بنجيب أفلام أكتر من ويكيبيديا…', mvWkErr: 'مقدرناش نجيب الأفلام الزيادة دلوقتي — اتأكد من النت.', mvWkRetry: 'جرّب تاني', mvWkTag: '🌐 ويكيبيديا', mvWkDescLoading: '⏳ بنجيب القصة…', mvWkNoDesc: 'مفيش وصف متاح — شوف القصة على IMDb.', mvWkSrc: '📖 ويكيبيديا', mvWkNote: 'الأفلام الزيادة جاية من ويكي داتا والوصف بتاعها من ويكيبيديا (CC BY-SA)، وزرار IMDb بيفتح صفحة الفيلم على طول.', mvCountF: ['فيلم واحد', 'فيلمين', 'أفلام', 'فيلم'], mvCountS: ['مسلسل واحد', 'مسلسلين', 'مسلسلات', 'مسلسل'], mvCountG: ['جوهرة واحدة', 'جوهرتين', 'جواهر', 'جوهرة'], mvSave: '☆ هتفرج عليه', mvSaved: '★ في قايمتي', mvList: 'قايمتي', mvListEmpty: 'لسه مضفتش أفلام — دوس «هتفرج عليه» على أي فيلم وهيتحفظ هنا', mvEmpty: 'مفيش حاجة هنا لسه — جرّب نوع أو بلد تاني', mvLoadErr: 'مقدرناش نحمّل الأفلام — اتأكد إن النت شغال وجرّب تاني', mvRetry: 'جرّب تاني', mvNote: 'الوصف من عندنا ومن غير حرق للأحداث. التقييم والتصنيف العمري تلاقيهم على IMDb — وفي أفلام للكبار بس.', koraTeam: 'فريقي', koraTeamBtn: 'فريقي ✏️', koraClubName: 'اسم النادي', koraShort: 'اختصار', koraKitPattern: 'شكل الطقم', koraC1: 'اللون الأساسي', koraC2: 'اللون التاني', koraShorts: 'الشورت', koraSocks: 'الشراب', koraPlayers: 'أسامي اللعيبة', koraPlayersHint: 'سمّي أي لعيب باللي تحبه — الاسم بيظهر في الماتشات', koraNum: 'رقم', koraOthers: 'الأندية التانية', koraOthersHint: 'دوس على أي نادي وسمّيه وغيّر طقمه', koraDefault: 'رجّع الأصلي', koraDone: 'تمام', koraSkills: 'المهارات', koraSkillsHint: 'اشتري مهارات والبسها في الماتش — معاك خانتين', koraEquip: 'البسها', koraUnequip: 'اقلعها', koraSlotsFull: 'الخانتين مليانين — اقلع مهارة الأول', koraSkillBought: 'المهارة بقت بتاعتك 🎉', koraEmptySlot: 'خانة فاضية', koraVsClub: 'ضد {c}', koraClubOf: 'لعيب {c}', koraPat: { plain: 'سادة', stripes: 'طولي', hoops: 'عرضي', halves: 'نصّين', sash: 'وشاح', chevron: 'سهم' }, sportsSec: 'الرياضة 🏆', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: 'فريقك بطقمه · مهارات · قوى خاصة', koraRenewed: 'اتجدّد ✨', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['الأسهم للحركة، والأزرق للنطّ، والأحمر للشوطة', 'الشوطة على حسب مكان الكورة: على الأرض بتطير لفوق، وفي الهوا بتطلع فولي سريعة', 'العدّاد اللي تحت اسمك بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'ممنوع تركن جوه مرماك أكتر من ثانيتين', 'من «فريقي» سمّي ناديك ولعيبتك وغيّر الطقم، ومن «المهارات» اشتري مقصّية ونطّة دبل وغيرهم', 'العب بالطول أو بالعرض زي ما تحب'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
+    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraArena: 'الملعب', koraArenaRnd: '🎲 عشوائي', mvSec: 'تسلية', mvT: 'أفلام ومسلسلات', mvBanSub: 'مش عارف تتفرج على إيه؟ عربي وأجنبي وهندي وكوري وإسباني', mvIntro: 'اختار أفلام أو مسلسلات والبلد والنوع، ودوس «اختارلي»: كل مرة حاجة جديدة ومتتكررش', mvGemIntro: 'أفلام مش مشهورة قوي، بس لو اتفرجت عليها هتنبهر: غموض وتويستات ورعب بيشغّل دماغك', mvTabs: { film: '🎬 أفلام', series: '📺 مسلسلات', gem: '💎 جواهر' }, mvOrgL: 'البلد', mvGenL: 'النوع', mvOrg: { all: '🌐 الكل', ar: '🇪🇬 عربي', fr: '🌍 أجنبي', in: '🇮🇳 هندي', kr: '🇰🇷 كوري', es: '🇪🇸 إسباني' }, mvAll: 'الكل', mvSeriesTag: '📺 مسلسل', mvGemTag: '💎 جوهرة', mvG: { horror: 'رعب', action: 'أكشن', romance: 'رومانسي', comedy: 'كوميدي', drama: 'دراما', thriller: 'إثارة وغموض', scifi: 'خيال علمي', animation: 'أنيميشن' }, mvRand: '🎲 اختارلي', mvAgain: 'غيره 🎲', mvOk: 'تمام', mvPicked: '🎲 رشّحنالك ده', mvPrev: '↩︎ اللي قبله', mvLeft: 'فاضل {u} من {n} لسه مظهرتش في «اختارلي»', mvLeftNone: 'ظهروا كلهم — اللفة الجاية هتبدأ من الأول', mvDone: '🎉 شفت الـ{n} كلهم في الاختيار ده!', mvDoneSub: 'ابدأ لفة جديدة من الأول، أو جرّب بلد أو نوع تاني', mvRestart: 'ابدأ لفة جديدة 🔄', mvMore: 'عرض أكتر ({n})', mvCountMix: '{a} بوصف عربي + {b} من ويكيبيديا', mvWkLoading: '⏳ بنجيب أفلام أكتر من ويكيبيديا…', mvWkErr: 'مقدرناش نجيب الأفلام الزيادة دلوقتي — اتأكد من النت.', mvWkRetry: 'جرّب تاني', mvWkTag: '🌐 ويكيبيديا', mvWkDescLoading: '⏳ بنجيب القصة…', mvWkNoDesc: 'مفيش وصف متاح — شوف القصة على IMDb.', mvWkSrc: '📖 ويكيبيديا', mvWkNote: 'الأفلام الزيادة جاية من ويكي داتا والوصف بتاعها من ويكيبيديا (CC BY-SA)، وزرار IMDb بيفتح صفحة الفيلم على طول.', mvCountF: ['فيلم واحد', 'فيلمين', 'أفلام', 'فيلم'], mvCountS: ['مسلسل واحد', 'مسلسلين', 'مسلسلات', 'مسلسل'], mvCountG: ['جوهرة واحدة', 'جوهرتين', 'جواهر', 'جوهرة'], mvSave: '☆ هتفرج عليه', mvSaved: '★ في قايمتي', mvList: 'قايمتي', mvListEmpty: 'لسه مضفتش أفلام — دوس «هتفرج عليه» على أي فيلم وهيتحفظ هنا', mvEmpty: 'مفيش حاجة هنا لسه — جرّب نوع أو بلد تاني', mvLoadErr: 'مقدرناش نحمّل الأفلام — اتأكد إن النت شغال وجرّب تاني', mvRetry: 'جرّب تاني', mvNote: 'الوصف من عندنا ومن غير حرق للأحداث. التقييم والتصنيف العمري تلاقيهم على IMDb — وفي أفلام للكبار بس.', koraTeam: 'فريقي', koraTeamBtn: 'فريقي ✏️', koraClubName: 'اسم النادي', koraShort: 'اختصار', koraKitPattern: 'شكل الطقم', koraC1: 'اللون الأساسي', koraC2: 'اللون التاني', koraShorts: 'الشورت', koraSocks: 'الشراب', koraPlayers: 'أسامي اللعيبة', koraPlayersHint: 'سمّي أي لعيب باللي تحبه — الاسم بيظهر في الماتشات', koraNum: 'رقم', koraOthers: 'الأندية التانية', koraOthersHint: 'دوس على أي نادي وسمّيه وغيّر طقمه', koraDefault: 'رجّع الأصلي', koraDone: 'تمام', koraSkills: 'المهارات', koraSkillsHint: 'اشتري مهارات والبسها في الماتش — معاك خانتين', koraEquip: 'البسها', koraUnequip: 'اقلعها', koraSlotsFull: 'الخانتين مليانين — اقلع مهارة الأول', koraSkillBought: 'المهارة بقت بتاعتك 🎉', koraEmptySlot: 'خانة فاضية', koraVsClub: 'ضد {c}', koraClubOf: 'لعيب {c}', koraPat: { plain: 'سادة', stripes: 'طولي', hoops: 'عرضي', halves: 'نصّين', sash: 'وشاح', chevron: 'سهم' }, sportsSec: 'الرياضة', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: 'فريقك بطقمه · مهارات · قوى خاصة', koraRenewed: 'اتجدّد ✨', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['الأسهم للحركة، والأزرق للنطّ، والأحمر للشوطة', 'الشوطة على حسب مكان الكورة: على الأرض بتطير لفوق، وفي الهوا بتطلع فولي سريعة', 'العدّاد اللي تحت اسمك بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'ممنوع تركن جوه مرماك أكتر من ثانيتين', 'من «فريقي» سمّي ناديك ولعيبتك وغيّر الطقم، ومن «المهارات» اشتري مقصّية ونطّة دبل وغيرهم', 'العب بالطول أو بالعرض زي ما تحب'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunchX: ['بابا نويل عدّى من هنا 🎅', 'الهدايا مستنياك تحت الشجرة 🎁', 'كريسماس سعيد 🎄', 'التلج نازل والترابيزة مولّعة ❄️🔥', 'لو شفت بابا نويل طاير… دوس عليه 😉'], santaLbl: 'بابا نويل — دوس عليه عشان الهدية', santaGift: '🎅 بابا نويل سابلك هدية: {n} كوينز', santaTomorrow: '🎅 بابا نويل: هديتك الجاية بكرة!', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
     askName: 'نناديك بإيه؟', namePh: 'اكتب اسمك', needName: 'اكتب اسمك الأول', pickAvatar: 'اختار شكلك', start: 'يلا بينا',
     hi: 'أهلاً يا {name}', homeQ: 'هتلعب إيه النهارده؟',
     tawla: 'الطاولة', domino: 'الدومنة', ludo: 'لودو',
@@ -3056,7 +3205,7 @@ var L = {
   },
   en: {
     tagline: 'Tawla, domino and friends',
-    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraArena: 'Pitch', koraArenaRnd: '🎲 Random', mvSec: 'Fun 🍿', mvT: 'Movies & Series', mvBanSub: 'Don’t know what to watch? Arabic, foreign, Indian, Korean and Spanish', mvIntro: 'Pick movies or series, a country and a genre, then tap “Pick for me”: something new every time, no repeats', mvGemIntro: 'Lesser-known films that hit hard: mystery, twists and mind-bending horror', mvTabs: { film: '🎬 Movies', series: '📺 Series', gem: '💎 Gems' }, mvOrgL: 'Country', mvGenL: 'Genre', mvOrg: { all: '🌐 All', ar: '🇪🇬 Arabic', fr: '🌍 Foreign', in: '🇮🇳 Indian', kr: '🇰🇷 Korean', es: '🇪🇸 Spanish' }, mvAll: 'All', mvSeriesTag: '📺 Series', mvGemTag: '💎 Gem', mvG: { horror: 'Horror', action: 'Action', romance: 'Romance', comedy: 'Comedy', drama: 'Drama', thriller: 'Thriller', scifi: 'Sci-fi', animation: 'Animation' }, mvRand: '🎲 Pick for me', mvAgain: 'Another 🎲', mvOk: 'OK', mvPicked: '🎲 Our pick for you', mvPrev: '↩︎ Previous', mvLeft: '{u} of {n} not picked yet', mvLeftNone: 'All shown — the next spin starts over', mvDone: '🎉 You’ve seen all {n} here!', mvDoneSub: 'Start a new round, or try another country or genre', mvRestart: 'Start over 🔄', mvMore: 'Show more ({n})', mvCountMix: '{a} with Arabic notes + {b} from Wikipedia', mvWkLoading: '⏳ Loading more films from Wikipedia…', mvWkErr: 'Couldn’t load the extra films right now — check your connection.', mvWkRetry: 'Try again', mvWkTag: '🌐 Wikipedia', mvWkDescLoading: '⏳ Loading the story…', mvWkNoDesc: 'No description available — see the story on IMDb.', mvWkSrc: '📖 Wikipedia', mvWkNote: 'Extra films come from Wikidata and their descriptions from Wikipedia (CC BY-SA); the IMDb button opens the film’s page directly.', mvCountF: ['movie', 'movies'], mvCountS: ['series', 'series'], mvCountG: ['gem', 'gems'], mvSave: '☆ Watch later', mvSaved: '★ Saved', mvList: 'My list', mvListEmpty: 'Nothing saved yet — tap “Watch later” on any movie', mvEmpty: 'Nothing here yet — try another genre or country', mvLoadErr: 'Couldn’t load the movies — check your connection and try again', mvRetry: 'Try again', mvNote: 'Descriptions are ours and spoiler-free. Ratings and age ratings are on IMDb — some movies are adults only.', koraTeam: 'My team', koraTeamBtn: 'My team ✏️', koraClubName: 'Club name', koraShort: 'Short', koraKitPattern: 'Kit pattern', koraC1: 'Main color', koraC2: 'Second color', koraShorts: 'Shorts', koraSocks: 'Socks', koraPlayers: 'Player names', koraPlayersHint: 'Name any player whatever you like — it shows in matches', koraNum: 'No.', koraOthers: 'Other clubs', koraOthersHint: 'Tap a club to rename it and change its kit', koraDefault: 'Reset', koraDone: 'Done', koraSkills: 'Skills', koraSkillsHint: 'Buy skills and equip them for matches — you have 2 slots', koraEquip: 'Equip', koraUnequip: 'Remove', koraSlotsFull: 'Both slots are full — remove a skill first', koraSkillBought: 'The skill is yours 🎉', koraEmptySlot: 'Empty slot', koraVsClub: 'vs {c}', koraClubOf: '{c} player', koraPat: { plain: 'Plain', stripes: 'Stripes', hoops: 'Hoops', halves: 'Halves', sash: 'Sash', chevron: 'Chevron' }, sportsSec: 'Sports 🏆', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: 'Your club & kit · Skills · Super powers', koraRenewed: 'Renewed ✨', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['Arrows to move, blue to jump, red to shoot', 'Shots depend on the ball: on the ground it lifts, in the air it’s a fast volley', 'The meter under your name fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'No parking inside your own goal for more than 2 seconds', 'In My team, name your club and players and pick the kit; in Skills, buy bicycle kicks, double jumps and more', 'Play in portrait or landscape, as you like'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
+    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraArena: 'Pitch', koraArenaRnd: '🎲 Random', mvSec: 'Fun', mvT: 'Movies & Series', mvBanSub: 'Don’t know what to watch? Arabic, foreign, Indian, Korean and Spanish', mvIntro: 'Pick movies or series, a country and a genre, then tap “Pick for me”: something new every time, no repeats', mvGemIntro: 'Lesser-known films that hit hard: mystery, twists and mind-bending horror', mvTabs: { film: '🎬 Movies', series: '📺 Series', gem: '💎 Gems' }, mvOrgL: 'Country', mvGenL: 'Genre', mvOrg: { all: '🌐 All', ar: '🇪🇬 Arabic', fr: '🌍 Foreign', in: '🇮🇳 Indian', kr: '🇰🇷 Korean', es: '🇪🇸 Spanish' }, mvAll: 'All', mvSeriesTag: '📺 Series', mvGemTag: '💎 Gem', mvG: { horror: 'Horror', action: 'Action', romance: 'Romance', comedy: 'Comedy', drama: 'Drama', thriller: 'Thriller', scifi: 'Sci-fi', animation: 'Animation' }, mvRand: '🎲 Pick for me', mvAgain: 'Another 🎲', mvOk: 'OK', mvPicked: '🎲 Our pick for you', mvPrev: '↩︎ Previous', mvLeft: '{u} of {n} not picked yet', mvLeftNone: 'All shown — the next spin starts over', mvDone: '🎉 You’ve seen all {n} here!', mvDoneSub: 'Start a new round, or try another country or genre', mvRestart: 'Start over 🔄', mvMore: 'Show more ({n})', mvCountMix: '{a} with Arabic notes + {b} from Wikipedia', mvWkLoading: '⏳ Loading more films from Wikipedia…', mvWkErr: 'Couldn’t load the extra films right now — check your connection.', mvWkRetry: 'Try again', mvWkTag: '🌐 Wikipedia', mvWkDescLoading: '⏳ Loading the story…', mvWkNoDesc: 'No description available — see the story on IMDb.', mvWkSrc: '📖 Wikipedia', mvWkNote: 'Extra films come from Wikidata and their descriptions from Wikipedia (CC BY-SA); the IMDb button opens the film’s page directly.', mvCountF: ['movie', 'movies'], mvCountS: ['series', 'series'], mvCountG: ['gem', 'gems'], mvSave: '☆ Watch later', mvSaved: '★ Saved', mvList: 'My list', mvListEmpty: 'Nothing saved yet — tap “Watch later” on any movie', mvEmpty: 'Nothing here yet — try another genre or country', mvLoadErr: 'Couldn’t load the movies — check your connection and try again', mvRetry: 'Try again', mvNote: 'Descriptions are ours and spoiler-free. Ratings and age ratings are on IMDb — some movies are adults only.', koraTeam: 'My team', koraTeamBtn: 'My team ✏️', koraClubName: 'Club name', koraShort: 'Short', koraKitPattern: 'Kit pattern', koraC1: 'Main color', koraC2: 'Second color', koraShorts: 'Shorts', koraSocks: 'Socks', koraPlayers: 'Player names', koraPlayersHint: 'Name any player whatever you like — it shows in matches', koraNum: 'No.', koraOthers: 'Other clubs', koraOthersHint: 'Tap a club to rename it and change its kit', koraDefault: 'Reset', koraDone: 'Done', koraSkills: 'Skills', koraSkillsHint: 'Buy skills and equip them for matches — you have 2 slots', koraEquip: 'Equip', koraUnequip: 'Remove', koraSlotsFull: 'Both slots are full — remove a skill first', koraSkillBought: 'The skill is yours 🎉', koraEmptySlot: 'Empty slot', koraVsClub: 'vs {c}', koraClubOf: '{c} player', koraPat: { plain: 'Plain', stripes: 'Stripes', hoops: 'Hoops', halves: 'Halves', sash: 'Sash', chevron: 'Chevron' }, sportsSec: 'Sports', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: 'Your club & kit · Skills · Super powers', koraRenewed: 'Renewed ✨', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['Arrows to move, blue to jump, red to shoot', 'Shots depend on the ball: on the ground it lifts, in the air it’s a fast volley', 'The meter under your name fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'No parking inside your own goal for more than 2 seconds', 'In My team, name your club and players and pick the kit; in Skills, buy bicycle kicks, double jumps and more', 'Play in portrait or landscape, as you like'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunchX: ['Santa just flew by 🎅', 'Gifts are waiting under the tree 🎁', 'Merry Christmas 🎄', 'Snow outside, fire at the table ❄️🔥', 'Spot Santa flying? Tap him 😉'], santaLbl: 'Santa — tap for a gift', santaGift: '🎅 Santa left you {n} coins!', santaTomorrow: '🎅 Santa: your next gift is tomorrow!', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
     askName: 'What should we call you?', namePh: 'Your name', needName: 'Type your name first', pickAvatar: 'Pick your look', start: 'Let’s go',
     hi: 'Hi {name}', homeQ: 'What are we playing today?',
     tawla: 'Tawla', domino: 'Domino', ludo: 'Ludo',
@@ -3206,7 +3355,7 @@ function applyLang() {
 
 var AVATARS = ['😎', '🧔🏽', '👩🏽', '🧕🏽', '👨🏽‍🦱', '🦁', '🐪', '🦅'];
 var SKINS = ['sadaf', 'khayamiya', 'neon', 'marble', 'pharaoh'];
-var APP_VER = '2.7.0';
+var APP_VER = '3.0.0';
 var BOTS = [{ k: 0, av: '🧑🏽' }, { k: 1, av: '👴🏽' }, { k: 2, av: '🧔🏽' }, { k: 3, av: '👵🏽' }];
 function botsFor(level, count) {
   var first = { easy: 0, medium: 1, hard: 2 }[level] || 0;
@@ -3379,6 +3528,10 @@ function openSheet(html, opts) {
   var wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
   wrap.innerHTML = '<div class="backdrop"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>' + html + '</div>';
+  if (Date.now() - wonAt < 1500 && $('.res-title', wrap)) {   // شيت نتيجة بعد فوز على طول
+    wonAt = 0; wrap.classList.add('won');
+    if (!$('.rw-art', wrap)) $('.grip', wrap).insertAdjacentHTML('afterend', medalHTML());
+  }
   sheetRoot.appendChild(wrap);
   requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('open'); }); });
   dragToClose(wrap, opts);
@@ -3427,21 +3580,125 @@ function bindSeg(wrap, onPick) {
     onPick(seg.getAttribute('data-k'), b.getAttribute('data-v'));
   });
 }
-function confetti() {
-  if (prefersReduced()) return;
-  var box = document.createElement('div'), cols = ['#c8382f', '#127f77', '#f2a93b', '#2b3f96', '#f6efe2'], i;
-  box.className = 'confetti';
-  for (i = 0; i < 60; i++) {
-    var c = document.createElement('i');
-    c.style.left = (Math.random() * 100) + '%';
-    c.style.background = cols[i % cols.length];
-    c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
-    c.style.animationDelay = (Math.random() * 0.4) + 's';
-    box.appendChild(c);
-  }
-  document.body.appendChild(box);
-  setTimeout(function () { box.remove(); }, 3800);
+/* ===== الحركة: حاجة تطير من مكانها على الشاشة لمكانها الجديد ===== */
+function canMove(el) { return !!(el && el.animate) && !prefersReduced(); }
+function rectOf(el) { if (!el || !el.isConnected) return null; var r = el.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }
+// الفرق بين مكانين محسوب في مساحة الأب (الأب ممكن يكون ملفوف شوية)
+function flyDelta(el, a, b) {
+  var dx = a.x + a.w / 2 - b.x - b.w / 2, dy = a.y + a.h / 2 - b.y - b.h / 2;
+  try { var m = new DOMMatrix(getComputedStyle(el.parentNode).transform), d = m.a * m.d - m.b * m.c; if (d) return [(m.d * dx - m.c * dy) / d, (m.a * dy - m.b * dx) / d]; } catch (e) { }
+  return [dx, dy];
 }
+function flyFrom(el, from, ms) {
+  if (!from || !canMove(el)) return;
+  el.classList.add('flown');
+  var to = rectOf(el); if (!to) return;
+  var d = flyDelta(el, from, to), s = Math.max(.4, Math.min(1.5, from.h / to.h)), base = getComputedStyle(el).transform; if (base === 'none') base = '';
+  var tilt = d[0] > 0 ? 10 : -10;
+  el.animate([{ transform: 'translate(' + d[0] + 'px,' + d[1] + 'px) rotate(' + tilt + 'deg) scale(' + s + ') ' + base, zIndex: 9 },
+    { transform: 'translate(' + d[0] * .22 + 'px,' + (d[1] * .22 - 8) + 'px) rotate(' + tilt * .3 + 'deg) scale(1.1) ' + base, offset: .72 }, { transform: base || 'none' }], { duration: ms, easing: 'cubic-bezier(.25,.6,.35,1)' });
+}
+function flyTo(el, to, ms, delay) {
+  if (!to || !canMove(el)) return;
+  var r = rectOf(el); if (!r) return;
+  var d = flyDelta(el, to, r), base = getComputedStyle(el).transform; if (base === 'none') base = '';
+  el.animate([{ transform: base || 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: 'translate(' + d[0] + 'px,' + d[1] + 'px) scale(.3) ' + base, opacity: 0 }], { duration: ms, delay: delay || 0, easing: 'cubic-bezier(.5,0,.75,.5)', fill: 'forwards' });
+}
+// نسخة طايرة فوق الشاشة كلها (للحجر اللي بيتنقل من الإيد للترابيزة)
+function ghostFly(html, from, to, turn, ms) {
+  if (!from || !to || prefersReduced() || !Element.prototype.animate) return false;
+  var g = document.createElement('div'); g.className = 'fly-g'; g.innerHTML = html; g.style.width = to.w + 'px'; g.style.height = to.h + 'px';
+  document.body.appendChild(g);
+  var at = function (r, s, a, up) { return 'translate(' + (r.x + r.w / 2 - to.w / 2) + 'px,' + (r.y + r.h / 2 - to.h / 2 - (up || 0)) + 'px) rotate(' + a + 'deg) scale(' + s + ')'; };
+  var mid = { x: from.x + (to.x - from.x) * .75, y: from.y + (to.y - from.y) * .75, w: from.w + (to.w - from.w) * .75, h: from.h + (to.h - from.h) * .75 };
+  g.animate([{ transform: at(from, from.h / to.h, 0) }, { transform: at(mid, 1.18, turn * .8, 10), offset: .7 }, { transform: at(to, 1.04, turn) }], { duration: ms, easing: 'cubic-bezier(.3,.5,.4,1)', fill: 'forwards' }).onfinish = function () { g.remove(); };
+  setTimeout(function () { g.remove(); }, ms + 400);
+  return true;
+}
+// نطّة صغيرة للقطعة وهي بتتنقل خانة
+function dealing(el) { el.classList.add('dealing'); setTimeout(function () { el.classList.remove('dealing'); }, 900); }
+function seatRect(seat) { return rectOf(seat && ($('.av', seat) || seat)); }
+function hop(el, h, ms) { if (canMove(el)) el.animate([{ translate: '0 0' }, { translate: '0 ' + -h + 'px' }, { translate: '0 0' }], { duration: ms, easing: 'ease-in-out' }); }
+function burstAt(el, o) { var r = rectOf(el); if (r) FX.burst(r.x + r.w / 2, r.y + r.h / 2, o); }
+
+/* ===== المؤثرات: ورق احتفال ونجوم وكوينز، كلها على لوحة واحدة بتختفي أول ما تخلص ===== */
+var FX = (function () {
+  var cv = null, c = null, ps = [], raf = 0, last = 0, W = 0, H = 0;
+  var COL = ['#e5484d', '#1fa592', '#f2a93b', '#4a6fe0', '#fff3dc', '#e06aa5'];
+  function start() {
+    if (!cv) {
+      cv = document.createElement('canvas'); cv.className = 'fx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); c = cv.getContext('2d');
+      var k = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight; cv.width = W * k; cv.height = H * k; c.scale(k, k);
+    }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  function star(r) { c.beginPath(); for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8, q = i % 2 ? r * .74 : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fill(); }
+  function tick(now) {
+    var dt = Math.min(.04, (now - last) / 1000); last = now;
+    c.clearRect(0, 0, W, H);
+    ps = ps.filter(function (p) {
+      if (p.wait > 0) { p.wait -= dt; return true; }
+      p.t += dt; if (p.t >= p.life || p.y > H + 30) return false;
+      if (p.to) {   // كوين رايح للعداد
+        var k = Math.max(0, (p.t - p.hang) / (p.life - p.hang)), e = k * k;
+        if (!k) { p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.sx = p.x; p.sy = p.y; }
+        else { p.x = p.sx + (p.to[0] - p.sx) * e; p.y = p.sy + (p.to[1] - p.sy) * e - Math.sin(k * Math.PI) * 30; }
+      } else { p.vx *= 1 - p.drag * dt; p.vy = p.vy * (1 - p.drag * dt) + p.g * dt; p.x += (p.vx + Math.sin(p.t * p.wob + p.ph) * p.sway) * dt; p.y += p.vy * dt; }
+      p.r += p.vr * dt; p.f += p.vf * dt;
+      c.save(); c.globalAlpha = p.to ? 1 : Math.min(1, (p.life - p.t) / (p.life * .35)); c.translate(p.x, p.y);
+      if (p.k === 'coin') { c.scale(Math.max(.16, Math.abs(Math.cos(p.f))), 1); c.fillStyle = '#9a6214'; c.beginPath(); c.arc(0, 1.2, p.s, 0, 7); c.fill(); c.fillStyle = '#ffc53d'; c.beginPath(); c.arc(0, 0, p.s, 0, 7); c.fill(); c.fillStyle = '#ffe49a'; star(p.s * .62); }
+      else { c.rotate(p.r); c.fillStyle = p.c; if (p.k === 'star') { c.scale(1, .35 + .65 * Math.abs(Math.cos(p.f))); star(p.s); } else if (p.k === 'dot') { c.beginPath(); c.arc(0, 0, p.s * (1 - p.t / p.life), 0, 7); c.fill(); } else { c.scale(1, Math.cos(p.f)); c.fillRect(-p.s * .55, -p.s, p.s * 1.1, p.s * 2); } }
+      c.restore(); return true;
+    });
+    if (ps.length) raf = requestAnimationFrame(tick); else { raf = 0; cv.remove(); cv = c = null; }
+  }
+  function add(o) { ps.push(Object.assign({ t: 0, life: 2, vx: 0, vy: 0, g: 900, drag: .4, r: Math.random() * 6, vr: (Math.random() - .5) * 8, f: Math.random() * 6, vf: 5 + Math.random() * 7, s: 6, c: '#fff', k: 'rect', wob: 3, ph: Math.random() * 6, sway: 0, wait: 0 }, o)); }
+  return {
+    party: function () {
+      start(); var i, n = Math.min(150, Math.round(70 + W / 10));
+      for (i = 0; i < n; i++) {
+        var L = i % 2, a = (52 + Math.random() * 30) * Math.PI / 180, v = Math.sqrt(H) * (30 + Math.random() * 22);
+        add({ x: L ? -8 : W + 8, y: H * .8, vx: Math.cos(a) * v * (L ? 1 : -1) * Math.min(1.5, W / 500), vy: -Math.sin(a) * v, g: 620, drag: 1.1, sway: 34, life: 2.6 + Math.random() * 1.2, wait: Math.random() * .22 + (i > n * .6 ? .45 : 0), c: COL[i % COL.length], k: i % 4 === 0 ? 'star' : 'rect', s: 4.5 + Math.random() * 4 });
+      }
+    },
+    burst: function (x, y, o) {
+      if (prefersReduced()) return; o = o || {}; start();
+      for (var i = 0, n = o.n || 16; i < n; i++) { var a = Math.random() * 6.283, v = (o.v || 170) * (.4 + Math.random() * .8); add({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 420, drag: 2, life: .45 + Math.random() * .35, c: (o.c || ['#ffd27a', '#fff3dc', '#f2a93b'])[i % 3], k: i % 3 ? 'dot' : 'star', s: 3 + Math.random() * 4 }); }
+    },
+    coins: function (x, y, n) {
+      if (prefersReduced()) return; start();
+      var els = $$('[data-coins]').map(rectOf).filter(function (r) { return r && r.y > 0 && r.y < H; }), r = els.pop(), to = r ? [r.x + r.w / 2, r.y + r.h / 2] : null;
+      for (var i = 0; i < (n || 14); i++) add({ x: x, y: y, vx: (Math.random() - .5) * 260, vy: -190 - Math.random() * 190, g: 800, drag: 0, life: .95 + i * .035, hang: .42 + Math.random() * .1, to: to, k: 'coin', s: 6.5 + Math.random() * 2, sx: x, sy: y });
+    },
+    coinsFrom: function (el, n) { var r = rectOf(el); if (r) this.coins(r.x + r.w / 2, r.y + r.h / 2, n); }
+  };
+})();
+var wonAt = 0;
+function confetti() { wonAt = Date.now(); if (!prefersReduced()) FX.party(); }
+
+/* ===== ميدالية الفوز والجوايز ===== */
+var STAR8 = function (r) { for (var i = 0, s = ''; i < 16; i++) { var a = i * Math.PI / 8, q = i % 2 ? r * .77 : r; s += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); } return s + 'Z'; };
+function medalSVG(top) {
+  return '<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="md-in"><path d="' + STAR8(56) + '" fill="#8c211b" transform="translate(0 4)"/><path d="' + STAR8(56) + '" fill="#d9483d"/><path d="' + STAR8(49) + '" fill="none" stroke="#fff3dc" stroke-width="1.6" stroke-dasharray="4 3" opacity=".75"/>' +
+    '<path d="' + STAR8(42) + '" fill="#127f77"/><path d="' + STAR8(35) + '" fill="#fff3dc"/><path d="' + STAR8(30) + '" fill="#f2a93b"/></g><g class="md-top"><g transform="scale(1.3)">' + top + '</g></g></svg>';
+}
+var CUP = '<path d="M-10-14H10V-5Q10 6 0 8-10 6-10-5Z" fill="#fff3dc" stroke="#1a1230" stroke-width="2.4" stroke-linejoin="round"/><path d="M-10-11h-5q0 10 7 11M10-11h5q0 10-7 11" fill="none" stroke="#1a1230" stroke-width="2.4" stroke-linecap="round"/><path d="M0 8v6M-7 15H7" stroke="#1a1230" stroke-width="3" stroke-linecap="round"/><path d="M-4-10v6" stroke="#f2a93b" stroke-width="2.6" stroke-linecap="round"/>';
+function medalHTML(top) { return '<div class="win-md rw-art"><i class="rays"></i>' + medalSVG(top || CUP) + '</div>'; }
+function numTop(n) { return '<text class="rw-num" y="11">' + n + '</text>'; }
+// الصندوق: بينزل ويتهز، الغطا يتفتح، والجايزة تطلع منه
+function chestHTML(icon) {
+  var item = icon ? '<g class="rw-item"><path d="' + STAR8(25) + '" transform="translate(70 36)" fill="#f2a93b"/><path d="' + STAR8(21) + '" transform="translate(70 36)" fill="#fff3dc"/><svg x="58" y="24" width="24" height="24" color="#8c211b" overflow="visible">' + icon.replace(/^<svg/, '<svg width="24" height="24"') + '</svg></g>'
+    : '<g class="rw-item">' + [[48, 52], [70, 40], [92, 52], [59, 58], [81, 58]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + (p[1] + 2) + '" r="13" fill="#9a6214"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="13" fill="#ffc53d"/><path d="' + STAR8(8) + '" transform="translate(' + p[0] + ' ' + p[1] + ')" fill="#ffe49a"/>'; }).join('') + '</g>';
+  return '<div class="rw rw-art"><i class="rays"></i><svg viewBox="0 0 140 140" aria-hidden="true"><g class="rw-chest">' +
+    '<g class="rw-lid"><path d="M22 76V62Q22 44 42 44H98Q118 44 118 62V76Z" fill="#b5372f" stroke="#1a1230" stroke-width="3" stroke-linejoin="round"/><path d="M28 63q0-13 14-13h56" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><path d="M40 45v31M100 45v31" stroke="#f2a93b" stroke-width="8"/></g>' +
+    '<path class="rw-glow" d="M24 80 4 14H136L116 80Z" fill="url(#rwg)"/>' + item +
+    '<path d="M20 74H120V118Q120 126 112 126H28Q20 126 20 118Z" fill="#d9483d" stroke="#1a1230" stroke-width="3" stroke-linejoin="round"/><path d="M21.500 75.500H118.500V84H21.500Z" fill="#8c211b"/><path d="M40 76v49M100 76v49" stroke="#f2a93b" stroke-width="8"/><path d="M27 90v28q0 2 2 2h82q2 0 2-2V90" fill="none" stroke="#fff3dc" stroke-width="1.4" stroke-dasharray="4 3" opacity=".6"/>' +
+    '<path d="' + STAR8(13) + '" transform="translate(70 88)" fill="#f2a93b" stroke="#1a1230" stroke-width="2.6"/><circle cx="70" cy="86" r="3" fill="#1a1230"/><path d="M70 87v6" stroke="#1a1230" stroke-width="2.800" stroke-linecap="round"/></g>' +
+    '<defs><linearGradient id="rwg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe49a" stop-opacity=".85"/><stop offset="1" stop-color="#ffe49a" stop-opacity="0"/></linearGradient></defs></svg></div>';
+}
+var BALL_ART = '<svg viewBox="-26 -26 52 52" aria-hidden="true"><defs><radialGradient id="kbg" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3cadb"/></radialGradient><clipPath id="kbc"><circle r="24"/></clipPath></defs><circle r="24" fill="url(#kbg)"/><g clip-path="url(#kbc)" fill="#1b2036">' +
+  [[0, 0, 8.5]].concat([0, 1, 2, 3, 4].map(function (i) { var a = (i * 72 - 90) * Math.PI / 180; return [Math.cos(a) * 21, Math.sin(a) * 21, 7.5]; })).map(function (q) { for (var i = 0, s = 'M'; i < 5; i++) { var a = (i * 72 + (q[0] || q[1] ? 90 : -90)) * Math.PI / 180; s += (i ? 'L' : '') + (q[0] + Math.cos(a) * q[2]).toFixed(1) + ' ' + (q[1] + Math.sin(a) * q[2]).toFixed(1); } return '<path d="' + s + 'Z"/>'; }).join('') + '</g><circle r="24" fill="none" stroke="#0b1636" stroke-width="2"/></svg>';
+var EIGHT_ART = '<svg viewBox="-26 -26 52 52" aria-hidden="true"><defs><radialGradient id="p8g" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#6c7180"/><stop offset=".35" stop-color="#23252d"/><stop offset="1" stop-color="#08090c"/></radialGradient></defs><circle r="24" fill="url(#p8g)"/><circle cx="2" cy="2" r="11" fill="#fdfaf2"/><text x="2" y="8" text-anchor="middle" font-size="17" font-weight="800" fill="#101116" font-family="Alexandria,sans-serif">8</text><ellipse cx="-10" cy="-14" rx="6" ry="3.4" fill="#fff" opacity=".55" transform="rotate(-38 -10 -14)"/></svg>';
 
 /* ----- شاشة الترحيب ----- */
 /* ----- الافتتاحية: تحية حسب الوقت + جملة مختلفة كل مرة ----- */
@@ -3516,8 +3773,8 @@ function koraLevel(n) {
 function koraSfx(n) { try { Snd.play({ kick: 'hit', head: 'pop', post: 'tile', whistle: 'card', tackle: 'hit', super: 'dice', goal: 'win' }[n] || 'tap'); } catch (e) { } }
 function koraBannerHTML() {
   return '<h3 class="hx-h">' + t('sportsSec') + '</h3><div class="sp-grid">' +
-    '<button type="button" class="sp-card sp-kora" id="h-kora"><span class="kb-new" style="background:#2fbf5b">' + t('koraRenewed') + '</span><span class="sp-ic" aria-hidden="true">⚽</span><b>' + t('koraT') + '</b><small>' + t('koraBanSub') + '</small></button>' +
-    '<button type="button" class="sp-card sp-pool" id="h-pool"><span class="kb-new">' + t('koraNew') + '</span><span class="sp-ic" aria-hidden="true">🎱</span><b>' + t('poolT') + '</b><small>' + t('poolBanSub') + '</small></button></div>';
+    '<button type="button" class="sp-card sp-kora" id="h-kora"><span class="kb-new" style="background:#2fbf5b">' + t('koraRenewed') + '</span><span class="sp-ic">' + BALL_ART + '</span><b>' + t('koraT') + '</b><small>' + t('koraBanSub') + '</small></button>' +
+    '<button type="button" class="sp-card sp-pool" id="h-pool"><span class="kb-new">' + t('koraNew') + '</span><span class="sp-ic">' + EIGHT_ART + '</span><b>' + t('poolT') + '</b><small>' + t('poolBanSub') + '</small></button></div>';
 }
 var koraRoot = null;
 function openKora() {
@@ -4702,7 +4959,17 @@ function addCoins(n, why) {
   if (why !== 'quiet') toast(t('earned', { n: n }), 1600);
 }
 function paintCoins() {
-  $$('[data-coins]').forEach(function (el) { el.textContent = coins(); });
+  $$('[data-coins]').forEach(function (el) {
+    var a = +el.textContent, b = coins(), t0 = performance.now();
+    clearInterval(el.tick);
+    if (a === b || isNaN(a) || prefersReduced()) { el.textContent = b; return; }
+    el.classList.remove('up');
+    el.tick = setInterval(function () {   // العداد بيعدّ لحد الرقم الجديد
+      var k = (performance.now() - t0) / 800;
+      if (k < 1 && el.isConnected) { el.textContent = Math.round(a + (b - a) * k); return; }
+      clearInterval(el.tick); el.textContent = coins(); el.classList.add('up');
+    }, 40);
+  });
 }
 function coinChip() { return '<span class="coin-chip">' + ICON.coin + '<b data-coins>' + coins() + '</b></span>'; }
 
@@ -4909,7 +5176,7 @@ function levelUp(l) {
   var bonus = 50 + 10 * l;
   S.coins = coins() + bonus; save(); paintCoins();
   Snd.play('win'); if (typeof confetti === 'function') confetti();
-  var sh = openSheet('<p class="res-title">' + t('lvlUp', { n: l }) + '</p><p class="res-sub">' + t('lvlBonus', { n: bonus }) + '</p><button class="btn cta" data-ok>' + t('close') + '</button>');
+  var sh = openSheet(medalHTML(numTop(l)) + '<p class="res-title">' + t('lvlUp', { n: l }) + '</p><p class="res-sub">' + t('lvlBonus', { n: bonus }) + '</p><button class="btn cta" data-ok>' + t('close') + '</button>');
   $('[data-ok]', sh).addEventListener('click', function () { closeSheet(sh); });
 }
 
@@ -4962,7 +5229,7 @@ function openDaily() {
   sh.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-claim]'); if (!b || b.disabled) return;
     var tk = d.tasks[+b.getAttribute('data-claim')], def = taskDef(tk.id);
-    tk.claimed = true; S.coins = coins() + def.coins; save(); paintCoins(); Snd.play('pop');
+    FX.coinsFrom(b, 10); tk.claimed = true; S.coins = coins() + def.coins; save(); setTimeout(paintCoins, 850); Snd.play('pop');
     closeSheet(sh); setTimeout(openDaily, 280); refreshHomeBadges();
   });
 }
@@ -4977,9 +5244,9 @@ function maybeLoginReward() {
     return '<div class="ld' + (i < streak - 1 ? ' past' : i === streak - 1 ? ' now' : '') + '"><small>' + t('dayN', { n: i + 1 }) + '</small><b>' + v + (i === 6 ? ' 🎁' : '') + '</b></div>';
   }).join('') + '</div><button class="btn cta" data-take>' + ICON.coin + ' ' + t('takeN', { n: amt }) + '</button>', { locked: true });
   $('[data-take]', sh).addEventListener('click', function () {
-    S.login = { day: k, streak: streak }; S.coins = coins() + amt;
+    FX.coinsFrom(this, 12); S.login = { day: k, streak: streak }; S.coins = coins() + amt;
     if (streak === 7) { S.chests = (S.chests || 0) + 1; toast(t('chestGot')); }
-    save(); paintCoins(); if ($('.home', app)) renderHome();
+    save(); if ($('.home', app) && streak === 7) renderHome(); setTimeout(paintCoins, 850);
     Snd.play('pop'); closeSheet(sh);
   });
 }
@@ -5052,9 +5319,9 @@ function weekRollover() {
   if (mine > 0 && rivals > 0 && rank < 3) {
     var prize = WEEK_PRIZE[rank];
     setTimeout(function () {
-      var sh = openSheet('<div class="upd-sheet"><div class="upd-ic">' + ['🥇', '🥈', '🥉'][rank] + '</div><p class="res-title">' + t('wkPrizeT', { n: rank + 1 }) + '</p><p class="res-sub">' + t('wkPrizeS', { w: mine }) + '</p>' +
+      var sh = openSheet('<div class="upd-sheet">' + medalHTML(numTop(rank + 1)) + '<p class="res-title">' + t('wkPrizeT', { n: rank + 1 }) + '</p><p class="res-sub">' + t('wkPrizeS', { w: mine }) + '</p>' +
         '<button class="btn cta" data-take>' + ICON.coin + ' ' + t('takeN', { n: prize }) + '</button></div>', { locked: true });
-      $('[data-take]', sh).addEventListener('click', function () { addCoins(prize); Snd.play('win'); confetti(); closeSheet(sh); });
+      $('[data-take]', sh).addEventListener('click', function () { FX.coinsFrom(this, 18); addCoins(prize); Snd.play('win'); confetti(); closeSheet(sh); });
     }, 1200);
   }
   pushStats();
@@ -5104,8 +5371,8 @@ function gameArt(g) { return { tawla: TAWLA_ART, domino: DOMINO_ART, estimation:
 function gameTile(g, i) {
   var st = S.stats[g] || { w: 0, p: 0 };
   return '<button class="gt g-' + g + (i === 0 ? ' wide' : '') + '" data-game="' + g + '"><span class="gt-art">' + gameArt(g) + '</span>' +
-    '<span class="gt-tx"><b>' + t(g) + '</b><small>' + t(g === 'estimation' ? 'estSub' : g + 'Sub') + '</small></span>' +
-    (st.p ? '<span class="gt-rec">' + t('record', { w: st.w, p: st.p }) + '</span>' : '') + '</button>';
+    '<span class="gt-tx"><b>' + t(g) + '</b><small>' + t(g === 'estimation' ? 'estSub' : g + 'Sub') + '</small>' +
+    (st.p ? '<span class="gt-rec">' + t('record', { w: st.w, p: st.p }) + '</span>' : '') + '</span></button>';
 }
 function homeNavHTML() {
   var n = socialCount();
@@ -5123,13 +5390,23 @@ function chestLoot() {
   if (pool.length && Math.random() < 0.25) { var it = pool[Math.floor(Math.random() * pool.length)]; return { item: it }; }
   return { coins: [40, 60, 80, 100, 150][Math.floor(Math.random() * 5)] };
 }
+function shopIcon(kind) { return (SHOP_CATS.filter(function (c) { return c[0] === kind; })[0] || [])[2] || 'gift'; }
+// لحظة ما الغطا يتفتح: الصوت والورق، والكوينز تطير على العداد
+function rewardPop(sh, isCoins) {
+  setTimeout(function () {
+    Snd.play('win'); buzz([20, 30, 40]); if (sh.isConnected && !prefersReduced()) FX.party();
+    if (isCoins) { FX.coinsFrom($('.rw', sh), 16); setTimeout(paintCoins, prefersReduced() ? 0 : 900); }
+  }, prefersReduced() ? 0 : 640);
+}
 function openChest() {
   if (!(S.chests || 0)) { toast(t('chestWait', { n: 5 - (S.chestProg || 0) })); return; }
   S.chests--; var loot = chestLoot();
   if (loot.coins) S.coins = coins() + loot.coins; else applyBuy(loot.item[0] + ':' + loot.item[1]);
-  save(); paintCoins(); Snd.play('win'); confetti();
-  var sh = openSheet('<div class="upd-sheet"><div class="chest-ic">🎁</div><p class="res-title">' + (loot.coins ? t('chestCoins', { n: loot.coins }) : esc(loot.item[2])) + '</p>' +
+  save(); if (!loot.coins || prefersReduced()) paintCoins();
+  Snd.play('dice'); wonAt = Date.now();
+  var sh = openSheet('<div class="upd-sheet">' + chestHTML(loot.item && ICON[shopIcon(loot.item[0])]) + '<p class="res-title rw-late">' + (loot.coins ? t('chestCoins', { n: loot.coins }) : esc(loot.item[2])) + '</p>' +
     '<p class="res-sub">' + (loot.coins ? t('chestSub') : t('chestItem', { k: loot.item[3] })) + '</p><button class="btn cta" data-close>' + t('close') + '</button></div>');
+  rewardPop(sh, !!loot.coins);
   $('[data-close]', sh).addEventListener('click', function () { closeSheet(sh); if ($('.home', app)) renderHome(); });
 }
 function profileCardHTML() {
@@ -5174,11 +5451,11 @@ function openWheel() {
     var turn = 360 * 6 + (360 - (idx + .5) * seg);
     S.wheelDay = todayKey(); save();
     var wh = $('.wheel', sh); wh.style.transition = 'transform 4.2s cubic-bezier(.17,.67,.2,1)'; wh.style.transform = 'rotate(' + turn + 'deg)';
-    Snd.play('dice');
+    Snd.play('dice'); var pin = $('.wheel-pin', sh); pin.classList.add('tick'); setTimeout(function () { pin.style.animationDuration = '.3s'; }, 2300);
     setTimeout(function () {
-      var v = WHEEL[idx];
+      var v = WHEEL[idx]; pin.classList.remove('tick'); $('.wheel-box', sh).classList.add('won'); if (v !== 'xp') FX.coinsFrom($('.wheel-box', sh), 8 + v / 12);
       if (v === 'xp') { S.xp = xpOf() + 50; save(); toast(t('wonXp'), 2200); }
-      else { S.coins = coins() + v; save(); paintCoins(); toast(t('wonCoins', { n: v }), 2200); }
+      else { S.coins = coins() + v; save(); setTimeout(paintCoins, 850); toast(t('wonCoins', { n: v }), 2200); }
       Snd.play('win'); buzz([30, 50, 30]); refreshHomeBadges(); checkBadges();
       b.textContent = t('spinTomorrow');
     }, 4300);
@@ -5301,8 +5578,9 @@ function buyMystery(sh) {
   if (coins() < MYSTERY_PRICE) { toast(t('notEnough')); return; }
   S.coins = coins() - MYSTERY_PRICE; save();
   var it = pool[Math.floor(Math.random() * pool.length)];
-  applyBuy(it[0] + ':' + it[1]); paintCoins(); Snd.play('win'); buzz(30); confetti();
-  var r = openSheet('<div class="upd-sheet"><div class="chest-ic">🎁</div><p class="res-title">' + esc(it[2]) + '</p><p class="res-sub">' + t('chestItem', { k: it[3] }) + '</p><button class="btn cta" data-close>' + t('close') + '</button></div>');
+  applyBuy(it[0] + ':' + it[1]); paintCoins(); Snd.play('dice'); buzz(30); wonAt = Date.now();
+  var r = openSheet('<div class="upd-sheet">' + chestHTML(ICON[shopIcon(it[0])]) + '<p class="res-title rw-late">' + esc(it[2]) + '</p><p class="res-sub">' + t('chestItem', { k: it[3] }) + '</p><button class="btn cta" data-close>' + t('close') + '</button></div>');
+  rewardPop(r, false);
   $('[data-close]', r).addEventListener('click', function () { closeSheet(r); });
   var body = $('#shop-body', sh); if (body) body.innerHTML = shopBody();
 }
@@ -5453,7 +5731,7 @@ function openSoon() {
  * وبعد أي تحديث بيظهر «الجديد في الإصدار» مرة واحدة. */
 var UPD_URL = 'https://technicalteam774.github.io/lamma/version.json';
 var APK_PAGE = 'https://github.com/TechnicalTeam774/lamma/releases/latest';
-var CHANGES = {"2.2.0": ["⚽ جديد: كورة الأساطير — ماتشات 1 ضد 1 بالراس والشوطة والقوى الخاصة", "12 لعيب منهم 4 أساطير هم الأقوى — اشتريهم ورقّي سرعتهم ونطّهم وشوطتهم بالكوينز", "مشوار من 5 دوريات و30 ماتش، وكل دوري آخره ماتش زعيم", "ماتش سريع بـ 4 مستويات (سهل لحد أسطوري)، واتنين يلعبوا على موبايل واحد", "🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم"], "2.1.5": ["🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم", "طاقية بابا نويل على صورتك مع ثيم الكريسماس، وشاشة البداية بقت كريسماس", "الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول"], "2.1.4": ["الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز"], "2.1.3": ["الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة"], "2.1.2": ["شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "شاشة الأصحاب وترتيب الصحاب اتظبطوا، ومبقاش فيه حاجة طالعة برّه الشاشة", "«إزاي تلعب» بقت الألعاب كلها قدامك في شبكة", "ملفي والإحصائيات اتظبطوا", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل"], "2.1.1": ["الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لما تدوس على إشعار رسالة، بيفتحلك الشات بتاعها على طول", "زرار «جرّب الإشعارات» بقى يقولك السبب بالظبط لو فيه مشكلة", "نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.1.0": ["نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.0.0": ["شكل جديد للعبة كلها: رئيسية مرتبة، شريط تنقّل تحت، وإعدادات ومحل وشرح بتصميم واحد", "ترابيزة كوتشينة حقيقية للبصرة واستيمشن، وتقدر تغيّر لونها من المحل", "استيمشن: اللاعيبة قاعدين حوالين الترابيزة، وكل ورقة بتنزل قدام صاحبها", "لعبة جديدة: أربعة تكسب — ضد الكمبيوتر أو مع صاحبك", "الردود جوه اللعب اتغيّرت: جُمل جاهزة وإيموجي بشكل أهدى", "زرار الرجوع: ضغطتين على الرئيسية يقفلوا الأبلكيشن", "استيمشن وأربعة تكسب بقوا في تحدّي الصحاب وفي نتايجك", "بروفايل الصاحب بشكل جديد"], "1.1.1": ["كل تحديث بقى له رقم جديد، فالأبلكيشن هيبلّغك بيه أول ما ينزل", "زرار «نزّل التحديث» بقى ينزّل ملف الأبلكيشن على طول", "اللعبة بتفتح أسرع بكتير", "رقم حسابك بقى يبان في الإعدادات"], "1.1.0": ["اللعبة بقت تفتح أسرع بكتير — فايربيز مابقتش توقف ظهور اللعبة، والملفات بتتخزّن من أول مرة", "رقم الإصدار بقى واحد في كل مكان — في الأبلكيشن وفي صفحة التنزيل", "استيمشن بقت تتلعب مع صحابك — أربعة أونلاين، بالمناقصة والحكم والتوقّع", "لوحة المزايدة اتحركت فوق، مابقتش مغطّية الورق اللي في إيدك", "شكل الكوتشينة اتعمل من أول وجديد: ورق زي الحقيقي، والورق في إيدك بيتفرد مروحة", "الأكلة بقت تفضل على الترابيزة لحد ما تشوف الورقة الرابعة ومين كسبها", "بورد لودو اتعمل من جديد بشكل أحلى", "موسيقى جديدة هادية، والقديمة اللي فيها خرشة اتشالت", "زرار الرجوع بقى يشتغل صح ويسألك قبل ما تخرج", "المحل كبر: 11 ثيم و7 ورق و7 أحجار و7 إيموجي و7 إطارات، وكل تبويب بيقولك الحاجة بتبان فين", "الإشعارات: القناة بقت تتعمل مع فتح الأبلكيشن، والإشعار بيبان جوه اللعبة، وتجربة الإشعار بقت تقولك وقفت فين بالظبط", "رقم حسابك بقى يبان في الإعدادات عشان نقدر نفحص الإشعارات"], "1.0.12": ["لعبة جديدة: استيمشن بأربع لاعيبة، بالمناقصة والحكم والتوقّع", "شرح كامل لاستيمشن جوه اللعبة: إزاي تزايد وتحسب نقطك", "تصليح الإشعارات: الجهاز بقى يتسجّل صح أول ما يفتح الأبلكيشن"]};
+var CHANGES = {"3.0.0": ["✨ شكل جديد للعبة كلها: نفس الألوان والأزرار في كل شاشة، ونقشة خيامية على الكروت والشاشات", "🎲 الحركة بقت طبيعية: الورق بيطير من إيدك للترابيزة والأكلة بتتلمّ للي كسبها، وحجر الدومنة بينزل في مكانه، والزهر بيتدحرج", "⚽🎱 كشافات وضلال في ملاعب الكورة ونور فوق ترابيزة البلياردو، وشرر وتراب مع الضربات والأجوان", "🎉 احتفال جديد لما تكسب، والصندوق بيتفتح قدامك والكوينز بتطير على رصيدك", "🔄 لودو والسلّم والشطرنج وأربعة تكسب بقوا أكبر وأوضح لما تلف الموبايل بالعرض"], "2.2.0": ["⚽ جديد: كورة الأساطير — ماتشات 1 ضد 1 بالراس والشوطة والقوى الخاصة", "12 لعيب منهم 4 أساطير هم الأقوى — اشتريهم ورقّي سرعتهم ونطّهم وشوطتهم بالكوينز", "مشوار من 5 دوريات و30 ماتش، وكل دوري آخره ماتش زعيم", "ماتش سريع بـ 4 مستويات (سهل لحد أسطوري)، واتنين يلعبوا على موبايل واحد", "🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم"], "2.1.5": ["🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم", "طاقية بابا نويل على صورتك مع ثيم الكريسماس، وشاشة البداية بقت كريسماس", "الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول"], "2.1.4": ["الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز"], "2.1.3": ["الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة"], "2.1.2": ["شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "شاشة الأصحاب وترتيب الصحاب اتظبطوا، ومبقاش فيه حاجة طالعة برّه الشاشة", "«إزاي تلعب» بقت الألعاب كلها قدامك في شبكة", "ملفي والإحصائيات اتظبطوا", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل"], "2.1.1": ["الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لما تدوس على إشعار رسالة، بيفتحلك الشات بتاعها على طول", "زرار «جرّب الإشعارات» بقى يقولك السبب بالظبط لو فيه مشكلة", "نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.1.0": ["نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.0.0": ["شكل جديد للعبة كلها: رئيسية مرتبة، شريط تنقّل تحت، وإعدادات ومحل وشرح بتصميم واحد", "ترابيزة كوتشينة حقيقية للبصرة واستيمشن، وتقدر تغيّر لونها من المحل", "استيمشن: اللاعيبة قاعدين حوالين الترابيزة، وكل ورقة بتنزل قدام صاحبها", "لعبة جديدة: أربعة تكسب — ضد الكمبيوتر أو مع صاحبك", "الردود جوه اللعب اتغيّرت: جُمل جاهزة وإيموجي بشكل أهدى", "زرار الرجوع: ضغطتين على الرئيسية يقفلوا الأبلكيشن", "استيمشن وأربعة تكسب بقوا في تحدّي الصحاب وفي نتايجك", "بروفايل الصاحب بشكل جديد"], "1.1.1": ["كل تحديث بقى له رقم جديد، فالأبلكيشن هيبلّغك بيه أول ما ينزل", "زرار «نزّل التحديث» بقى ينزّل ملف الأبلكيشن على طول", "اللعبة بتفتح أسرع بكتير", "رقم حسابك بقى يبان في الإعدادات"], "1.1.0": ["اللعبة بقت تفتح أسرع بكتير — فايربيز مابقتش توقف ظهور اللعبة، والملفات بتتخزّن من أول مرة", "رقم الإصدار بقى واحد في كل مكان — في الأبلكيشن وفي صفحة التنزيل", "استيمشن بقت تتلعب مع صحابك — أربعة أونلاين، بالمناقصة والحكم والتوقّع", "لوحة المزايدة اتحركت فوق، مابقتش مغطّية الورق اللي في إيدك", "شكل الكوتشينة اتعمل من أول وجديد: ورق زي الحقيقي، والورق في إيدك بيتفرد مروحة", "الأكلة بقت تفضل على الترابيزة لحد ما تشوف الورقة الرابعة ومين كسبها", "بورد لودو اتعمل من جديد بشكل أحلى", "موسيقى جديدة هادية، والقديمة اللي فيها خرشة اتشالت", "زرار الرجوع بقى يشتغل صح ويسألك قبل ما تخرج", "المحل كبر: 11 ثيم و7 ورق و7 أحجار و7 إيموجي و7 إطارات، وكل تبويب بيقولك الحاجة بتبان فين", "الإشعارات: القناة بقت تتعمل مع فتح الأبلكيشن، والإشعار بيبان جوه اللعبة، وتجربة الإشعار بقت تقولك وقفت فين بالظبط", "رقم حسابك بقى يبان في الإعدادات عشان نقدر نفحص الإشعارات"], "1.0.12": ["لعبة جديدة: استيمشن بأربع لاعيبة، بالمناقصة والحكم والتوقّع", "شرح كامل لاستيمشن جوه اللعبة: إزاي تزايد وتحسب نقطك", "تصليح الإشعارات: الجهاز بقى يتسجّل صح أول ما يفتح الأبلكيشن"]};
 function verNum(v) { var p = String(v || '0').split('.'); return (+p[0] || 0) * 1e6 + (+p[1] || 0) * 1e3 + (+p[2] || 0); }
 var updLast = 0;
 function checkUpdate(manual) {
@@ -6672,8 +6950,10 @@ TP.place = function (id, x, y, mode, isOff) {
     var from = 'translate(' + prev.x.toFixed(1) + 'px,' + prev.y.toFixed(1) + 'px)';
     if (mode === 'move') {
       this.lCk.appendChild(el);
-      var mid = 'translate(' + ((prev.x + x) / 2).toFixed(1) + 'px,' + ((prev.y + y) / 2).toFixed(1) + 'px) scale(1.14)';
-      el.animate([{ transform: from }, { transform: mid, offset: 0.5 }, { transform: to }], { duration: 340 * paceK(), easing: 'cubic-bezier(.3,.7,.3,1)' });
+      // يترفع من مكانه، يعدّي في الهوا، وينزل بخبطة خفيفة — والضل بيبعد وهو فوق
+      var at = function (k, s) { return 'translate(' + (prev.x + (x - prev.x) * k).toFixed(1) + 'px,' + (prev.y + (y - prev.y) * k).toFixed(1) + 'px) scale(' + s + ')'; }, tm = { duration: 340 * paceK(), easing: 'ease-in-out' }, sh = $('.ck-sh', el);
+      el.animate([{ transform: from }, { transform: at(.12, 1.14), offset: .2 }, { transform: at(.9, 1.16), offset: .74 }, { transform: at(1, .96), offset: .9 }, { transform: to }], tm);
+      if (sh) sh.animate([{ transform: 'none' }, { transform: 'translate(5px,11px)', opacity: .55, offset: .2 }, { transform: 'translate(5px,11px)', opacity: .55, offset: .74 }, { transform: 'none' }], tm);
     } else el.animate([{ transform: from }, { transform: to }], { duration: 200 * paceK(), easing: 'ease-out' });
   }
   el.style.transform = to;
@@ -6771,7 +7051,7 @@ TP.rollAnim = async function (a, b, who) {
     els.forEach(function (e) { e.setAttribute('data-v', 1 + Math.floor(Math.random() * 6)); });
     await sleep(70);
   }
-  els.forEach(function (e, i) { e.setAttribute('data-v', list[i]); e.classList.remove('roll'); });
+  els.forEach(function (e, i) { e.setAttribute('data-v', list[i]); e.classList.remove('roll'); e.classList.add('set'); });
   var call = diceCall(a, b);
   if (call) this.bubble(who, call);
 };
@@ -7069,7 +7349,7 @@ DP.destroy = function () {
 };
 
 /* ---- الرسم ---- */
-DP.drawTable = function (newId) {
+DP.drawTable = function (newId, from) {
   if (!this.st) return;
   var st = this.st, r = this.tableWrap.getBoundingClientRect(), W = Math.max(220, r.width || 0), Hh = Math.max(180, r.height || 0);
   this.svg.setAttribute('viewBox', '0 0 ' + W.toFixed(0) + ' ' + Hh.toFixed(0));
@@ -7088,6 +7368,13 @@ DP.drawTable = function (newId) {
   var tx = W / 2 - ((box.x0 + box.x1) / 2) * sc, ty = Hh / 2 - ((box.y0 + box.y1) / 2) * sc;
   this.chainG.innerHTML = s;
   this.chainG.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+  if (!from) return;
+  // الحجر بيطير من الإيد (أو من عند اللاعب) لمكانه في السلسلة
+  var el = $('.dt.drop', this.chainG), q = null;
+  lay.P.forEach(function (o, k) { if (o && st.chain[k].id === newId) q = o; });
+  if (!el || !q) return;
+  var cx = r.left + tx + (q.x + q.w / 2) * sc, cy = r.top + ty + (q.y + q.h / 2) * sc, w = sc * 1.02, hh = sc * 2.05, flat = q.o === 'h';
+  if (ghostFly('<svg viewBox="-0.05 -0.05 1.15 2.2">' + tileSVG({ x: 0, y: 0, w: 1, h: 2, o: 'v', v1: q.v1, v2: q.v2 }) + '</svg>', from, { x: cx - w / 2, y: cy - hh / 2, w: w, h: hh }, flat ? -90 : 0, 230 * paceK())) el.classList.add('late');
 };
 DP.renderHand = function () {
   var st = this.st, h = st.hands[0], self = this, pl = this.phase === 'play' ? D.playable(st, 0) : null;
@@ -7150,6 +7437,7 @@ DP.newRound = async function () {
     if (this.online) { this.link.send('deal', { st: JSON.stringify(this.st), lead: lead, round: this.round, reset: !!this.resetNext }); this.resetNext = false; }
   }
   this.drawTable(null); this.renderHand(); this.updateSeats(); this.setStatus('');
+  dealing(this.handEl); Snd.play('deal');
   this.tmsg(t('round', { n: this.round }));
   this.timer = setTimeout(function () { if (!self.alive) return; self.tmsg(''); self.turn(lead); }, 1000 * paceK());
 };
@@ -7224,9 +7512,9 @@ DP.humanPlay = async function (i, side) {
   var tile = this.st.hands[0][i], sd = side === 'C' ? 'R' : side;
   if (this.online) this.link.send('turn', { drew: this.drewNow || 0, play: { a: tile[0], b: tile[1], side: sd } });
   this.drewNow = 0;
-  var placed = D.play(this.st, 0, i, sd);
+  var placed = D.play(this.st, 0, i, sd), from = rectOf(this.handEl.children[i]);
   Snd.play('tile');
-  this.drawTable(placed.id); this.renderHand(); this.updateSeats(); this.setStatus('');
+  this.drawTable(placed.id, from); this.renderHand(); this.updateSeats(); this.setStatus('');
   await sleep(380);
   if (this.alive) this.afterMove(0);
 };
@@ -7256,7 +7544,7 @@ DP.botTurn = async function (p) {
     return this.afterMove(p);
   }
   var placed = D.play(st, p, c.i, c.side === 'C' ? 'R' : c.side);
-  Snd.play('tile'); this.drawTable(placed.id); this.updateSeats();
+  Snd.play('tile'); this.drawTable(placed.id, seatRect(this.seatEl(p))); this.updateSeats();
   await sleep(480);
   this.afterMove(p);
 };
@@ -7340,7 +7628,7 @@ DP.remoteTurn = async function (p) {
   var i = st.hands[p].findIndex(function (x) { return (x[0] === d.play.a && x[1] === d.play.b) || (x[0] === d.play.b && x[1] === d.play.a); });
   if (i < 0) { toast(t('netErr')); return; }
   var placed = D.play(st, p, i, d.play.side);
-  Snd.play('tile'); this.drawTable(placed.id); this.updateSeats();
+  Snd.play('tile'); this.drawTable(placed.id, seatRect(this.seatEl(p))); this.updateSeats();
   await sleep(480);
   this.afterMove(p);
 };
@@ -7523,7 +7811,7 @@ LP.rollDie = async function (forced) {
   this.diceBox.innerHTML = dieHTML(v, true); d = $('.die', this.diceBox);
   Snd.play('dice'); buzz(18);
   for (var i = 0; i < 6; i++) { d.setAttribute('data-v', 1 + Math.floor(Math.random() * 6)); Snd.play('tap'); await sleep(70); }
-  d.setAttribute('data-v', v); d.classList.remove('roll');
+  d.setAttribute('data-v', v); d.classList.remove('roll'); d.classList.add('set');
   return v;
 };
 LP.humanRoll = async function () {
@@ -7548,6 +7836,7 @@ LP.onToken = function (pi, k) {
   this.doMove(0, m, this.die);
 };
 LP.doMove = async function (pi, m, d) {
+  var self = this;
   this.phase = 'anim';
   if (this.online && pi === 0) this.link.send('turn', { d: d, m: { k: m.k, from: m.from, to: m.to } });
   $$('.lt.can', this.tokG).forEach(function (e) { e.classList.remove('can'); });
@@ -7557,12 +7846,15 @@ LP.doMove = async function (pi, m, d) {
   for (var i = 0; i < path.length; i++) {
     var pos = luSpot(c, path[i], m.k);
     el.style.transform = 'translate(' + pos[0] + 'px,' + (pos[1] - 1.2) + 'px) scale(1.1)';
+    hop(el, 3, 165 * paceK());
     Snd.play('move');
     await sleep(170);
     if (!this.alive) return;
   }
   var r = LU.apply(this.st, pi, m, d);
   this.st = r.st;
+  if (r.captured.length || r.home) burstAt(el, { n: 20 });
+  r.captured.forEach(function (x) { var e = self.tokenEl(x[0], x[1]); e.style.transitionDuration = '.55s'; setTimeout(function () { e.style.transitionDuration = ''; }, 900); });
   this.layout(); this.updateMeta();
   if (r.captured.length) {
     Snd.play('hit');
@@ -7663,7 +7955,7 @@ CP.render = function () {
   setInGame(true);
   var self = this, sq = '', r, f;
   for (r = 0; r < 8; r++) for (f = 0; f < 8; f++) sq += '<rect class="cq ' + ((r + f) % 2 ? 'dk' : 'lt') + '" data-r="' + r + '" data-f="' + f + '" width="10" height="10"/>';
-  app.innerHTML = '<div class="game ch">' +
+  app.innerHTML = '<div class="game chs">' +
     '<div class="gbar"><button class="ib back exitb" aria-label="' + t('exitGame') + '">' + ICON.x + '</button>' +
     '<div class="gtitle"><b>' + t('chess') + '</b><small>' + (this.online ? '' : t(this.level)) + '</small></div>' +
     gameChatButton() + reactButton() + '<button class="ib gear" aria-label="' + t('settings') + '">' + ICON.gear + '</button></div>' +
@@ -7714,6 +8006,7 @@ CP.draw = function (moved) {
   if (moved && moved.from) {
     var el = $('.pc[data-s="' + moved.to + '"]', this.pcG), a = this.xy(moved.from), z = this.xy(moved.to);
     if (el && el.animate && !prefersReduced()) el.animate([{ transform: 'translate(' + a[0] + 'px,' + a[1] + 'px)' }, { transform: 'translate(' + z[0] + 'px,' + z[1] + 'px)' }], { duration: 260 * paceK(), easing: 'cubic-bezier(.3,.7,.3,1)' });
+    if (el && moved.cap) setTimeout(function () { burstAt(el, { n: 14 }); }, 220 * paceK());
   }
   this.hl();
 };
@@ -7784,7 +8077,7 @@ CP.applyMove = function (m) {
   this.st = CH.make(this.st, m); this.last = m; this.sel = null; this.targets = [];
   var k = CH.key(this.st); this.rep[k] = (this.rep[k] || 0) + 1;
   Snd.play(m.cap ? 'hit' : 'move');
-  this.draw({ from: m.f, to: m.t });
+  this.draw({ from: m.f, to: m.t, cap: m.cap });
 };
 CP.botTurn = async function () {
   this.phase = 'bot'; this.updateInfo();
@@ -7954,7 +8247,7 @@ BP.newRound = async function () {
   }
   this.statusEl.textContent = '';
   this.phase = 'deal'; this.paint();
-  Snd.play('card');
+  Snd.play('deal'); dealing(this.handEl);
   this.turn();
 };
 BP.turn = function () {
@@ -7977,13 +8270,21 @@ BP.playCard = async function (p, i) {
   var st = this.st, card = st.hands[p][i], pre = BS.captureFor(card, st.table), self = this;
   // الورقة تنزل على الأرض والورق اللي هيتاخد ينوّر
   var ids = new Set(pre.take.map(function (c) { return c.id; }));
-  $$('.card', this.ground).forEach(function (e) { if (ids.has(e.getAttribute('data-id'))) e.classList.add('grab'); });
+  $$('.card', this.ground).forEach(function (e) { if (ids.has(e.getAttribute('data-id'))) e.classList.add(canMove(e) ? 'take' : 'grab'); });
+  var from = p === 0 ? rectOf(this.handEl.children[i]) : seatRect(this.seatOp), home = seatRect(p === 0 ? this.seatMe : this.seatOp);
   var landing = document.createElement('div');
   landing.innerHTML = cardHTML(card, 'div', ' land' + (p === 0 ? ' from-me' : ' from-op'));
   this.ground.appendChild(landing.firstChild);
   if (p === 0) this.handEl.children[i].classList.add('gone'); else if (this.opHand.lastChild) this.opHand.lastChild.remove();
   Snd.play('card');
-  await sleep(pre.take.length ? 520 : 380);
+  flyFrom(this.ground.lastChild, from, 250 * paceK());
+  if (pre.take.length && canMove(this.ground)) {   // الورقة تنزل، وبعدين كل اللي اتاكل يتلمّ ويروح لصاحبه
+    var land = this.ground.lastChild;
+    await sleep(290);
+    if (!this.alive) return;
+    $$('.card.take', this.ground).concat(land).forEach(function (e) { flyTo(e, home, 230 * paceK()); });
+    await sleep(230);
+  } else await sleep(pre.take.length ? 520 : 380);
   if (!this.alive) return;
   var r = BS.play(st, p, i);
   if (r.take.length) Snd.play(r.basra ? 'win' : 'hit');
@@ -7992,7 +8293,7 @@ BP.playCard = async function (p, i) {
   else if (r.kind === 'jack') this.tmsg(t('bsJack'));
   else if (r.kind === 'komi') this.tmsg(t('bsKomi'));
   if (r.dealt) { await sleep(250); toast(t('bsNewDeal'), 1000); }
-  this.paint();
+  this.paint(); if (r.dealt) dealing(this.handEl);
   if (r.roundOver) { await sleep(700); return this.roundOver(); }
   await sleep(r.basra ? 650 : 250);
   this.turn();
@@ -8614,11 +8915,13 @@ EP.playCard = async function (p, id) {
   if (p === 0 && this.online) this.link.send('play', { id: id });
   var st = this.st;
   var n = st.trick.length;
+  var from = this.playedFrom(p, id);
   ES.play(st, p, id);
   Snd.play('card');
   var full = n === 3 && st.lastTrick && st.lastTrick.length === 4;
   if (full) this.showTrick = st.lastTrick.slice();
   this.paint();
+  flyFrom($('.es-slot.s' + p + ' .card', this.trickEl), from, 260 * paceK());
   await sleep(420 * paceK());
   if (!this.alive) return;
   // الأكلة كمُلت: نسيبها بانة ونعلّم الكسبان قبل ما نفضّي الترابيزة
@@ -8630,7 +8933,7 @@ EP.playCard = async function (p, id) {
     if (w !== 0 && !this.online && Math.random() < .4) { var tn = t('esTaunts'); this.bubble(w, tn[Math.floor(Math.random() * tn.length)]); }
     Snd.play(w === 0 ? 'hit' : 'tap');
     if (w === 0) buzz(18);
-    await sleep(1100 * paceK());
+    await sleep(860 * paceK()); this.sweepTo(w); await sleep(240 * paceK());
     if (!this.alive) return;
     this.showTrick = null;
     this.paint();
@@ -8638,6 +8941,17 @@ EP.playCard = async function (p, id) {
     if (!this.alive) return;
   }
   this.step();
+};
+// الورقة طالعة منين: من إيدي، أو من عند اللاعب
+EP.playedFrom = function (p, id) {
+  if (p !== 0) return seatRect($('.es-seat[data-seat="' + p + '"]', this.seatsEl));
+  return rectOf($$('.card', this.handEl).filter(function (e) { return e.getAttribute('data-id') === String(id); })[0]);
+};
+// الأكلة بتتلمّ وتروح للي كسبها
+EP.sweepTo = function (w) {
+  if (!this.alive) return;
+  var to = seatRect(w === 0 ? this.seatMe : $('.es-seat[data-seat="' + w + '"]', this.seatsEl));
+  $$('.es-slot .card', this.trickEl).forEach(function (e, i) { flyTo(e, to, 230 * paceK(), i * 25); });
 };
 EP.highlightWinner = function (w) {
   var el = $('.es-slot.s' + w, this.trickEl);
@@ -8914,7 +9228,7 @@ FP.timeUp = function () {
 };
 FP.gameOver = function (s) {
   this.phase = 'over'; this.tt.stop(); this.setTurnUI();
-  this.winLine = s.line; this.draw(-1);
+  this.winLine = s.line; this.draw(-1); $$('.c4-disc.win', this.boardEl).forEach(function (e) { burstAt(e, { n: 8 }); });
   var draw = s.winner < 0, meWon = s.winner === this.me, self = this;
   S.stats.c4.p++; if (meWon) S.stats.c4.w++; save();
   recordGame('c4', meWon, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null);
@@ -9268,11 +9582,13 @@ TP.playCard = async function (p, id) {
   this.phase = 'anim';
   if (p === 0 && this.online) this.link.send('play', { id: id });
   var st = this.st, n = st.trick.length;
+  var from = this.playedFrom(p, id);
   Tarn.play(st, p, id);
   Snd.play('card');
   var full = n === 3 && st.lastTrick && st.lastTrick.length === 4;
   if (full) this.showTrick = st.lastTrick.slice();
   this.paint();
+  flyFrom($('.es-slot.s' + p + ' .card', this.trickEl), from, 260 * paceK());
   await sleep(420 * paceK());
   if (!this.alive) return;
   if (full && this.shown !== st.tricks) {
@@ -9281,7 +9597,7 @@ TP.playCard = async function (p, id) {
     this.highlightWinner(w);
     this.tmsg(t(w % 2 ? 'trTheyTook' : 'trWeTook'));
     Snd.play(w % 2 ? 'tap' : 'hit'); if (w % 2 === 0) buzz(18);
-    await sleep(1000 * paceK());
+    await sleep(760 * paceK()); this.sweepTo(w); await sleep(240 * paceK());
     if (!this.alive) return;
     this.showTrick = null; this.paint();
     await sleep(140 * paceK());
@@ -9374,7 +9690,7 @@ function snlBoardSVG() {
     p = c(+f); q = c(SNL.SNAKES[f]);
     var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = q[0] - p[0], dy = q[1] - p[1], len = Math.sqrt(dx * dx + dy * dy), nx = -dy / len, ny = dx / len, w = Math.min(9, len / 4);
     var d = 'M' + p[0] + ' ' + p[1] + 'Q' + ((p[0] + mx) / 2 + nx * w) + ' ' + ((p[1] + my) / 2 + ny * w) + ' ' + mx + ' ' + my + 'T' + q[0] + ' ' + q[1];
-    s += '<g class="sn-snake"><path class="body" d="' + d + '" stroke="' + SN_COL[i % 8] + '"/><path class="belly" d="' + d + '"/>' +
+    s += '<g class="sn-snake" data-f="' + f + '"><path class="body" d="' + d + '" stroke="' + SN_COL[i % 8] + '"/><path class="belly" d="' + d + '"/>' +
       '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3" fill="' + SN_COL[i % 8] + '"/><circle class="eye" cx="' + (p[0] - .9) + '" cy="' + (p[1] - .6) + '" r=".55"/><circle class="eye" cx="' + (p[0] + .9) + '" cy="' + (p[1] - .6) + '" r=".55"/></g>';
   });
   return s + '<g class="sn-toks"></g></svg>';
@@ -9481,16 +9797,16 @@ NP.remoteRoll = async function () {
 };
 NP.play = async function (d) {
   this.phase = 'anim';
-  var p = this.st.turn, self = this, k;
+  var p = this.st.turn, self = this, k, tok = $('.sn-tok[data-p="' + p + '"]', this.root);
   Snd.play('dice');
   this.diceBox.innerHTML = dieHTML(d, true);
   await sleep(430);
   if (!this.alive) return;
-  this.diceBox.innerHTML = dieHTML(d, false);
+  this.diceBox.innerHTML = dieHTML(d, false); this.diceBox.firstChild.classList.add('set');
   var r = SNL.move(this.st, d);
   if (r.land === r.from) { this.msg(t('snlOver')); await sleep(600 * paceK()); }
   for (k = r.from + 1; k <= r.land; k++) {
-    this.shown[p] = k; this.place(); Snd.play('tap');
+    this.shown[p] = k; this.place(); hop(tok, 3.5, 120 * paceK()); Snd.play('tap');
     await sleep(125);
     if (!this.alive) return;
   }
@@ -9500,6 +9816,15 @@ NP.play = async function (d) {
     Snd.play(r.kind === 'ladder' ? 'pop' : 'hit'); if (p === 0) buzz(r.kind === 'ladder' ? 20 : [30, 40, 30]);
     this.root.classList.add('sn-slide');
     this.shown[p] = r.to; this.place();
+    // على الثعبان بينزل ماشي مع جسمه، مش خط مستقيم
+    var body = r.kind === 'snake' && $('.sn-snake[data-f="' + r.land + '"] .body', this.root), end = this.spot(p, r.to);
+    if (body && body.getPointAtLength && canMove(tok)) {
+      var L = body.getTotalLength(), fr = [], q, z;
+      for (q = 0; q < 14; q++) { z = body.getPointAtLength(L * q / 14); fr.push({ transform: 'translate(' + z.x + 'px,' + z.y + 'px) rotate(' + Math.sin(q) * 14 + 'deg)' }); }
+      fr.push({ transform: 'translate(' + end[0] + 'px,' + end[1] + 'px)' });
+      tok.animate(fr, { duration: 600 * paceK(), easing: 'ease-in' });
+    }
+    if (r.kind === 'ladder') burstAt(tok, { n: 12 });
     await sleep(620);
     this.root.classList.remove('sn-slide');
     if (!this.alive) return;
