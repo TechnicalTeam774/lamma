@@ -6,7 +6,7 @@
 /* ---------- الترابيزة: وحدات منطقية، الطول 1000 والعرض 500 ---------- */
 var W = 1000, H = 500, R = 12, D = 24, D2 = D * D, F = 38;
 var CP = 35, SP = 25, HEAD_X = 250, FOOT_X = 735;
-var MAXV = 3300, MINV = 220, PEXP = 1.25, SLIDE = 900, DECEL = 125, DRAG = 0.24, E_BALL = 0.96, E_RAIL = 0.86, E_JAW = 0.5, MU_RAIL = 0.2, SPIN = 1.25, SPIN_DEC = 420, MAXFRAME = 0.1, STRIKE = 0.11, CONTACT = D + 0.7, SCATTER = 0.36;
+var MAXV = 3300, MINV = 220, PEXP = 1.25, SLIDE = 900, DECEL = 125, DRAG = 0.24, E_BALL = 0.96, E_RAIL = 0.86, E_JAW = 0.5, MU_RAIL = 0.2, SPIN = 1.25, SPIN_DEC = 420, MAXFRAME = 0.1, STRIKE = 0.11, AIM_LAG = 0.075, CONTACT = D + 0.7, SCATTER = 0.36;
 // زي الترابيزة الحقيقية: الكورة بعد الخبطة بتزحلق الأول (SLIDE) لحد ما لفّتها تلحق سرعتها، وبعدها بتتدحرج وتهدّي بالراحة (DECEL وDRAG)
 var POCKETS = [
   { x: -3, y: -3, r: 29, ax: 9, ay: 9, vx: -3, vy: -3, vr: 27 }, { x: W / 2, y: -14, r: 23.5, ax: W / 2, ay: 3, vx: W / 2, vy: -14, vr: 24 },
@@ -443,16 +443,16 @@ var CUES = {
   storm: { aim: 4, power: 3, spin: 4, look: ['#f4f0ff', '#b9a6ff', '#3b1f8f', '#120838', '#a3ffef'] },
   legend: { aim: 5, power: 5, spin: 5, look: ['#fff6da', '#ffd56a', '#7a1010', '#2a0303', '#ffe27a'] }
 };
-function cueStats(id) { var c = CUES[id] || CUES.classic; return { aim: c.aim, power: c.power, spin: c.spin, vmax: MAXV * (0.94 + c.power * 0.03), spinMax: 0.6 + c.spin * 0.08, objLen: 120 + c.aim * 34, cueLen: 40 + c.aim * 12, look: c.look }; }
+function cueStats(id) { var c = CUES[id] || CUES.classic; return { aim: c.aim, power: c.power, spin: c.spin, vmax: MAXV * (0.94 + c.power * 0.03), spinMax: 0.6 + c.spin * 0.08, objLen: 200 + c.aim * 40, cueLen: 60 + c.aim * 14, look: c.look }; }
 
 /* ======================= الرسم والتحكم ======================= */
 var T = {
-  ar: { you: 'إنت', cpu: 'الكمبيوتر', p2: 'صاحبك', yourTurn: 'دورك 🎱', hisTurn: 'دور {n}', open: 'الترابيزة مفتوحة', solid: 'الصلبة', stripe: 'المخططة',
+  ar: { you: 'إنت', turnPhone: 'اقلب الموبايل بالعرض', cpu: 'الكمبيوتر', p2: 'صاحبك', yourTurn: 'دورك 🎱', hisTurn: 'دور {n}', open: 'الترابيزة مفتوحة', solid: 'الصلبة', stripe: 'المخططة',
     inHand: '✋ البيضا في إيدك — اسحبها وحطها مكان ما تحب', breakHand: 'حط البيضا ورا الخط واكسر 💥', callPk: '🎯 دوس على الجيب اللي السودا هتدخل فيه',
     foul: { nohit: 'فاول: البيضا مخبطتش في أي كورة', scratch: 'فاول: البيضا دخلت', wrongBall: 'فاول: خبطت كورة مش بتاعتك الأول', hit8early: 'فاول: خبطت السودا قبل وقتها', hitEight: 'فاول: لازم تخبط السودا الأول', noRail: 'فاول: مفيش كورة لمست الحرف بعد الخبطة' },
     assignMe: 'إنت {g} 👌', assignOther: '{n} {g}', eightBreak: 'السودا دخلت في الكسر — هنرصّ تاني', win8: 'السودا جوه! 🎱', lose8early: 'السودا دخلت قبل ما الكور تخلص', lose8foul: 'السودا دخلت مع فاول', lose8pocket: 'السودا دخلت في جيب غير اللي اتحدد', oppWin8: '{n} دخّل السودا 🎱', getsMe: 'البيضا في إيدك ✋',
     spin: 'السبين', spinHint: 'دوس على الكورة: فوق = متابعة، تحت = رجوع، يمين وشمال = سبين جانبي', reset: 'في النص', ok: 'تمام', thinking: 'بيفكر…', gets: 'البيضا في إيد {n}', foulBy: 'على {n}' },
-  en: { you: 'You', cpu: 'Computer', p2: 'Friend', yourTurn: 'Your turn 🎱', hisTurn: "{n}'s turn", open: 'Table is open', solid: 'Solids', stripe: 'Stripes',
+  en: { you: 'You', turnPhone: 'Turn your phone sideways', cpu: 'Computer', p2: 'Friend', yourTurn: 'Your turn 🎱', hisTurn: "{n}'s turn", open: 'Table is open', solid: 'Solids', stripe: 'Stripes',
     inHand: '✋ Ball in hand — drag the cue ball anywhere', breakHand: 'Place the cue ball behind the line and break 💥', callPk: '🎯 Tap the pocket for the 8',
     foul: { nohit: 'Foul: no ball hit', scratch: 'Foul: cue ball potted', wrongBall: 'Foul: wrong ball hit first', hit8early: 'Foul: hit the 8 too early', hitEight: 'Foul: you must hit the 8 first', noRail: 'Foul: no ball hit a rail after contact' },
     assignMe: 'You are {g} 👌', assignOther: '{n}: {g}', eightBreak: '8 on the break — re-rack', win8: '8 ball down! 🎱', lose8early: '8 potted too early', lose8foul: '8 potted with a foul', lose8pocket: '8 in the wrong pocket', oppWin8: '{n} potted the 8 🎱', getsMe: 'you have ball in hand ✋',
@@ -463,8 +463,10 @@ function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8)
 function shade(hex, p) { var c = hexRgb(hex), f = function (v) { return clamp(Math.round(v + (p < 0 ? v : 255 - v) * p / 100), 0, 255); }; return 'rgb(' + f(c[0]) + ',' + f(c[1]) + ',' + f(c[2]) + ')'; }
 function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
-var CSS = '.pool-stage{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:radial-gradient(130% 90% at 50% 45%,#1d2c3f,#070b12 72%);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}' +
-  '.pl-hud{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) 4px calc(env(safe-area-inset-left) + 10px);direction:ltr}' +
+var CSS = '.pool-stage{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:radial-gradient(130% 90% at 50% 45%,#1d2c3f,#070b12 72%);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left)}' +
+  '.pool-stage.turned{--st:env(safe-area-inset-right);--sr:env(safe-area-inset-bottom);--sb:env(safe-area-inset-left);--sl:env(safe-area-inset-top)}' +
+  '.pl-turn{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%) rotate(-90deg);display:grid;justify-items:center;gap:8px;padding:18px 24px;border-radius:20px;background:rgba(8,12,20,.9);font-size:17px;font-weight:800;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}.pl-turn.on{opacity:1}.pl-turn b{font-size:34px;line-height:1}' +
+  '.pl-hud{flex:none;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 6px) calc(var(--sr) + 10px) 4px calc(var(--sl) + 10px);direction:ltr}' +
   '.pl-x{all:unset;flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
   '.pl-p{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .25s,background .25s}' +
   '.pl-p.p1{flex-direction:row-reverse}.pl-p.p1 .pl-nm{justify-items:end}' +
@@ -475,7 +477,7 @@ var CSS = '.pool-stage{position:fixed;inset:0;z-index:25;display:flex;flex-direc
   '.pl-g i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:inset -1.5px -1.5px 2px rgba(0,0,0,.45),inset 1px 1px 1px rgba(255,255,255,.35)}' +
   '.pl-g i.st{background:linear-gradient(#f6f2e6 0 26%,var(--c) 26% 74%,#f6f2e6 74%)}.pl-g i.gone{opacity:.16}.pl-g i.e8{box-shadow:0 0 0 1.5px #ffd23f,inset -1.5px -1.5px 2px rgba(0,0,0,.45)}' +
   '.pl-g small{font-size:10.5px;opacity:.72;white-space:nowrap}' +
-  '.pl-area{position:relative;flex:1;min-height:0;margin:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}' +
+  '.pl-area{position:relative;flex:1;min-height:0;margin:0 var(--sr) var(--sb) var(--sl)}' +
   '.pl-bg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}' +
   '.pl-cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}' +
   '.pl-msg{position:absolute;top:4px;left:50%;transform:translateX(-50%);max-width:88%;padding:7px 14px;border-radius:999px;background:rgba(8,12,20,.82);box-shadow:0 6px 16px rgba(0,0,0,.35);font-size:13px;font-weight:700;line-height:1.35;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:2}' +
@@ -522,7 +524,8 @@ Match.prototype.build = function () {
     '<div class="pl-area"><canvas class="pl-bg"></canvas><canvas class="pl-cv"></canvas><div class="pl-msg"></div>' +
     '<div class="pl-power" aria-label="power"><div class="pf"></div><div class="pc"></div><div class="pt"></div></div><div class="pl-fine" aria-label="fine aim"></div>' +
     '<button class="pl-spin" aria-label="spin"><i></i></button>' +
-    '<div class="pl-pad" hidden><h4></h4><div class="pl-big"><i></i></div><p></p><div class="pl-row"><button data-reset></button><button class="ok" data-ok></button></div></div></div>';
+    '<div class="pl-pad" hidden><h4></h4><div class="pl-big"><i></i></div><p></p><div class="pl-row"><button data-reset></button><button class="ok" data-ok></button></div></div></div><div class="pl-turn"><b>🔄</b><span></span></div>';
+  el.querySelector('.pl-turn span').textContent = this.L.turnPhone;
   (this.o.mount || document.body).appendChild(el);
   var q = function (s) { return el.querySelector(s); };
   this.el = el; this.area = q('.pl-area'); this.bg = q('.pl-bg'); this.cv = q('.pl-cv'); this.ctx = this.cv.getContext('2d');
@@ -532,7 +535,7 @@ Match.prototype.build = function () {
   q('[data-exit]').addEventListener('click', function () { if (self.o.onExit) self.o.onExit(); });
   // التنشين على الترابيزة: دوسة = البيضا تبص على المكان ده، سحب = تلف معاك. والبيضا في إيدك = اسحبها
   // التنشين: السحب بيلفّ العصاية من مكانها من غير ما تنط، والدوسة السريعة بتوجّهها للمكان ده
-  var drag = null, aimAt = null, pid = null;
+  var drag = null, aimAt = null, pid = null, q0 = null;
   this.cv.addEventListener('pointerdown', function (e) {
     if (drag || !self.canAct()) return;
     pid = e.pointerId; e.preventDefault(); var p = self.toWorld(e), c = self.g.w.cue();
@@ -541,7 +544,7 @@ Match.prototype.build = function () {
       for (var i = 0; i < 6; i++) if (Math.hypot(p.x - POCKETS[i].vx, p.y - POCKETS[i].vy) < 44) { self.g.called = i; self.pkSet = true; self.sfx('tap'); return; }
     }
     if (self.g.inHand && Math.hypot(p.x - c.x, p.y - c.y) < D * 2) { drag = 'cue'; self.grab = { dx: c.x - p.x, dy: c.y - p.y }; return; }
-    drag = 'aim'; self.touch = { x: e.clientX, y: e.clientY }; aimAt = { a: Math.atan2(p.y - c.y, p.x - c.x), x: e.clientX, y: e.clientY, t: e.timeStamp, v: 0, tap: true }; self.trail = [];
+    drag = 'aim'; q0 = self.local(e); aimAt = { a: Math.atan2(p.y - c.y, p.x - c.x), x: q0.x, y: q0.y, t: e.timeStamp, v: 0, tap: true }; self.trail = [];
   });
   this.cv.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== pid || !self.canAct()) return; var p = self.toWorld(e), c = self.g.w.cue();
@@ -549,34 +552,34 @@ Match.prototype.build = function () {
       var x = clamp(p.x + self.grab.dx, R, self.g.kitchen ? HEAD_X : W - R), y = clamp(p.y + self.grab.dy, R, H - R);
       if (self.g.w.placeOk(x, y, self.g.kitchen)) { c.x = x; c.y = y; }
     } else {
-      var mv = Math.hypot(e.clientX - aimAt.x, e.clientY - aimAt.y); if (aimAt.tap && mv < 6) return;
+      q0 = self.local(e); var mv = Math.hypot(q0.x - aimAt.x, q0.y - aimAt.y); if (aimAt.tap && mv < 6) return;
       var a = Math.atan2(p.y - c.y, p.x - c.x), d = aimAt.tap ? 0 : Math.atan2(Math.sin(a - aimAt.a), Math.cos(a - aimAt.a));
       aimAt.v += (mv / Math.max(1, e.timeStamp - aimAt.t) - aimAt.v) * 0.35;   // سرعة الصباع: بالراحة = تنشين دقيق، بسرعة = لفّة كاملة
-      var gain = 0.16 + 0.84 * clamp((aimAt.v - 0.06) / 0.5, 0, 1); if (self.lock >= 0 && gain < 0.6) gain *= 0.6;
-      aimAt.tap = false; aimAt.a = a; aimAt.x = e.clientX; aimAt.y = e.clientY; aimAt.t = e.timeStamp; self.touch = { x: e.clientX, y: e.clientY };
-      self.aim += d * gain * Math.min(1, Math.hypot(p.x - c.x, p.y - c.y) / 110); self.keep(e.timeStamp, self.aim);
+      var gain = 0.15 + 0.7 * clamp((aimAt.v - 0.06) / 0.5, 0, 1);
+      aimAt.tap = false; aimAt.a = a; aimAt.x = q0.x; aimAt.y = q0.y; aimAt.t = e.timeStamp;
+      self.turnTo(self.aimGoal() + d * gain * Math.min(1, Math.hypot(p.x - c.x, p.y - c.y) / 110)); self.keep(e.timeStamp, self.aimTo);
     }
   });
   this.cv.addEventListener('pointerup', function (e) {
     if (e.pointerId !== pid) return;
-    if (drag === 'aim' && self.canAct()) self.aim = aimAt.tap ? aimAt.a : self.steady(e.timeStamp, self.aim, 0.03);
-    drag = null; self.touch = null;
+    if (drag === 'aim' && self.canAct()) self.turnTo(aimAt.tap ? self.aim + Math.atan2(Math.sin(aimAt.a - self.aim), Math.cos(aimAt.a - self.aim)) : self.steady(e.timeStamp, self.aimGoal(), 0.03));
+    drag = null;
   });
-  this.cv.addEventListener('pointercancel', function (e) { if (e.pointerId === pid) { drag = null; self.touch = null; } });
+  this.cv.addEventListener('pointercancel', function (e) { if (e.pointerId === pid) { drag = null; } });
   // القوة: اسحب لتحت وسيب عشان تضرب، ولو رجّعت صباعك لفوق الضربة بتتلغي
   var pw = this.pw, pStart = null, pId = null;
-  pw.addEventListener('pointerdown', function (e) { if (pStart != null || !self.canAct()) return; e.preventDefault(); try { pw.setPointerCapture(e.pointerId); } catch (x) { } pId = e.pointerId; pStart = e.clientY; self.power = 0; self.trail = []; });
-  pw.addEventListener('pointermove', function (e) { if (pStart == null || e.pointerId !== pId) return; self.power = clamp((e.clientY - pStart - 6) / (pw.clientHeight * 0.8), 0, 1); self.keep(e.timeStamp, self.power); });
+  pw.addEventListener('pointerdown', function (e) { if (pStart != null || !self.canAct()) return; e.preventDefault(); try { pw.setPointerCapture(e.pointerId); } catch (x) { } pId = e.pointerId; pStart = self.local(e).y; self.power = 0; self.trail = []; });
+  pw.addEventListener('pointermove', function (e) { if (pStart == null || e.pointerId !== pId) return; self.power = clamp((self.local(e).y - pStart - 6) / (pw.clientHeight * 0.8), 0, 1); self.keep(e.timeStamp, self.power); });
   pw.addEventListener('pointerup', function (e) { if (pStart == null || e.pointerId !== pId) return; pStart = null; var p = self.power < 0.03 ? 0 : self.steady(e.timeStamp, self.power, 0.07); self.power = 0; if (p >= 0.03 && self.canAct()) self.shoot(p); });
   pw.addEventListener('pointercancel', function (e) { if (e.pointerId === pId) { pStart = null; self.power = 0; } });
   // التنشين الدقيق: عجلة على الجنب (أو تحت في الطول)
   var fn = this.fine, last = null, fId = null;
-  fn.addEventListener('pointerdown', function (e) { if (last != null || !self.canAct()) return; e.preventDefault(); try { fn.setPointerCapture(e.pointerId); } catch (x) { } fId = e.pointerId; last = self.port ? e.clientX : e.clientY; self.fining = true; self.trail = []; });
+  fn.addEventListener('pointerdown', function (e) { if (last != null || !self.canAct()) return; e.preventDefault(); try { fn.setPointerCapture(e.pointerId); } catch (x) { } fId = e.pointerId; last = self.port ? self.local(e).x : self.local(e).y; self.trail = []; });
   fn.addEventListener('pointermove', function (e) {
-    if (last == null || e.pointerId !== fId || !self.canAct()) return; var v = self.port ? e.clientX : e.clientY, d = v - last; last = v;
-    self.aim += d * 0.0007 * (self.port ? -1 : 1); self.fineOff = (self.fineOff || 0) + d; self.paintFine(); self.keep(e.timeStamp, self.aim);
+    if (last == null || e.pointerId !== fId || !self.canAct()) return; var v = self.port ? self.local(e).x : self.local(e).y, d = v - last; last = v;
+    self.turnTo(self.aimGoal() + d * 0.0007 * (self.port ? -1 : 1)); self.fineOff = (self.fineOff || 0) + d; self.paintFine(); self.keep(e.timeStamp, self.aimTo);
   });
-  var fUp = function (e) { if (last == null || e.pointerId !== fId) return; if (self.canAct()) self.aim = self.steady(e.timeStamp, self.aim, 0.01); last = null; self.fining = false; };
+  var fUp = function (e) { if (last == null || e.pointerId !== fId) return; if (self.canAct()) self.turnTo(self.steady(e.timeStamp, self.aimGoal(), 0.01)); last = null; };
   fn.addEventListener('pointerup', fUp); fn.addEventListener('pointercancel', fUp);
   // السبين
   var big = q('.pl-big');
@@ -585,7 +588,7 @@ Match.prototype.build = function () {
   q('[data-reset]').addEventListener('click', function () { self.spin = [0, 0]; self.paintSpin(); });
   this.pad.addEventListener('pointerdown', function (e) { if (e.target === self.pad) self.pad.hidden = true; });
   var setSpin = function (e) {
-    var r = big.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1, l = Math.hypot(x, y), m = self.cue().spinMax;
+    var r = big.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width * 2 - 1, dy = (e.clientY - r.top) / r.height * 2 - 1, x = self.turned ? dy : dx, y = self.turned ? -dx : dy, l = Math.hypot(x, y), m = self.cue().spinMax;
     if (l > m) { x *= m / l; y *= m / l; }
     self.spin = [x, y]; self.paintSpin();
   };
@@ -608,6 +611,15 @@ Match.prototype.paintSpin = function () {
 };
 Match.prototype.paintFine = function () { var o = (this.fineOff || 0) % 7; this.fine.style.backgroundPosition = this.port ? o + 'px 0' : '0 ' + o + 'px'; };
 Match.prototype.layout = function () {
+  // البلياردو بيتلعب بالعرض: لو الموبايل واقف بنلف شاشة اللعب نفسها، فتشتغل حتى لو لفّ الشاشة مقفول
+  var es = this.el.style; es.cssText = ''; this.turned = false; this.el.classList.remove('turned');
+  var box = this.el.getBoundingClientRect();
+  if (box.height > box.width * 1.05 && root.matchMedia && root.matchMedia('(pointer: coarse)').matches) {
+    this.turned = true; this.el.classList.add('turned');
+    es.right = es.bottom = 'auto'; es.left = box.left + 'px'; es.top = box.top + 'px'; es.width = box.height + 'px'; es.height = box.width + 'px';
+    es.transformOrigin = '0 0'; es.transform = 'translateX(' + box.width + 'px) rotate(90deg)';
+    if (!this.turnHint) { this.turnHint = true; var hint = this.el.querySelector('.pl-turn'); hint.classList.add('on'); setTimeout(function () { hint.classList.remove('on'); }, 2600); }
+  }
   var a = this.area, aw = a.clientWidth, ah = a.clientHeight; if (!aw || !ah) return;
   var port = ah > aw * 1.05, fw = (port ? H : W) + F * 2, fh = (port ? W : H) + F * 2, strip = port ? 34 : 44, gap = port ? 5 : 10, bottom = port ? 58 : 0;
   var sc = Math.min((aw - (port ? strip + gap * 2 + 4 : (strip + gap) * 2 + 8)) / fw, (ah - 8 - bottom) / fh);
@@ -634,8 +646,16 @@ Match.prototype.layout = function () {
   var bc = this.bg.getContext('2d'); this.base(bc); bc.drawImage(this.tbl, -F, -F, W + F * 2, H + F * 2); this.tbl = null;
   this.el.classList.toggle('port', port);
 };
+/** مكان الصباع جوه شاشة اللعب، حتى وهي ملفوفة بالعرض على موبايل واقف */
+Match.prototype.local = function (e) {
+  var r = this.el.getBoundingClientRect();
+  return this.turned ? { x: e.clientY - r.top, y: r.right - e.clientX } : { x: e.clientX - r.left, y: e.clientY - r.top };
+};
+/** العصاية تقيلة: بتلف ناحية التنشين المطلوب بنعومة مش بتنط معاه */
+Match.prototype.aimGoal = function () { return this.aimTo == null ? this.aim : this.aimTo; };
+Match.prototype.turnTo = function (a) { this.aimTo = a; };
 Match.prototype.toWorld = function (e) {
-  var r = this.cv.getBoundingClientRect(), u = (e.clientX - r.left - this.ox) / this.sc, v = (e.clientY - r.top - this.oy) / this.sc;
+  var q = this.local(e), u = (q.x - this.area.offsetLeft - this.ox) / this.sc, v = (q.y - this.area.offsetTop - this.oy) / this.sc;
   return this.port ? { x: W - v, y: u } : { x: u, y: v };
 };
 Match.prototype.base = function (c) {   // من وحدات الترابيزة لبكسلات الشاشة
@@ -661,7 +681,7 @@ Match.prototype.paintHud = function () {
   });
 };
 Match.prototype.shoot = function (power) {
-  var g = this.g, st = this.cue();
+  var g = this.g, st = this.cue(); if (this.aimTo != null) { this.aim = this.aimTo; this.aimTo = null; }
   if (g.target(g.turn) === 'eight' && g.called < 0) g.called = this.guessPocket();
   this.busy = true;
   this.strikeAnim = { t: STRIKE, ang: this.aim, power: power, side: this.spin[0], top: -this.spin[1], vmax: st.vmax };
@@ -704,6 +724,10 @@ Match.prototype.frame = function (ts) {
   var dt = this.t0 ? clamp((ts - this.t0) / 1000, 0, MAXFRAME) : 1 / 60; this.t0 = ts;
   var g = this.g, w = g.w;
   if (this.slideCue) { var s = this.slideCue, k = Math.min(1, (performance.now() - s.t0) / 420), e = 1 - Math.pow(1 - k, 3), c = w.cue(); c.x = s.fx + (s.tx - s.fx) * e; c.y = s.fy + (s.ty - s.fy) * e; if (k >= 1) this.slideCue = null; }
+  if (this.aimTo != null) {
+    if (!this.canAct()) this.aimTo = null;
+    else { this.aim += (this.aimTo - this.aim) * (1 - Math.exp(-dt / AIM_LAG)); if (Math.abs(this.aimTo - this.aim) < 1e-5) { this.aim = this.aimTo; this.aimTo = null; } }
+  }
   if (this.aiAnim) this.aiAnim(performance.now());
   if (this.aiPull) this.aiPull(performance.now());
   if (this.strikeAnim) { this.strikeAnim.t -= dt; if (this.strikeAnim.t <= 0) { var a = this.strikeAnim, cb = w.cue(); this.strikeAnim = null; this.sfx('cue', a.power); this.follow = { x: cb.x, y: cb.y, ang: a.ang, power: a.power, t: 0 }; this.spray(cb.x - Math.cos(a.ang) * R, cb.y - Math.sin(a.ang) * R, Math.round(4 + a.power * 10), 70, ['#9cc4ee', '#dcebfb'], true); w.strike(a.ang, a.power, a.side, a.top, a.vmax, g.isBreak); this.shotOn = true; this.spin = [0, 0]; this.paintSpin(); } }
@@ -964,9 +988,6 @@ Match.prototype.draw = function (dt) {
   if (!w.moving && !g.over && cue.on && (this.busy || this.isHuman())) {
     if (idle) {
       var gd = this.guide(); c.lineCap = 'round';
-      this.lock = this.lockPocket(gd);
-      if (this.lock !== this.lockWas) { this.lockWas = this.lock; if (this.lock >= 0 && (this.touch || this.fining) && this.o.buzz) this.o.buzz(8); }
-      if (this.lock >= 0) { var lp = POCKETS[this.lock]; c.strokeStyle = '#ffd23f'; c.lineWidth = 3.5; c.beginPath(); c.arc(lp.vx, lp.vy, lp.vr + 4, 0, 6.2832); c.stroke(); }
       this.drawGuide(c, gd, st, cue);
     }
     var sa = this.strikeAnim, pull = 8 + this.power * 120;
@@ -978,7 +999,6 @@ Match.prototype.draw = function (dt) {
       c.font = '20px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✋', 0, -R - 17); c.restore();
     }
   }
-  if (idle && gd) this.drawLens(c, gd, st, cue); else this.lensAt = null;
   if (this.follow) {   // العصاية بتكمّل ورا الكورة شوية وبعدين تختفي
     var fo = this.follow; fo.t += dt;
     if (fo.t > 0.34) this.follow = null;
@@ -989,62 +1009,37 @@ Match.prototype.draw = function (dt) {
     this.el.querySelector('.pl-power .pf').style.height = (this.power * 100) + '%'; this.el.querySelector('.pl-power .pc').style.transform = 'translateY(' + (this.power * this.pw.clientHeight * 0.8) + 'px)';
   }
 };
+/** سهم التنشين: خط واضح بحرف غامق وراس سهم، بيقف عند الحرف */
+Match.prototype.arrow = function (c, x, y, dx, dy, len, col, w, head) {
+  if (dx) len = Math.min(len, ((dx > 0 ? W - R / 2 : R / 2) - x) / dx); if (dy) len = Math.min(len, ((dy > 0 ? H - R / 2 : R / 2) - y) / dy);
+  if (!(len > 2)) return;
+  var ex = x + dx * len, ey = y + dy * len, h = head && len > R * 2 ? 13 : 0, bx = ex - dx * h, by = ey - dy * h;
+  for (var k = 0; k < 2; k++) {
+    c.lineWidth = k ? w : w + 2; c.strokeStyle = c.fillStyle = k ? col : 'rgba(0,0,0,.32)';
+    c.beginPath(); c.moveTo(x, y); c.lineTo(bx, by); c.stroke();
+    if (h) { c.lineWidth = 2; c.beginPath(); c.moveTo(ex, ey); c.lineTo(bx - dy * 6, by + dx * 6); c.lineTo(bx + dy * 6, by - dx * 6); c.closePath(); if (!k) c.stroke(); c.fill(); }
+  }
+};
 Match.prototype.drawGuide = function (c, gd, st, cue) {
-  c.lineWidth = 1.7; c.strokeStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.moveTo(cue.x, cue.y); c.lineTo(gd.x, gd.y); c.stroke();
-  c.lineWidth = 1.6; c.beginPath(); c.arc(gd.x, gd.y, R, 0, 6.2832); c.strokeStyle = gd.hit && !gd.legal ? '#ff4d4d' : 'rgba(255,255,255,.92)'; c.stroke();
-  if (gd.hit && !gd.legal) { c.beginPath(); c.moveTo(gd.x - 6, gd.y - 6); c.lineTo(gd.x + 6, gd.y + 6); c.moveTo(gd.x + 6, gd.y - 6); c.lineTo(gd.x - 6, gd.y + 6); c.stroke(); }
+  var dx = Math.cos(this.aim), dy = Math.sin(this.aim), d = Math.hypot(gd.x - cue.x, gd.y - cue.y) - R, bad = gd.hit && !gd.legal;
+  if (d > R) this.arrow(c, cue.x + dx * R, cue.y + dy * R, dx, dy, d - R, 'rgba(255,255,255,.92)', 2.2);
+  c.lineWidth = 2; c.strokeStyle = bad ? '#ff4d4d' : 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(gd.x, gd.y, R, 0, 6.2832); c.stroke();
+  if (bad) { c.beginPath(); c.moveTo(gd.x - 6, gd.y - 6); c.lineTo(gd.x + 6, gd.y + 6); c.moveTo(gd.x + 6, gd.y - 6); c.lineTo(gd.x - 6, gd.y + 6); c.stroke(); }
   else if (gd.hit) {
-    var hb = this.g.w.get(gd.hit), len = st.objLen * (0.35 + 0.65 * Math.max(0, gd.cut));
-    c.lineWidth = 1.8; c.strokeStyle = 'rgba(255,255,255,.82)'; c.beginPath(); c.moveTo(hb.x, hb.y); c.lineTo(hb.x + gd.obj[0] * len, hb.y + gd.obj[1] * len); c.stroke();
-    var cl = st.cueLen * (0.3 + 0.7 * Math.sqrt(Math.max(0, 1 - gd.cut * gd.cut)));
-    c.lineWidth = 1.4; c.strokeStyle = 'rgba(150,215,255,.75)'; c.beginPath(); c.moveTo(gd.x, gd.y); c.lineTo(gd.x + gd.cueDir[0] * cl, gd.y + gd.cueDir[1] * cl); c.stroke();
-  } else if (gd.wall) { c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(gd.x, gd.y); c.lineTo(gd.x + gd.rx * st.cueLen, gd.y + gd.ry * st.cueLen); c.stroke(); }
-};
-/** الجيب اللي الكورة رايحاله بالتنشين الحالي، أو -1 */
-Match.prototype.lockPocket = function (gd) {
-  if (!gd.hit || !gd.legal || gd.cut < 0.12) return -1;
-  var b = this.g.w.get(gd.hit), best = -1, bd = 1e9;
-  for (var i = 0; i < 6; i++) {
-    var p = POCKETS[i], dx = p.ax - b.x, dy = p.ay - b.y, f = dx * gd.obj[0] + dy * gd.obj[1], off = Math.abs(dx * gd.obj[1] - dy * gd.obj[0]);
-    if (f <= 0 || f > bd || off > 9 || ((i === 1 || i === 4) && Math.abs(gd.obj[1]) < 0.55)) continue;
-    if (!pathClear(this.g.w, b.x, b.y, p.ax, p.ay, [0, b.id], D - 1)) continue;
-    best = i; bd = f;
-  }
-  return best;
-};
-Match.prototype.toScreen = function (x, y) { return this.port ? { x: this.ox + y * this.sc, y: this.oy + (W - x) * this.sc } : { x: this.ox + x * this.sc, y: this.oy + y * this.sc }; };
-/** عدسة على الشاشات الصغيرة: بتكبّر مكان الخبطة بعيد عن الصباع وهو بينشّن */
-Match.prototype.drawLens = function (c, gd, st, cue) {
-  if (!gd.hit || this.sc > 0.85 || !(this.touch || this.fining)) { this.lensAt = null; return; }
-  var self = this, r = 58, z = 2.6, k = this.dpr, g = this.toScreen(gd.x, gd.y), q = this.toScreen(cue.x, cue.y), box = this.cv.getBoundingClientRect(), pts = [g, q];
-  if (this.touch) pts.push({ x: this.touch.x - box.left, y: this.touch.y - box.top });
-  if (this.lock >= 0) pts.push(this.toScreen(POCKETS[this.lock].vx, POCKETS[this.lock].vy));
-  var room = function (o) { return Math.min.apply(null, pts.map(function (t) { return Math.hypot(t.x - o.x, t.y - o.y); })); };
-  var tw = (this.port ? H : W) * this.sc, th = (this.port ? W : H) * this.sc;
-  if (!this.lensAt || room(this.lensAt) < r + 26) {
-    var best = -1; [[0, 0], [1, 0], [0, 1], [1, 1], [0, 0.5], [1, 0.5]].forEach(function (a) {
-      var o = { x: self.ox + r + 4 + (tw - 2 * r - 8) * a[0], y: self.oy + r + 4 + (th - 2 * r - 8) * a[1] }, d = room(o); if (d > best) { best = d; self.lensAt = o; }
-    });
-  }
-  var o = this.lensAt;
-  c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.beginPath(); c.arc(o.x, o.y, r, 0, 6.2832); c.save(); c.clip();
-  c.fillStyle = '#0b2a19'; c.fillRect(o.x - r, o.y - r, 2 * r, 2 * r);
-  c.translate(o.x, o.y); c.scale(z, z); c.translate(-g.x, -g.y);
-  c.drawImage(this.bg, 0, 0, this.bg.width / k, this.bg.height / k);
-  c.translate(this.ox, this.oy); c.scale(this.sc, this.sc); if (this.port) { c.translate(0, W); c.rotate(-Math.PI / 2); }
-  this.g.w.balls.forEach(function (b) { if (b.on && Math.hypot(b.x - gd.x, b.y - gd.y) < r / z / self.sc + R * 2) self.drawBall(c, b, b.x, b.y, 1, 1); });
-  this.drawGuide(c, gd, st, cue);
-  c.restore(); c.lineWidth = 3; c.strokeStyle = this.lock >= 0 ? '#ffd23f' : 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(o.x, o.y, r, 0, 6.2832); c.stroke(); c.restore();
+    var hb = this.g.w.get(gd.hit), o = gd.obj, thin = Math.sqrt(Math.max(0, 1 - gd.cut * gd.cut));
+    this.arrow(c, gd.x + gd.cueDir[0] * R, gd.y + gd.cueDir[1] * R, gd.cueDir[0], gd.cueDir[1], st.cueLen * thin, 'rgba(160,220,255,.85)', 1.8);
+    this.arrow(c, hb.x + o[0] * R, hb.y + o[1] * R, o[0], o[1], st.objLen * (0.5 + 0.5 * Math.max(0, gd.cut)), '#fff', 2.8, true);
+  } else if (gd.wall) this.arrow(c, gd.x, gd.y, gd.rx, gd.ry, st.cueLen, 'rgba(255,255,255,.5)', 1.6);
 };
 Match.prototype.drawCue = function (c, x, y, ang, pull, look) {
   c.save(); c.translate(x, y); c.rotate(ang + Math.PI);
   var s0 = R + pull, L = 470, sh = this.shadow;
-  c.save(); c.translate(sh[0] * 1.6, sh[1] * 1.6); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.moveTo(s0, -2.6); c.lineTo(s0 + L, -7); c.lineTo(s0 + L, 7); c.lineTo(s0, 2.6); c.closePath(); c.fill(); c.restore();
+  c.save(); c.translate(sh[0] * 1.6, sh[1] * 1.6); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.moveTo(s0, -3.2); c.lineTo(s0 + L, -8.6); c.lineTo(s0 + L, 8.6); c.lineTo(s0, 3.2); c.closePath(); c.fill(); c.restore();
   var g = c.createLinearGradient(s0, 0, s0 + L, 0);
   g.addColorStop(0, '#2f6db5'); g.addColorStop(0.006, '#2f6db5'); g.addColorStop(0.007, '#f7f2e6'); g.addColorStop(0.03, '#f7f2e6'); g.addColorStop(0.031, look[0]);
   g.addColorStop(0.5, look[1]); g.addColorStop(0.62, look[1]); g.addColorStop(0.621, look[4]); g.addColorStop(0.63, look[4]); g.addColorStop(0.631, look[2]);
   g.addColorStop(0.8, look[2]); g.addColorStop(0.801, '#151515'); g.addColorStop(0.93, '#222'); g.addColorStop(0.931, look[3]); g.addColorStop(1, look[3]);
-  c.fillStyle = g; c.beginPath(); c.moveTo(s0, -2.4); c.lineTo(s0 + L, -6.6); c.lineTo(s0 + L, 6.6); c.lineTo(s0, 2.4); c.closePath(); c.fill();
+  c.fillStyle = g; c.beginPath(); c.moveTo(s0, -3); c.lineTo(s0 + L, -8); c.lineTo(s0 + L, 8); c.lineTo(s0, 3); c.closePath(); c.fill();
   var hl = c.createLinearGradient(0, -6, 0, 6); hl.addColorStop(0, 'rgba(255,255,255,.32)'); hl.addColorStop(0.45, 'rgba(255,255,255,0)'); hl.addColorStop(1, 'rgba(0,0,0,.3)');
   c.fillStyle = hl; c.fill();
   c.restore();
