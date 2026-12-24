@@ -6,7 +6,8 @@
 /* ---------- الترابيزة: وحدات منطقية، الطول 1000 والعرض 500 ---------- */
 var W = 1000, H = 500, R = 12, D = 24, D2 = D * D, F = 38;
 var CP = 35, SP = 25, HEAD_X = 250, FOOT_X = 735;
-var MAXV = 3300, MINV = 120, PEXP = 1.25, DECEL = 280, DRAG = 0.28, E_BALL = 0.97, E_RAIL = 0.86, PEND_ACC = 4200, CONTACT = D + 0.7, SCATTER = 0.36;
+var MAXV = 3300, MINV = 120, PEXP = 1.25, DECEL = 130, DRAG = 0.45, E_BALL = 0.97, E_RAIL = 0.86, PEND_ACC = 4200, MAXFRAME = 0.1, CONTACT = D + 0.7, SCATTER = 0.36;
+// DECEL قليلة وDRAG أعلى: الكورة بتهدّي بالتدريج وبتتدحرج لحد ما تقف، زي الجوخ الحقيقي
 var POCKETS = [
   { x: -3, y: -3, r: 29, ax: 9, ay: 9, vx: -3, vy: -3, vr: 27 }, { x: W / 2, y: -14, r: 23.5, ax: W / 2, ay: 3, vx: W / 2, vy: -14, vr: 24 },
   { x: W + 3, y: -3, r: 29, ax: W - 9, ay: 9, vx: W + 3, vy: -3, vr: 27 }, { x: -3, y: H + 3, r: 29, ax: 9, ay: H - 9, vx: -3, vy: H + 3, vr: 27 },
@@ -470,6 +471,7 @@ var CSS = '.pool-stage{position:fixed;inset:0;z-index:25;display:flex;flex-direc
   '.pl-g i.st{background:linear-gradient(#f6f2e6 0 26%,var(--c) 26% 74%,#f6f2e6 74%)}.pl-g i.gone{opacity:.16}.pl-g i.e8{box-shadow:0 0 0 1.5px #ffd23f,inset -1.5px -1.5px 2px rgba(0,0,0,.45)}' +
   '.pl-g small{font-size:10.5px;opacity:.72;white-space:nowrap}' +
   '.pl-area{position:relative;flex:1;min-height:0;margin:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}' +
+  '.pl-bg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}' +
   '.pl-cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}' +
   '.pl-msg{position:absolute;top:4px;left:50%;transform:translateX(-50%);max-width:88%;padding:7px 14px;border-radius:999px;background:rgba(8,12,20,.82);box-shadow:0 6px 16px rgba(0,0,0,.35);font-size:13px;font-weight:700;line-height:1.35;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:2}' +
   '.pl-msg.on{opacity:1}.pl-msg.warn{background:rgba(170,24,34,.9)}' +
@@ -512,13 +514,13 @@ Match.prototype.build = function () {
   el.innerHTML = '<div class="pl-hud"><button class="pl-x" data-exit aria-label="exit">✕</button>' +
     '<div class="pl-p p0"><span class="pl-av"></span><div class="pl-nm"><b dir="auto"></b><span class="pl-g"></span></div></div>' +
     '<div class="pl-p p1"><span class="pl-av"></span><div class="pl-nm"><b dir="auto"></b><span class="pl-g"></span></div></div></div>' +
-    '<div class="pl-area"><canvas class="pl-cv"></canvas><div class="pl-msg"></div>' +
+    '<div class="pl-area"><canvas class="pl-bg"></canvas><canvas class="pl-cv"></canvas><div class="pl-msg"></div>' +
     '<div class="pl-power" aria-label="power"><div class="pf"></div><div class="pc"></div><div class="pt"></div></div><div class="pl-fine" aria-label="fine aim"></div>' +
     '<button class="pl-spin" aria-label="spin"><i></i></button>' +
     '<div class="pl-pad" hidden><h4></h4><div class="pl-big"><i></i></div><p></p><div class="pl-row"><button data-reset></button><button class="ok" data-ok></button></div></div></div>';
   (this.o.mount || document.body).appendChild(el);
   var q = function (s) { return el.querySelector(s); };
-  this.el = el; this.area = q('.pl-area'); this.cv = q('.pl-cv'); this.ctx = this.cv.getContext('2d');
+  this.el = el; this.area = q('.pl-area'); this.bg = q('.pl-bg'); this.cv = q('.pl-cv'); this.ctx = this.cv.getContext('2d');
   this.msgEl = q('.pl-msg'); this.pw = q('.pl-power'); this.fine = q('.pl-fine'); this.spinBtn = q('.pl-spin'); this.pad = q('.pl-pad');
   q('.pl-pad h4').textContent = this.L.spin; q('.pl-pad p').textContent = this.L.spinHint; q('[data-reset]').textContent = this.L.reset; q('[data-ok]').textContent = this.L.ok;
   q('.pl-power .pt').textContent = this.o.lang === 'en' ? 'PULL' : 'اسحب';
@@ -589,7 +591,7 @@ Match.prototype.layout = function () {
   if (port && left + tw > aw - 4) left = aw - 4 - tw;
   this.port = port; this.sc = sc; this.ox = left + F * sc; this.oy = top + F * sc; this.tw = tw; this.th = th; this.tl = left; this.tt = top;
   var dpr = Math.min(2, root.devicePixelRatio || 1); this.dpr = dpr;
-  this.cv.width = Math.round(aw * dpr); this.cv.height = Math.round(ah * dpr);
+  this.cv.width = this.bg.width = Math.round(aw * dpr); this.cv.height = this.bg.height = Math.round(ah * dpr);
   var ps = this.pw.style, fs = this.fine.style, ss = this.spinBtn.style;
   ps.width = strip + 'px'; ps.height = Math.round(th * (port ? 0.62 : 0.86)) + 'px'; ps.left = Math.max(2, left - strip - gap) + 'px'; ps.top = Math.round(top + th * (port ? 0.19 : 0.07)) + 'px';
   if (port) {
@@ -602,7 +604,9 @@ Match.prototype.layout = function () {
   // الإضاءة جاية من فوق شمال الشاشة في الحالتين
   this.light = port ? [0.42, -0.36, 0.83] : [-0.36, -0.42, 0.83];
   var sh = port ? [-4, 3] : [3, 4]; this.shadow = sh;
-  this.paintTable(); this.sprites = {}; this.paintFine();
+  this.paintTable(); this.atlas = null; this.paintFine();
+  // الترابيزة ثابتة، فبتترسم مرة واحدة على طبقة لوحدها ورا الكور
+  var bc = this.bg.getContext('2d'); this.base(bc); bc.drawImage(this.tbl, -F, -F, W + F * 2, H + F * 2); this.tbl = null;
   this.el.classList.toggle('port', port);
 };
 Match.prototype.toWorld = function (e) {
@@ -672,13 +676,17 @@ Match.prototype.maybeAI = function () {
   }, 380);
 };
 Match.prototype.frame = function (ts) {
-  var dt = this.t0 ? Math.min(1 / 30, (ts - this.t0) / 1000) : 1 / 60; this.t0 = ts;
+  // بنمشي بالوقت الحقيقي حتى لو الموبايل بيرسم أبطأ من 30 صورة في الثانية، وإلا اللعب كله بيبطّأ
+  var dt = this.t0 ? clamp((ts - this.t0) / 1000, 0, MAXFRAME) : 1 / 60; this.t0 = ts;
   var g = this.g, w = g.w;
   if (this.slideCue) { var s = this.slideCue, k = Math.min(1, (performance.now() - s.t0) / 420), e = 1 - Math.pow(1 - k, 3), c = w.cue(); c.x = s.fx + (s.tx - s.fx) * e; c.y = s.fy + (s.ty - s.fy) * e; if (k >= 1) this.slideCue = null; }
   if (this.aiAnim) this.aiAnim(performance.now());
   if (this.aiPull) this.aiPull(performance.now());
   if (this.strikeAnim) { this.strikeAnim.t -= dt; if (this.strikeAnim.t <= 0) { var a = this.strikeAnim, cb = w.cue(); this.strikeAnim = null; this.spray(cb.x - Math.cos(a.ang) * R, cb.y - Math.sin(a.ang) * R, Math.round(4 + a.power * 10), 70, ['#9cc4ee', '#dcebfb'], true); w.strike(a.ang, a.power, a.side, a.top, a.vmax, g.isBreak); this.shotOn = true; this.spin = [0, 0]; this.paintSpin(); } }
-  if (w.moving) { w.step(dt); this.handle(w.events); w.events.length = 0; }
+  if (w.moving) {
+    for (var left = dt; w.moving && left > 1e-6; left -= 1 / 60) w.step(Math.min(left, 1 / 60));
+    this.handle(w.events); w.events.length = 0;
+  }
   if (this.shotOn && !w.moving) { this.shotOn = false; this.afterShot(); }
   this.draw(dt);
 };
@@ -797,37 +805,66 @@ Match.prototype.paintTable = function () {
   c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(FOOT_X, H / 2, 2.6, 0, 6.2832); c.fill(); c.beginPath(); c.arc(HEAD_X, H / 2, 2.6, 0, 6.2832); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(HEAD_X, 0); c.lineTo(HEAD_X, H); c.stroke();
 };
-/** الكورة مرسومة بكسل بكسل كأنها كرة حقيقية: الشريط والرقم بيلفّوا مع الكورة */
-Match.prototype.sprite = function (b) {
-  var s = this.sc * this.dpr, N = Math.ceil(D * s) + 4, key = b.id, sp = this.sprites[key];
-  if (sp && !b.dirty && sp.width === N) return sp;
-  if (!sp || sp.width !== N) { sp = document.createElement('canvas'); sp.width = sp.height = N; this.sprites[key] = sp; sp.img = sp.getContext('2d').createImageData(N, N); }
-  b.dirty = false; b.m = qmat(b.q);
-  var m = b.m, d = sp.img.data, rp = D * s / 2, ctr = N / 2, col = hexRgb(colorOf(b.id)), stripe = b.id > 8, plain = b.id === 0, L = this.light, fc = hexRgb(this.felt);
-  var hx = L[0], hy = L[1], hz = L[2] + 1, hl = Math.hypot(hx, hy, hz); hx /= hl; hy /= hl; hz /= hl;
-  var aa = 1.6 / rp, wr = 247, wg = 243, wb = 232;
+/** الإضاءة بتعتمد على مكان البكسل بس مش على لفّة الكورة، فبتتحسب مرة واحدة لكل مقاس */
+Match.prototype.ballShade = function (N, rp) {
+  var L = this.light, fc = hexRgb(this.felt), hx = L[0], hy = L[1], hz = L[2] + 1, hl = Math.hypot(hx, hy, hz), ctr = N / 2, out = [];
+  hx /= hl; hy /= hl; hz /= hl;
   for (var py = 0; py < N; py++) for (var px = 0; px < N; px++) {
-    var u = (px + 0.5 - ctr) / rp, v = (py + 0.5 - ctr) / rp, r2 = u * u + v * v, i4 = (py * N + px) * 4;
-    if (r2 > 1.1) { d[i4 + 3] = 0; continue; }
+    var u = (px + 0.5 - ctr) / rp, v = (py + 0.5 - ctr) / rp, r2 = u * u + v * v;
+    if (r2 > 1.1) continue;
     var rr = Math.sqrt(r2), al = clamp((1 - rr) * rp + 0.5, 0, 1);
+    if (!al) continue;
     if (rr > 1) { u /= rr; v /= rr; }
-    var z = Math.sqrt(Math.max(0, 1 - u * u - v * v)), cr = wr, cg = wg, cb = wb;
-    if (!plain) {
-      var bx = m[0] * u + m[3] * v + m[6] * z, bz = m[2] * u + m[5] * v + m[8] * z;
-      var circ = clamp((Math.abs(bx) - 0.855) / aa * 0.5 + 0.5, 0, 1), band = stripe ? clamp((0.5 - Math.abs(bz)) / aa * 0.5 + 0.5, 0, 1) : 1, k = band * (1 - circ);
-      cr = wr + (col[0] - wr) * k; cg = wg + (col[1] - wg) * k; cb = wb + (col[2] - wb) * k;
-    }
-    var dif = Math.max(0, u * L[0] + v * L[1] + z * L[2]), spec = Math.pow(Math.max(0, u * hx + v * hy + z * hz), 46), lit = (0.36 + 0.64 * dif) * (0.8 + 0.2 * z), sp2 = spec * 235 + Math.pow(z, 6) * 10;
+    var z = Math.sqrt(Math.max(0, 1 - u * u - v * v)), dif = Math.max(0, u * L[0] + v * L[1] + z * L[2]);
+    var hi = Math.pow(Math.max(0, u * hx + v * hy + z * hz), 46) * 235 + Math.pow(z, 6) * 10;
     var rim = Math.pow(1 - z, 2.4) * (1 - dif) * 0.75;   // لون الجوخ بينعكس على الحرف اللي في الضل
-    d[i4] = Math.min(255, cr * lit + sp2 + fc[0] * rim); d[i4 + 1] = Math.min(255, cg * lit + sp2 + fc[1] * rim); d[i4 + 2] = Math.min(255, cb * lit + sp2 + fc[2] * rim); d[i4 + 3] = al * 255;
+    out.push(px, py, u, v, z, (0.36 + 0.64 * dif) * (0.8 + 0.2 * z), hi + fc[0] * rim, hi + fc[1] * rim, hi + fc[2] * rim, al * 255);
   }
-  sp.getContext('2d').putImageData(sp.img, 0, 0);
-  return sp;
+  return new Float32Array(out);
+};
+/** الكور كلها مرسومة بكسل بكسل كأنها كرات حقيقية على لوحة واحدة 4×4، وبتتحدّث مرة واحدة في كل صورة */
+Match.prototype.paintBalls = function () {
+  var s = this.sc * this.dpr, at = this.atlas, bs = this.g.w.balls, any = false;
+  if (!at) {
+    var n = Math.ceil(D * s) + 4, cv = document.createElement('canvas'); cv.width = cv.height = n * 4;
+    at = this.atlas = { N: n, cv: cv, c: cv.getContext('2d'), sh: this.ballShade(n, D * s / 2), num: {} };
+    at.img = at.c.createImageData(n * 4, n * 4); bs.forEach(function (b) { b.dirty = true; });
+  }
+  for (var i = 0; i < bs.length; i++) {
+    var b = bs[i]; if (!b.dirty) continue;
+    b.dirty = false; b.m = qmat(b.q);
+    if (!b.id && at.cue) continue;   // البيضا سادة: لفّتها مش بتبان
+    if (!b.id) at.cue = true;
+    this.paintBall(b, at); any = true;
+  }
+  if (any) at.c.putImageData(at.img, 0, 0);
+};
+Match.prototype.paintBall = function (b, at) {
+  var N = at.N, sh = at.sh, d = at.img.data, w4 = N * 4, x0 = (b.id % 4) * N, y0 = (b.id >> 2) * N, col = hexRgb(colorOf(b.id)), stripe = b.id > 8, plain = b.id === 0;
+  var m = b.m, m0 = m[0], m3 = m[3], m6 = m[6], m2 = m[2], m5 = m[5], m8 = m[8], g = this.sc * this.dpr * D / 6.4, wr = 247, wg = 243, wb = 232;
+  for (var i = 0; i < sh.length; i += 10) {
+    var u = sh[i + 2], v = sh[i + 3], z = sh[i + 4], lit = sh[i + 5], k = 0;
+    if (!plain) {
+      k = 1 - clamp((Math.abs(m0 * u + m3 * v + m6 * z) - 0.855) * g + 0.5, 0, 1);
+      if (stripe && k) k *= clamp((0.5 - Math.abs(m2 * u + m5 * v + m8 * z)) * g + 0.5, 0, 1);
+    }
+    var o = ((y0 + sh[i + 1]) * w4 + x0 + sh[i]) * 4;
+    d[o] = (wr + (col[0] - wr) * k) * lit + sh[i + 6]; d[o + 1] = (wg + (col[1] - wg) * k) * lit + sh[i + 7]; d[o + 2] = (wb + (col[2] - wb) * k) * lit + sh[i + 8]; d[o + 3] = sh[i + 9];
+  }
+};
+/** رقم الكورة كصورة جاهزة، عشان الخط ميترسمش من الأول مع كل لفّة */
+Match.prototype.ballNum = function (id) {
+  var at = this.atlas, k = at.num[id]; if (k) return k;
+  var q = Math.max(1, this.sc * this.dpr * R * 0.056 * 2), c;
+  k = at.num[id] = document.createElement('canvas'); k.width = Math.ceil(16 * q); k.height = Math.ceil(12 * q); c = k.getContext('2d');
+  c.setTransform(k.width / 16, 0, 0, k.height / 12, k.width / 2, k.height / 2);
+  c.fillStyle = '#151515'; c.font = '800 10px system-ui,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(id), 0, 0.8);
+  return k;
 };
 Match.prototype.drawBall = function (c, b, x, y, scale, alpha) {
-  var sp = this.sprite(b), s = this.sc * this.dpr, sz = sp.width / s * (scale || 1);
+  var at = this.atlas, N = at.N, sz = N / (this.sc * this.dpr) * (scale || 1);
   c.globalAlpha = alpha == null ? 1 : alpha;
-  c.drawImage(sp, x - sz / 2, y - sz / 2, sz, sz);
+  c.drawImage(at.cv, (b.id % 4) * N, (b.id >> 2) * N, N, N, x - sz / 2, y - sz / 2, sz, sz);
   if (b.id && (scale || 1) > 0.8) {   // الرقم: مرسوم على مماس الكورة فبيبان مايل ومتلفّ زي الحقيقة
     var m = b.m; for (var sg = 1; sg >= -1; sg -= 2) {
       var cx = m[0] * sg, cy = m[3] * sg, cz = m[6] * sg; if (cz < 0.32) continue;
@@ -835,7 +872,7 @@ Match.prototype.drawBall = function (c, b, x, y, scale, alpha) {
       var k = R * 0.056 * (b.id > 9 ? 0.92 : 1);
       c.save(); c.globalAlpha = (alpha == null ? 1 : alpha) * clamp((cz - 0.32) / 0.2, 0, 1);
       c.transform(ex * k * (b.id > 9 ? 0.78 : 1), ey * k * (b.id > 9 ? 0.78 : 1), fx * k, fy * k, x + cx * R * 0.96, y + cy * R * 0.96);
-      c.fillStyle = '#151515'; c.font = '800 10px system-ui,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(b.id), 0, 0.8);
+      c.drawImage(this.ballNum(b.id), -8, -6, 16, 12);
       c.restore();
     }
   }
@@ -871,7 +908,7 @@ Match.prototype.draw = function (dt) {
   var c = this.ctx, g = this.g, w = g.w, self = this, st = this.cue();
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
   this.base(c);
-  c.drawImage(this.tbl, -F, -F, W + F * 2, H + F * 2);
+  this.paintBalls();
   var idle = !w.moving && !g.over && !this.busy && this.isHuman();
   if (g.inHand && g.kitchen && !w.moving) { c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.setLineDash([9, 9]); c.beginPath(); c.moveTo(HEAD_X, 0); c.lineTo(HEAD_X, H); c.stroke(); c.setLineDash([]); }
   if (idle && g.target(g.turn) === 'eight') {   // اختيار جيب السودا
@@ -921,8 +958,10 @@ Match.prototype.draw = function (dt) {
       c.font = '20px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✋', 0, -R - 17); c.restore();
     }
   }
-  var pf = this.el.querySelector('.pl-power .pf'), pc = this.el.querySelector('.pl-power .pc');
-  pf.style.height = (this.power * 100) + '%'; pc.style.transform = 'translateY(' + (this.power * this.pw.clientHeight * 0.8) + 'px)';
+  if (this.pwShown !== this.power) {
+    this.pwShown = this.power;
+    this.el.querySelector('.pl-power .pf').style.height = (this.power * 100) + '%'; this.el.querySelector('.pl-power .pc').style.transform = 'translateY(' + (this.power * this.pw.clientHeight * 0.8) + 'px)';
+  }
 };
 Match.prototype.drawCue = function (c, x, y, ang, pull, look) {
   c.save(); c.translate(x, y); c.rotate(ang + Math.PI);
