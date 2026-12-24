@@ -6,8 +6,8 @@
 /* ---------- الترابيزة: وحدات منطقية، الطول 1000 والعرض 500 ---------- */
 var W = 1000, H = 500, R = 12, D = 24, D2 = D * D, F = 38;
 var CP = 35, SP = 25, HEAD_X = 250, FOOT_X = 735;
-var MAXV = 3300, MINV = 120, PEXP = 1.25, DECEL = 130, DRAG = 0.45, E_BALL = 0.97, E_RAIL = 0.86, PEND_ACC = 4200, MAXFRAME = 0.1, CONTACT = D + 0.7, SCATTER = 0.36;
-// DECEL قليلة وDRAG أعلى: الكورة بتهدّي بالتدريج وبتتدحرج لحد ما تقف، زي الجوخ الحقيقي
+var MAXV = 3300, MINV = 120, PEXP = 1.25, SLIDE = 900, DECEL = 125, DRAG = 0.24, E_BALL = 0.96, E_RAIL = 0.86, MU_RAIL = 0.2, SPIN = 1.25, SPIN_DEC = 420, MAXFRAME = 0.1, STRIKE = 0.11, CONTACT = D + 0.7, SCATTER = 0.36;
+// زي الترابيزة الحقيقية: الكورة بعد الخبطة بتزحلق الأول (SLIDE) لحد ما لفّتها تلحق سرعتها، وبعدها بتتدحرج وتهدّي بالراحة (DECEL وDRAG)
 var POCKETS = [
   { x: -3, y: -3, r: 29, ax: 9, ay: 9, vx: -3, vy: -3, vr: 27 }, { x: W / 2, y: -14, r: 23.5, ax: W / 2, ay: 3, vx: W / 2, vy: -14, vr: 24 },
   { x: W + 3, y: -3, r: 29, ax: W - 9, ay: 9, vx: W + 3, vy: -3, vr: 27 }, { x: -3, y: H + 3, r: 29, ax: 9, ay: H - 9, vx: -3, vy: H + 3, vr: 27 },
@@ -25,8 +25,11 @@ function groupOf(id) { return id === 0 ? 'cue' : id === 8 ? 'eight' : id < 8 ? '
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function speedOf(power, vmax) { return MINV + ((vmax || MAXV) - MINV) * Math.pow(clamp(power, 0, 1), PEXP); }
 function powerOf(v, vmax) { return Math.pow(clamp((v - MINV) / ((vmax || MAXV) - MINV), 0, 1), 1 / PEXP); }
-/** المسافة اللي الكورة بتمشيها لحد ما سرعتها تقل من v0 لـ v1 (من غير حروف) */
-function travel(v0, v1) { var a = DECEL, k = DRAG; return (v0 - v1) / k - (a / (k * k)) * Math.log((a + k * v0) / (a + k * v1)); }
+/** المسافة اللي الكورة المخبوطة بتمشيها لحد ما سرعتها تقل من v0 لـ v1: زحلقة لحد 5/7 من السرعة وبعدين دحرجة (من غير حروف) */
+function travel(v0, v1) {
+  var vr = Math.max(v1, v0 * 5 / 7), a = DECEL, k = DRAG;
+  return (v0 * v0 - vr * vr) / (2 * SLIDE) + (vr - v1) / k - (a / (k * k)) * Math.log((a + k * vr) / (a + k * v1));
+}
 /** السرعة اللازمة عشان الكورة توصل لمسافة dist ولسه سرعتها v1 */
 function speedFor(dist, v1) { var lo = v1, hi = 9000; for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2; if (travel(m, v1) < dist) lo = m; else hi = m; } return hi; }
 
@@ -47,17 +50,19 @@ function startQuat(rnd) {   // الرقم باصص لفوق بلفّة عشوا�
   var a = rnd() * 6.2832; q = qmul(qaxis(Math.cos(a), Math.sin(a), 0, (rnd() - 0.5) * 0.8), q);
   return qnorm(q);
 }
-function roll(b, mx, my, dist) {
-  var ang = dist / R, s = Math.sin(ang / 2) / dist, cw = Math.cos(ang / 2), ax = -my * s, ay = mx * s, q = b.q;
+/** لفّة الكورة حوالين نفسها: rx,ry سرعة الدحرجة وside اللفّة الجانبية (ممكن تكون عكس اتجاه المشي في الرجوع) */
+function roll(b, h) {
+  var wx = -b.ry, wy = b.rx, wz = -b.side, w0 = Math.sqrt(wx * wx + wy * wy + wz * wz); if (w0 < 1) return;
+  var ang = w0 * h / R, s = Math.sin(ang / 2) / w0, cw = Math.cos(ang / 2), ax = wx * s, ay = wy * s, az = wz * s, q = b.q;
   var w = q[0], x = q[1], y = q[2], z = q[3];
-  q[0] = cw * w - ax * x - ay * y; q[1] = cw * x + ax * w + ay * z; q[2] = cw * y - ax * z + ay * w; q[3] = cw * z + ax * y - ay * x;
+  q[0] = cw * w - ax * x - ay * y - az * z; q[1] = cw * x + ax * w + ay * z - az * y; q[2] = cw * y - ax * z + ay * w + az * x; q[3] = cw * z + ax * y - ay * x + az * w;
   qnorm(q); b.dirty = true;
 }
 
 /* ---------- الكور ---------- */
 function Ball(id, x, y, rnd, vis) {
   this.id = id; this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.on = true; this.pk = -1;
-  this.top = 0; this.side = 0; this.pend = 0; this.pdx = 0; this.pdy = 0; this.spun = true;
+  this.rx = 0; this.ry = 0; this.side = 0;
   if (vis) { this.q = startQuat(rnd); this.dirty = true; }
 }
 function rack(rnd, vis) {
@@ -85,37 +90,37 @@ World.prototype.cue = function () { return this.balls[0]; };
 World.prototype.get = function (id) { for (var i = 0; i < this.balls.length; i++) if (this.balls[i].id === id) return this.balls[i]; return null; };
 World.prototype.strike = function (ang, power, side, top, vmax, brk) {
   var c = this.cue(), v = speedOf(power, vmax);
-  c.vx = Math.cos(ang) * v; c.vy = Math.sin(ang) * v; c.side = side || 0; c.top = top || 0; c.spun = false; c.pend = 0;
+  c.vx = Math.cos(ang) * v; c.vy = Math.sin(ang) * v; c.rx = c.vx * SPIN * (top || 0); c.ry = c.vy * SPIN * (top || 0); c.side = v * SPIN * (side || 0);
   this.shot = { firstHit: null, railAfter: false, pocketed: [], pockets: [], dir: [Math.cos(ang), Math.sin(ang)], power: power, brk: !!brk };
   this.moving = true; this.t = 0;
 };
 World.prototype.step = function (dt) {
   var bs = this.balls, mv = 0, i, b;
-  for (i = 0; i < bs.length; i++) { b = bs[i]; if (b.on) { var s = Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.pend); if (s > mv) mv = s; } }
+  for (i = 0; i < bs.length; i++) { b = bs[i]; if (b.on) { var s = Math.max(Math.abs(b.vx) + Math.abs(b.vy), (Math.abs(b.rx) + Math.abs(b.ry)) * 0.3); if (s > mv) mv = s; } }
   var n = Math.max(1, Math.min(30, Math.ceil(mv * dt / 3))), h = dt / n;
   for (i = 0; i < n; i++) this.sub(h);
   this.t += dt;
   var any = false;
-  for (i = 0; i < bs.length; i++) { b = bs[i]; if (b.on && (b.vx || b.vy || b.pend)) { any = true; break; } }
-  if (this.moving && (!any || this.t > 30)) { if (any) bs.forEach(function (x) { x.vx = x.vy = x.pend = 0; }); this.moving = false; this.ev('stop'); }
+  for (i = 0; i < bs.length; i++) { b = bs[i]; if (b.on && (b.vx || b.vy || b.rx || b.ry)) { any = true; break; } }
+  if (this.moving && (!any || this.t > 30)) { bs.forEach(function (x) { x.vx = x.vy = x.rx = x.ry = x.side = 0; }); this.moving = false; this.ev('stop'); }
 };
 World.prototype.sub = function (h) {
   var bs = this.balls, n = bs.length, i, j, b, c, sc = this.sc = (this.sc || 0) + 1;
   for (i = 0; i < n; i++) {
     b = bs[i]; if (!b.on) continue;
-    if (b.pend) {   // المتابعة/الرجوع بتشتغل بالتدريج فالكورة البيضا بتلف في قوس
-      var amt = PEND_ACC * h, p = b.pend;
-      if (Math.abs(p) <= amt) { b.vx += b.pdx * p; b.vy += b.pdy * p; b.pend = 0; }
-      else { var sg = p > 0 ? 1 : -1; b.vx += b.pdx * amt * sg; b.vy += b.pdy * amt * sg; b.pend -= amt * sg; }
+    if (b.side) { var sd = SPIN_DEC * h; b.side = Math.abs(b.side) <= sd ? 0 : b.side - (b.side > 0 ? sd : -sd); }
+    var vx = b.vx, vy = b.vy; if (vx === 0 && vy === 0 && b.rx === 0 && b.ry === 0) { if (this.vis && b.side) roll(b, h); continue; }
+    var ux = vx - b.rx, uy = vy - b.ry, slip = Math.sqrt(ux * ux + uy * uy), f = SLIDE * h;
+    if (slip > 3.5 * f) {   // لسه بتزحلق: الجوخ بيغيّر السرعة واللفّة لحد ما يتساووا (ومن هنا المتابعة والرجوع والأقواس)
+      ux *= f / slip; uy *= f / slip; b.vx -= ux; b.vy -= uy; b.rx += 2.5 * ux; b.ry += 2.5 * uy;
+    } else {
+      vx = (5 * vx + 2 * b.rx) / 7; vy = (5 * vy + 2 * b.ry) / 7;
+      var sp = Math.sqrt(vx * vx + vy * vy), ns = sp - DECEL * h - DRAG * sp * h;
+      if (ns < 3) { b.vx = b.vy = b.rx = b.ry = 0; continue; }
+      b.vx = b.rx = vx * ns / sp; b.vy = b.ry = vy * ns / sp;
     }
-    var vx = b.vx, vy = b.vy; if (vx === 0 && vy === 0) continue;
-    var sp = Math.sqrt(vx * vx + vy * vy), ns = sp - DECEL * h - DRAG * sp * h;
-    if (ns < 3 && !b.pend) { b.vx = b.vy = 0; continue; }
-    if (ns < 0) ns = 0;
-    var k = ns / sp; b.vx = vx * k; b.vy = vy * k;
-    var mx = b.vx * h, my = b.vy * h, dist = ns * h; b.x += mx; b.y += my;
-    if (b.id === 0) { if (!b.spun) b.top *= 1 - dist / 1600; if (b.side) b.side *= 1 - dist / 5000; }
-    if (this.vis && dist > 0) roll(b, mx, my, dist);
+    b.x += b.vx * h; b.y += b.vy * h;
+    if (this.vis) roll(b, h);
   }
   // الخبطات: أول لفّة مظبوطة باللحظة، واللفّات اللي بعدها بتوصّل الخبطة للكور اللازقة في بعض في نفس اللحظة
   // (زي الرصّة الحقيقية: الخبطة بتسري في الكور كلها مرة واحدة، مش كورة ورا كورة)
@@ -150,7 +155,7 @@ World.prototype.sub = function (h) {
   }
 };
 World.prototype.sink = function (b, j) {
-  b.on = false; b.pk = j; var vx = b.vx, vy = b.vy; b.vx = b.vy = 0; b.pend = 0;
+  b.on = false; b.pk = j; var vx = b.vx, vy = b.vy; b.vx = b.vy = b.rx = b.ry = b.side = 0;
   if (this.shot) { this.shot.pocketed.push(b.id); this.shot.pockets.push(j); }
   if (this.vis) this.ev('pocket', b, Math.hypot(vx, vy));
 };
@@ -167,10 +172,9 @@ World.prototype.pair = function (a, b, h, noRewind) {
   var rv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
   if (rv > 0) {
     var cue = a.id === 0 ? a : b.id === 0 ? b : null, before = cue ? Math.sqrt(cue.vx * cue.vx + cue.vy * cue.vy) : 0, sh = this.shot;
-    var bdx = cue && before ? cue.vx / before : 0, bdy = cue && before ? cue.vy / before : 0, jj = rv * (1 + E_BALL) / 2;
+    var jj = rv * (1 + E_BALL) / 2;
     a.vx -= jj * nx; a.vy -= jj * ny; b.vx += jj * nx; b.vy += jj * ny; a.hs = b.hs = this.sc;
     if (cue && sh && sh.firstHit === null) { sh.firstHit = a.id === 0 ? b.id : a.id; if (sh.brk) this.scatter(before); }
-    if (cue && !cue.spun) { cue.spun = true; var f = cue.top * (cue.top > 0 ? 0.5 : 0.62) * before; if (f) { cue.pend = f; cue.pdx = bdx; cue.pdy = bdy; } }
     if (this.vis) this.ev('click', a, rv);
   }
   a.x += a.vx * tau; a.y += a.vy * tau; b.x += b.vx * tau; b.y += b.vy * tau;
@@ -209,10 +213,10 @@ function segHit(b, s, h) {
   if (vn >= 0) { b.x = px + nx * R; b.y = py + ny * R; return 0; }
   var tau = (R - d) / -vn; if (tau > 2 * h) tau = 2 * h;
   b.x -= b.vx * tau; b.y -= b.vy * tau;
-  var tx = -ny, ty = nx, vt = (b.vx * tx + b.vy * ty) * 0.95, on = -vn * E_RAIL;
-  b.vx = on * nx + vt * tx; b.vy = on * ny + vt * ty;
-  if (b.side) { var kk = b.side * -vn * 0.34; b.vx += ny * kk; b.vy -= nx * kk; b.side *= 0.55; }
-  if (b.pend) { b.pend *= 0.5; }
+  // الحرف بيمتص أكتر من الخبطة القوية، وبيمسك في الكورة فالسبين الجانبي بيغيّر زاوية الرجوع واللفّة بتتبدّل
+  var tx = -ny, ty = nx, e = E_RAIL - Math.min(0.16, -vn * 0.00006), jn = -vn * (1 + e), slip = b.vx * tx + b.vy * ty + b.side;
+  var jt = Math.min(MU_RAIL * jn, Math.abs(slip) * 2 / 7) * (slip > 0 ? -1 : 1), ix = jn * nx + jt * tx, iy = jn * ny + jt * ty;
+  b.vx += ix; b.vy += iy; b.rx += ix; b.ry += iy; b.side += 2.5 * jt;
   b.x += b.vx * tau; b.y += b.vy * tau;
   t = ((b.x - s[0]) * s[2] + (b.y - s[1]) * s[3]) / s[4]; t = t < 0 ? 0 : t > 1 ? 1 : t;
   px = s[0] + t * s[2]; py = s[1] + t * s[3]; ex = b.x - px; ey = b.y - py; d2 = ex * ex + ey * ey;
@@ -290,7 +294,7 @@ Game.prototype.apply = function (r) {
     if (!c.on) {   // البيضا دخلت: ترجع على الترابيزة في مكان فاضي
       c.on = true; c.pk = -1; var p = this.freeSpot(HEAD_X - 30, H / 2); c.x = p.x; c.y = p.y;
     }
-    c.vx = c.vy = 0; c.pend = 0;
+    c.vx = c.vy = c.rx = c.ry = c.side = 0;
   }
   this.called = -1; this.lastMsg = r;
   return r;
@@ -526,7 +530,8 @@ Match.prototype.build = function () {
   q('.pl-power .pt').textContent = this.o.lang === 'en' ? 'PULL' : 'اسحب';
   q('[data-exit]').addEventListener('click', function () { if (self.o.onExit) self.o.onExit(); });
   // التنشين على الترابيزة: دوسة = البيضا تبص على المكان ده، سحب = تلف معاك. والبيضا في إيدك = اسحبها
-  var drag = null;
+  // التنشين: السحب بيلفّ العصاية من مكانها من غير ما تنط، والدوسة السريعة بتوجّهها للمكان ده
+  var drag = null, aimAt = null;
   this.cv.addEventListener('pointerdown', function (e) {
     if (!self.canAct()) return;
     e.preventDefault(); var p = self.toWorld(e), c = self.g.w.cue();
@@ -535,17 +540,21 @@ Match.prototype.build = function () {
       for (var i = 0; i < 6; i++) if (Math.hypot(p.x - POCKETS[i].vx, p.y - POCKETS[i].vy) < 44) { self.g.called = i; self.pkSet = true; self.sfx('tap'); return; }
     }
     if (self.g.inHand && Math.hypot(p.x - c.x, p.y - c.y) < D * 2) { drag = 'cue'; self.grab = { dx: c.x - p.x, dy: c.y - p.y }; return; }
-    drag = 'aim'; self.aim = Math.atan2(p.y - c.y, p.x - c.x);
+    drag = 'aim'; aimAt = { a: Math.atan2(p.y - c.y, p.x - c.x), x: e.clientX, y: e.clientY, tap: true };
   });
   this.cv.addEventListener('pointermove', function (e) {
     if (!drag || !self.canAct()) return; var p = self.toWorld(e), c = self.g.w.cue();
     if (drag === 'cue') {
       var x = clamp(p.x + self.grab.dx, R, self.g.kitchen ? HEAD_X : W - R), y = clamp(p.y + self.grab.dy, R, H - R);
       if (self.g.w.placeOk(x, y, self.g.kitchen)) { c.x = x; c.y = y; }
-    } else self.aim = Math.atan2(p.y - c.y, p.x - c.x);
+    } else {
+      if (aimAt.tap && Math.hypot(e.clientX - aimAt.x, e.clientY - aimAt.y) < 6) return;
+      var a = Math.atan2(p.y - c.y, p.x - c.x), d = aimAt.tap ? 0 : Math.atan2(Math.sin(a - aimAt.a), Math.cos(a - aimAt.a));
+      aimAt.tap = false; aimAt.a = a; self.aim += d * Math.min(1, Math.hypot(p.x - c.x, p.y - c.y) / 110);   // جنب البيضا اللفّة أهدى
+    }
   });
-  var up = function () { drag = null; };
-  this.cv.addEventListener('pointerup', up); this.cv.addEventListener('pointercancel', up);
+  this.cv.addEventListener('pointerup', function () { if (drag === 'aim' && aimAt.tap && self.canAct()) self.aim = aimAt.a; drag = null; });
+  this.cv.addEventListener('pointercancel', function () { drag = null; });
   // القوة: اسحب لتحت وسيب عشان تضرب
   var pw = this.pw, pStart = null;
   pw.addEventListener('pointerdown', function (e) { if (!self.canAct()) return; e.preventDefault(); try { pw.setPointerCapture(e.pointerId); } catch (x) { } pStart = e.clientY; self.power = 0; });
@@ -590,7 +599,8 @@ Match.prototype.layout = function () {
   var tw = fw * sc, th = fh * sc, left = port ? Math.max(strip + gap * 2, (aw - tw) / 2) : (aw - tw) / 2, top = Math.max(4, (ah - bottom - th) / 2);
   if (port && left + tw > aw - 4) left = aw - 4 - tw;
   this.port = port; this.sc = sc; this.ox = left + F * sc; this.oy = top + F * sc; this.tw = tw; this.th = th; this.tl = left; this.tt = top;
-  var dpr = Math.min(2, root.devicePixelRatio || 1); this.dpr = dpr;
+  var dpr = clamp(root.devicePixelRatio || 1, 1.5, 2);   // على شاشة الكمبيوتر بنرسم أدق فالحركة البطيئة متبانش بتنطط
+  this.dpr = dpr;
   this.cv.width = this.bg.width = Math.round(aw * dpr); this.cv.height = this.bg.height = Math.round(ah * dpr);
   var ps = this.pw.style, fs = this.fine.style, ss = this.spinBtn.style;
   ps.width = strip + 'px'; ps.height = Math.round(th * (port ? 0.62 : 0.86)) + 'px'; ps.left = Math.max(2, left - strip - gap) + 'px'; ps.top = Math.round(top + th * (port ? 0.19 : 0.07)) + 'px';
@@ -639,8 +649,7 @@ Match.prototype.shoot = function (power) {
   var g = this.g, st = this.cue();
   if (g.target(g.turn) === 'eight' && g.called < 0) g.called = this.guessPocket();
   this.busy = true;
-  this.strikeAnim = { t: 0.1, ang: this.aim, power: power, side: this.spin[0], top: -this.spin[1], vmax: st.vmax };
-  this.sfx('cue', power);
+  this.strikeAnim = { t: STRIKE, ang: this.aim, power: power, side: this.spin[0], top: -this.spin[1], vmax: st.vmax };
 };
 Match.prototype.guessPocket = function () {   // الجيب اللي التنشين رايح ناحيته
   var gd = this.guide(), b = gd && gd.hit === 8 ? this.g.w.get(8) : this.g.w.get(8);
@@ -669,7 +678,7 @@ Match.prototype.maybeAI = function () {
         self.aiAnim = null; var pt0 = performance.now();
         self.aiPull = function (n2) {
           var kk = Math.min(1, (n2 - pt0) / 420); self.power = plan.power * kk;
-          if (kk >= 1) { self.aiPull = null; self.power = 0; self.msgEl.classList.remove('on'); self.strikeAnim = { t: 0.1, ang: plan.ang, power: plan.power, side: plan.side, top: plan.top, vmax: MAXV }; self.sfx('cue', plan.power); }
+          if (kk >= 1) { self.aiPull = null; self.power = 0; self.msgEl.classList.remove('on'); self.strikeAnim = { t: STRIKE, ang: plan.ang, power: plan.power, side: plan.side, top: plan.top, vmax: MAXV }; }
         };
       }
     };
@@ -682,7 +691,7 @@ Match.prototype.frame = function (ts) {
   if (this.slideCue) { var s = this.slideCue, k = Math.min(1, (performance.now() - s.t0) / 420), e = 1 - Math.pow(1 - k, 3), c = w.cue(); c.x = s.fx + (s.tx - s.fx) * e; c.y = s.fy + (s.ty - s.fy) * e; if (k >= 1) this.slideCue = null; }
   if (this.aiAnim) this.aiAnim(performance.now());
   if (this.aiPull) this.aiPull(performance.now());
-  if (this.strikeAnim) { this.strikeAnim.t -= dt; if (this.strikeAnim.t <= 0) { var a = this.strikeAnim, cb = w.cue(); this.strikeAnim = null; this.spray(cb.x - Math.cos(a.ang) * R, cb.y - Math.sin(a.ang) * R, Math.round(4 + a.power * 10), 70, ['#9cc4ee', '#dcebfb'], true); w.strike(a.ang, a.power, a.side, a.top, a.vmax, g.isBreak); this.shotOn = true; this.spin = [0, 0]; this.paintSpin(); } }
+  if (this.strikeAnim) { this.strikeAnim.t -= dt; if (this.strikeAnim.t <= 0) { var a = this.strikeAnim, cb = w.cue(); this.strikeAnim = null; this.sfx('cue', a.power); this.follow = { x: cb.x, y: cb.y, ang: a.ang, power: a.power, t: 0 }; this.spray(cb.x - Math.cos(a.ang) * R, cb.y - Math.sin(a.ang) * R, Math.round(4 + a.power * 10), 70, ['#9cc4ee', '#dcebfb'], true); w.strike(a.ang, a.power, a.side, a.top, a.vmax, g.isBreak); this.shotOn = true; this.spin = [0, 0]; this.paintSpin(); } }
   if (w.moving) {
     for (var left = dt; w.moving && left > 1e-6; left -= 1 / 60) w.step(Math.min(left, 1 / 60));
     this.handle(w.events); w.events.length = 0;
@@ -693,7 +702,7 @@ Match.prototype.frame = function (ts) {
 Match.prototype.handle = function (evs) {
   var self = this, clicks = 0, rails = 0;
   evs.forEach(function (e) {
-    if (e.n === 'click' && e.v > 420 && clicks < 4) { self.spray(e.b.x, e.b.y, Math.round(3 + e.v / 220), 120 + e.v * 0.16, ['#fff', '#ffe9b0', '#ffd27a']); if (e.v > 900 && !self.calm) self.flash.push({ x: e.b.x, y: e.b.y, t: 0, T: 0.22, c: '255,244,214' }); }
+    if (e.n === 'click' && e.v > 420 && clicks < 4) { self.spray(e.b.x, e.b.y, Math.round(3 + e.v / 220), 120 + e.v * 0.16, ['#fff', '#ffe9b0', '#ffd27a']); if (e.v > 2200 && !self.calm) self.flash.push({ x: e.b.x, y: e.b.y, t: 0, T: 0.22, c: '255,244,214' }); }
     else if (e.n === 'rail' && e.v > 420 && rails < 3) self.spray(e.b.x, e.b.y, 5, 60, [shade(self.felt, 45)], true);
     if (e.n === 'click') { if (clicks++ < 3 && e.v > 40) self.sfx('clack', Math.min(1, e.v / 1800)); }
     else if (e.n === 'rail') { if (rails++ < 2 && e.v > 260) self.sfx('cushion', Math.min(1, e.v / 2200)); }
@@ -833,18 +842,18 @@ Match.prototype.paintBalls = function () {
   for (var i = 0; i < bs.length; i++) {
     var b = bs[i]; if (!b.dirty) continue;
     b.dirty = false; b.m = qmat(b.q);
-    if (!b.id && at.cue) continue;   // البيضا سادة: لفّتها مش بتبان
-    if (!b.id) at.cue = true;
     this.paintBall(b, at); any = true;
   }
   if (any) at.c.putImageData(at.img, 0, 0);
 };
 Match.prototype.paintBall = function (b, at) {
-  var N = at.N, sh = at.sh, d = at.img.data, w4 = N * 4, x0 = (b.id % 4) * N, y0 = (b.id >> 2) * N, col = hexRgb(colorOf(b.id)), stripe = b.id > 8, plain = b.id === 0;
-  var m = b.m, m0 = m[0], m3 = m[3], m6 = m[6], m2 = m[2], m5 = m[5], m8 = m[8], g = this.sc * this.dpr * D / 6.4, wr = 247, wg = 243, wb = 232;
+  var N = at.N, sh = at.sh, d = at.img.data, w4 = N * 4, x0 = (b.id % 4) * N, y0 = (b.id >> 2) * N, col = b.id ? hexRgb(colorOf(b.id)) : [214, 40, 36], stripe = b.id > 8, plain = b.id === 0;
+  var m = b.m, m0 = m[0], m3 = m[3], m6 = m[6], m2 = m[2], m5 = m[5], m8 = m[8], m1 = m[1], m4 = m[4], m7 = m[7], g = this.sc * this.dpr * D / 6.4, wr = 247, wg = 243, wb = 232;
   for (var i = 0; i < sh.length; i += 10) {
     var u = sh[i + 2], v = sh[i + 3], z = sh[i + 4], lit = sh[i + 5], k = 0;
-    if (!plain) {
+    if (plain) {   // 6 نقط حمرا زي كورة البطولات، عشان اللفّة والسبين يبانوا
+      k = clamp((Math.max(Math.abs(m0 * u + m3 * v + m6 * z), Math.abs(m1 * u + m4 * v + m7 * z), Math.abs(m2 * u + m5 * v + m8 * z)) - 0.965) * g * 3.8 + 0.5, 0, 1);
+    } else {
       k = 1 - clamp((Math.abs(m0 * u + m3 * v + m6 * z) - 0.855) * g + 0.5, 0, 1);
       if (stripe && k) k *= clamp((0.5 - Math.abs(m2 * u + m5 * v + m8 * z)) * g + 0.5, 0, 1);
     }
@@ -950,13 +959,19 @@ Match.prototype.draw = function (dt) {
         c.lineWidth = 1.4; c.strokeStyle = 'rgba(150,215,255,.75)'; c.beginPath(); c.moveTo(gd.x, gd.y); c.lineTo(gd.x + gd.cueDir[0] * cl, gd.y + gd.cueDir[1] * cl); c.stroke();
       } else if (gd.wall) { c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(gd.x, gd.y); c.lineTo(gd.x + gd.rx * st.cueLen, gd.y + gd.ry * st.cueLen); c.stroke(); }
     }
-    var pull = this.strikeAnim ? -5 : 8 + this.power * 120;
+    var sa = this.strikeAnim, pull = 8 + this.power * 120;
+    if (sa) { var sk = 1 - Math.max(0, sa.t) / STRIKE; pull = (8 + sa.power * 120) * (1 - sk * sk); }
     this.drawCue(c, cue.x, cue.y, this.aim, pull, this.isHuman() ? st.look : CUES.classic.look);
     if (idle && g.inHand) {
       c.save(); c.translate(cue.x, cue.y); if (this.port) c.rotate(Math.PI / 2);
       c.strokeStyle = 'rgba(255,255,255,' + (0.45 + 0.3 * Math.sin(performance.now() / 260)) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R + 7, 0, 6.2832); c.stroke();
       c.font = '20px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✋', 0, -R - 17); c.restore();
     }
+  }
+  if (this.follow) {   // العصاية بتكمّل ورا الكورة شوية وبعدين تختفي
+    var fo = this.follow; fo.t += dt;
+    if (fo.t > 0.34) this.follow = null;
+    else { c.globalAlpha = clamp((0.34 - fo.t) / 0.2, 0, 1); this.drawCue(c, fo.x, fo.y, fo.ang, -(8 + fo.power * 34) * (1 - Math.pow(1 - Math.min(1, fo.t / 0.14), 3)), this.isHuman() ? st.look : CUES.classic.look); c.globalAlpha = 1; }
   }
   if (this.pwShown !== this.power) {
     this.pwShown = this.power;
