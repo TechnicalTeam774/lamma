@@ -175,6 +175,7 @@ World.prototype.kickoff = function (conceded) {
 };
 World.prototype.ev = function (n, a) { this.events.push({ n: n, a: a }); };
 World.prototype.useSuper = function (i) {
+  if (this.pred) return false;   // أونلاين: الضربة الخاصة بيقررها جهاز صاحب الأوضة
   var p = this.p[i], o = this.p[1 - i], lv = p.P.supLv, b = this.ball;
   if (p.sup < 100 || this.state !== 'play' || p.frozen()) return false;
   p.sup = 0; p.mood = 1.2;
@@ -198,7 +199,7 @@ World.prototype.step = function (dt, inputs) {
   if (this.state === 'count') { this.stT -= dt; if (this.stT <= 0) { this.state = 'play'; this.ev('whistle'); } }
   else if (this.state === 'goal') {
     this.stT -= dt; this.p.forEach(function (p) { p.update(dt, {}); }); this.ballPhys(dt);
-    if (this.stT <= 0) { this.kickoff(this.lastGoal === 0 ? 1 : 0); this.state = this.time > 0 ? 'count' : 'end'; this.stT = 1.3; if (this.state === 'end') this.ev('end'); }
+    if (this.stT <= 0 && !this.pred) { this.kickoff(this.lastGoal === 0 ? 1 : 0); this.state = this.time > 0 ? 'count' : 'end'; this.stT = 1.3; if (this.state === 'end') this.ev('end'); }
     return;
   } else if (this.state === 'end') return;
   var play = this.state === 'play';
@@ -219,7 +220,7 @@ World.prototype.step = function (dt, inputs) {
   this.fr = (this.fr || 0) + 1;
   if (this.fr % 2) { this.touch(this.p[0], 0); this.touch(this.p[1], 1); } else { this.touch(this.p[1], 1); this.touch(this.p[0], 0); }
   this.goalCheck();
-  if (this.time <= 0 && this.state === 'play') { this.time = 0; this.state = 'end'; this.ev('end'); }
+  if (this.time <= 0 && this.state === 'play' && !this.pred) { this.time = 0; this.state = 'end'; this.ev('end'); }
 };
 /** الشوطة بتبدأ: لو معاك زحلقة وجاري على الخصم بتبقى زحلقة */
 World.prototype.startKick = function (p, i) {
@@ -355,6 +356,7 @@ World.prototype.touch = function (p, i) {
   }
 };
 World.prototype.goalCheck = function () {
+  if (this.pred) return;
   var b = this.ball, who = -1;
   if (b.x + BALL_R < GOAL_W && b.y > BAR_Y + BAR_T) who = 1;
   else if (b.x - BALL_R > FW - GOAL_W && b.y > BAR_Y + BAR_T) who = 0;
@@ -362,6 +364,34 @@ World.prototype.goalCheck = function () {
   this.score[who]++; this.p[who].goals++; this.p[who].mood = 2.5; this.lastGoal = who;
   this.state = 'goal'; this.stT = 1.8; b.twist = 0; this.ev('goal', who);
 };
+
+/* ---------- أونلاين: حالة الماتش كلها في مصفوفة أرقام ---------- */
+var FXK = ['fire', 'freeze', 'giant', 'bolt', 'wall', 'magnet', 'shrink'], STK = ['count', 'play', 'goal', 'end'];
+function r2(v) { return Math.round((v || 0) * 100) / 100; }
+World.prototype.pack = function () {
+  var b = this.ball;
+  return [[r2(this.time), this.score[0], this.score[1], STK.indexOf(this.state), r2(this.stT), this.lastGoal, (this.fr || 0) % 2, r2(Math.max(0, this.shake))],
+    [r2(b.x), r2(b.y), r2(b.vx), r2(b.vy), r2(b.spin), r2(b.fire), r2(b.twist), b.tside, b.last, r2(b.rest), r2(b.tT)]].concat(this.p.map(function (p) {
+      return [r2(p.x), r2(p.y), r2(p.vx), r2(p.vy), (p.ground ? 1 : 0) + (p.kickHit ? 2 : 0) + (p.hitDone ? 4 : 0) + (p.slideHit ? 8 : 0), r2(p.kickT), r2(p.stun), r2(p.mood), p.airJ, r2(p.dashT), r2(p.dashCd), p.dashDir || 1, r2(p.slideT), r2(p.camp), r2(p.headCd),
+        r2(p.t), r2(p.tap.l), r2(p.tap.r), bitsOf(p.prev), r2(p.sup), p.goals, p.touches, r2(p.phase), r2(p.lastTouchT), FXK.map(function (k) { return r2(Math.max(0, p.fx[k] || 0)); })];
+    }));
+};
+/** flip: كل واحد بيشوف نفسه على الشمال، فالملعب بيتقلب عند التاني */
+World.prototype.unpack = function (a, flip) {
+  var h = a[0], q = a[1], b = this.ball, m = function (x) { return flip ? FW - x : x; }, n = flip ? -1 : 1, sd = function (i) { return i < 0 || !flip ? i : 1 - i; };
+  this.time = h[0]; this.score = flip ? [h[2], h[1]] : [h[1], h[2]]; this.state = STK[h[3]] || 'play'; this.stT = h[4]; this.lastGoal = sd(h[5]); this.fr = flip ? 1 - h[6] : h[6]; this.shake = h[7];
+  b.x = m(q[0]); b.y = q[1]; b.vx = n * q[2]; b.vy = q[3]; b.spin = n * q[4]; b.fire = q[5]; b.twist = q[6]; b.tside = sd(q[7]); b.last = sd(q[8]); b.rest = q[9]; b.tT = q[10];
+  for (var i = 0; i < 2; i++) {
+    var v = a[2 + (flip ? 1 - i : i)], p = this.p[i], f = v[4], pv = obits(v[18]);
+    p.x = m(v[0]); p.y = v[1]; p.vx = n * v[2]; p.vy = v[3]; p.ground = !!(f & 1); p.kickHit = !!(f & 2); p.hitDone = !!(f & 4); p.slideHit = !!(f & 8); p.kickT = v[5]; p.stun = v[6]; p.mood = v[7]; p.airJ = v[8]; p.dashT = v[9]; p.dashCd = v[10]; p.dashDir = n * v[11];
+    p.slideT = v[12]; p.camp = v[13]; p.headCd = v[14]; p.t = v[15]; p.tap = flip ? { l: v[17], r: v[16] } : { l: v[16], r: v[17] }; p.prev = flip ? { l: pv.r, r: pv.l, jump: pv.jump, kick: pv.kick } : pv;
+    p.sup = v[19]; p.goals = v[20]; p.touches = v[21]; p.phase = v[22]; p.lastTouchT = v[23] || undefined; p.fx = {}; FXK.forEach(function (k, j) { if (v[24][j] > 0) p.fx[k] = v[24][j]; });
+  }
+};
+// الزراير في رقم واحد
+function bitsOf(o) { return (o.l ? 1 : 0) + (o.r ? 2 : 0) + (o.jump ? 4 : 0) + (o.kick ? 8 : 0) + (o.sup ? 16 : 0); }
+function obits(n) { return { l: !!(n & 1), r: !!(n & 2), jump: !!(n & 4), kick: !!(n & 8), sup: !!(n & 16) }; }
+function flipIn(o) { return { l: o.r, r: o.l, jump: o.jump, kick: o.kick, sup: o.sup }; }
 
 /* ---------- الكمبيوتر ---------- */
 var AI_LV = [
@@ -1057,7 +1087,8 @@ var CSS = '.ko-stage{position:fixed;inset:0;z-index:25;background:#05070f;overfl
 function Match(o) {
   var self = this; this.o = o; this.alive = true; this.en = o.lang === 'en';
   this.world = new World({ c1: o.c1, c2: o.c2, u1: o.u1, u2: o.u2, s1: o.s1, s2: o.s2, time: o.time || MATCH_T });
-  this.ai = o.mode === 'local' ? null : new AI(o.ai == null ? 1 : o.ai);
+  this.net = o.mode === 'net' ? o.net : null;
+  this.ai = o.mode === 'local' || this.net ? null : new AI(o.ai == null ? 1 : o.ai);
   this.inp = [{}, {}]; this.latch = [{}, {}]; this.ak = clamp(o.arena | 0, 0, ARENAS.length - 1); this.arena = ARENAS[this.ak];
   this.kit1 = o.kit1 || o.c1.club.kit; this.kit2 = awayKit(this.kit1, o.kit2 || o.c2.club.kit);
   this.club1 = o.club1 || { ar: o.c1.ar, en: o.c1.en, short: 'P1', kit: this.kit1 }; this.club2 = o.club2 || { ar: o.c2.club.ar, en: o.c2.club.en, short: o.c2.club.short, kit: this.kit2 };
@@ -1069,6 +1100,7 @@ function Match(o) {
   this.banner = null; this.t0 = 0; this.acc = 0; this.cam = FW / 2; this.time = 0; this.cheer = 0;
   this.dustC = this.arena.kind === 'street' ? '#c9c2b6' : '#cfe3b4';
   if (!document.getElementById('kora-css')) { var st = document.createElement('style'); st.id = 'kora-css'; st.textContent = CSS; document.head.appendChild(st); }
+  if (this.net) this.netInit();
   this.build();
   this.loop = function (ts) { if (!self.alive) return; self.frame(ts); self.raf = root.requestAnimationFrame(self.loop); };
   this.raf = root.requestAnimationFrame(this.loop);
@@ -1143,6 +1175,7 @@ Match.prototype.layout = function () {
 };
 Match.prototype.frame = function (ts) {
   var dt = this.t0 ? Math.min(0.05, (ts - this.t0) / 1000) : 1 / 60; this.t0 = ts; this.time += dt;
+  if (this.net) return this.netFrame(dt);
   var w = this.world, step = 1 / 120;
   this.acc += dt;
   while (this.acc >= step) {
@@ -1154,6 +1187,106 @@ Match.prototype.frame = function (ts) {
     if (!this.alive) return;
   }
   this.draw(dt);
+};
+/* ---------- ماتش أونلاين ----------
+ * جهاز صاحب الأوضة هو اللي بيحسب الماتش. التاني بيبعت زرايره، وبيحرّك لعيبه عنده على طول من غير ما يستنى الرد،
+ * ولما الحالة الحقيقية توصل بيظبط عليها بنعومة. الماتش بيقف لوحده لو النت قطع عند حد. */
+var TICK = 1 / 60, HIST = 90;
+Match.prototype.netInit = function () {
+  var n = this.net; this.host = n.role === 'host';
+  this.nt = { tick: 0, ack: 0, got: 0, sent: 0, sn: 0, rx: 0, hist: [], q: {}, last: 0, his: 0, evs: [], evId: 0, evSeen: 0, hold: true, heard: -99, held: 0, sid: Math.floor(Math.random() * 1e9) + 1, hid: 0, fresh: true, wait: 0, err: [[0, 0], [0, 0], [0, 0]], sendT: 0, sub: 0 };
+  if (!this.host) this.world.pred = true;
+};
+/** السكة بينا فتحت أو لسه بتستنى (why: كلام يظهر) */
+Match.prototype.netHold = function (why) {
+  var N = this.nt, tip = this.el && this.el.querySelector('.ko-tip');
+  if (!N.hold) { N.hold = true; N.held = 0; }
+  if (tip && (tip.textContent !== why || !tip.classList.contains('on'))) { clearTimeout(this.tipT); tip.textContent = why || ''; tip.classList.toggle('on', !!why); }
+};
+Match.prototype.netGo = function () {
+  var N = this.nt, tip = this.el.querySelector('.ko-tip'), w = this.world;
+  if (!N.hold) return;
+  N.hold = false; tip.classList.remove('on'); this.acc = 0;
+  if (this.host && N.held > 2 && w.state === 'play') { w.state = 'count'; w.stT = 2; }   // رجعنا بعد قطع: عدّة صغيرة قبل ما نكمّل
+  if (this.net.live) this.net.live();
+};
+Match.prototype.netRecv = function (m) {
+  var N = this.nt, self = this, w = this.world, i;
+  if (!this.alive || !m) return;
+  N.heard = this.time;
+  if (m.k === 'hi') {   // التاني دخل (أو رجع): لو أنا لسه بادئ وهو معاه الحالة، ناخدها منه
+    if (this.host) { if (N.fresh && m.w) { w.unpack(m.w, true); N.held = 9; } N.fresh = false; N.q = {}; N.ack = m.t | 0; N.got = N.ack; N.last = 0; N.evAck = m.e | 0; }
+    return;
+  }
+  if (!this.host && m.h && m.h !== N.hid) { N.hid = m.h; N.rx = 0; N.evSeen = 0; }   // صاحب الأوضة فتح من جديد: نبدأ العدّ معاه من الأول
+  if (m.k === 'yo') return;
+  if (this.host && m.k === 'i') {
+    for (i = 0; i < m.b.length; i++) { var t = m.t - m.b.length + 1 + i; if (t > N.ack) { N.q[t] = parseInt(m.b.charAt(i), 32) | 0; if (t > N.got) N.got = t; } }
+    N.evAck = m.e | 0;
+  } else if (!this.host && m.k === 's') {
+    if (m.n <= N.rx) return; var first = N.fresh; N.rx = m.n;
+    var o = [[w.p[0].x, w.p[0].y], [w.p[1].x, w.p[1].y], [w.ball.x, w.ball.y]], st0 = w.state;
+    w.unpack(m.w, true); N.ack = m.a; N.his = m.o | 0; N.fresh = false;
+    N.hist = N.hist.filter(function (h) { return h[0] > m.a; });
+    if (N.hist.length > HIST) N.hist = N.hist.slice(-HIST);
+    var hin = flipIn(obits(N.his)); hin.sup = false;
+    N.hist.forEach(function (h) { var me = obits(h[1]); w.step(TICK / 2, [me, hin]); w.step(TICK / 2, [me, hin]); });
+    w.events.length = 0;
+    [w.p[0], w.p[1], w.ball].forEach(function (p, j) {   // الفرق بيتوزّع على كام صورة بدل ما ينط
+      var dx = o[j][0] + N.err[j][0] - p.x, dy = o[j][1] + N.err[j][1] - p.y;
+      N.err[j] = first || Math.hypot(dx, dy) > 220 || st0 !== w.state ? [0, 0] : [dx, dy];
+    });
+    (m.e || []).forEach(function (x) { if (first) { N.evSeen = Math.max(N.evSeen, x[0]); return; } if (x[0] > N.evSeen) { N.evSeen = x[0]; self.handle([mirrorEv(x[1])]); } });
+  }
+};
+function mirrorEv(e) {
+  var a = e.a; if (e.n === 'super') a = { i: 1 - a.i, s: a.s }; else if (typeof a === 'number' && e.n !== 'bounce') a = 1 - a;
+  return { n: e.n, a: a };
+}
+Match.prototype.netTick = function () {
+  var N = this.nt, w = this.world, me = this.eff(0), b = bitsOf(me), his, self = this;
+  this.latch[0] = {}; this.inp[0].sup = false;
+  if (this.host) {
+    var lim = this.net.slow && this.net.slow() ? 26 : 5;
+    if (N.q[N.ack + 1] != null || N.got > N.ack) {
+      var take = N.got - N.ack > lim ? 2 : 1, v = 0;
+      while (take-- > 0 && N.ack < N.got) { N.ack++; var x = N.q[N.ack]; delete N.q[N.ack]; if (x != null) { v |= x & 28; N.last = x; } }
+      his = obits((N.last & 3) | v);
+    } else { his = obits(N.last & 7); }
+    N.mine = b & 15;
+    var fh = flipIn(his);
+    w.step(TICK / 2, [me, fh]); w.step(TICK / 2, [{ l: me.l, r: me.r, jump: me.jump, kick: me.kick }, { l: fh.l, r: fh.r, jump: fh.jump, kick: fh.kick }]);
+    var evs = w.events.slice(); w.events.length = 0;
+    evs.forEach(function (e) { N.evs.push([++N.evId, e]); });
+    N.evs = N.evs.filter(function (x) { return x[0] > (N.evAck || 0); }).slice(-40);
+    self.handle(evs);
+  } else {
+    N.tick++; N.hist.push([N.tick, b]); if (N.hist.length > 240) N.hist.shift();
+    var hin = flipIn(obits(N.his)); hin.sup = false; var m2 = { l: me.l, r: me.r, jump: me.jump, kick: me.kick };
+    w.step(TICK / 2, [m2, hin]); w.step(TICK / 2, [m2, hin]); w.events.length = 0;
+  }
+};
+Match.prototype.netSend = function () {
+  var N = this.nt;
+  if (this.host && N.fresh) this.net.send({ k: 'yo', h: N.sid });
+  else if (this.host) this.net.send({ k: 's', h: N.sid, n: ++N.sn, a: N.ack, o: N.mine | 0, w: this.world.pack(), e: N.evs });
+  else if (N.rx === 0) this.net.send({ k: 'hi', t: N.tick, e: N.evSeen, w: N.fresh ? null : this.world.pack() });
+  else { var h = N.hist.slice(-60); this.net.send({ k: 'i', t: N.tick, e: N.evSeen, b: h.map(function (x) { return x[1].toString(32); }).join('') }); }
+};
+Match.prototype.netFrame = function (dt) {
+  var N = this.nt, w = this.world, k = Math.exp(-dt * 14), every = this.net.slow && this.net.slow() ? 0.22 : 1 / 31;
+  var slow = every > 0.1, quiet = this.time - N.heard > (slow ? 5 : 1.6);   // مش سامعين التاني؟ الماتش يقف ومحدش يخسر وقت
+  if (quiet || (this.host ? N.fresh : N.rx === 0)) this.netHold(this.net.why(N.fresh)); else this.netGo();
+  if (N.hold) N.held += dt;
+  else {
+    this.acc += dt;
+    while (this.acc >= TICK) { this.acc -= TICK; this.netTick(); if (!this.alive) return; }
+  }
+  N.sendT += dt; if (N.sendT >= (N.hold ? (slow ? 1.5 : 0.25) : every)) { N.sendT = 0; this.netSend(); }
+  var E = N.err, P = [w.p[0], w.p[1], w.ball], rest = this.host || N.hold ? 0 : this.acc;
+  P.forEach(function (p, j) { E[j][0] *= k; E[j][1] *= k; p.x += E[j][0]; p.y += E[j][1]; });
+  this.draw(dt);
+  P.forEach(function (p, j) { p.x -= E[j][0]; p.y -= E[j][1]; });
 };
 Match.prototype.eff = function (i) { var a = this.inp[i], l = this.latch[i]; return { l: a.l || l.l, r: a.r || l.r, jump: a.jump || l.jump, kick: a.kick || l.kick, sup: a.sup || l.sup }; };
 Match.prototype.say = function (t) { var m = this.msgEl, self = this; m.textContent = t; m.classList.add('on'); clearTimeout(this.msgT); this.msgT = setTimeout(function () { if (self.alive) m.classList.remove('on'); }, 1600); };
@@ -1167,7 +1300,7 @@ Match.prototype.handle = function (evs) {
     else if (e.n === 'whistle') sfx('whistle');
     else if (e.n === 'tackle' || e.n === 'slide') sfx('tackle');
     else if (e.n === 'bicycle' || e.n === 'lob') { sfx('super'); self.flash((e.n === 'bicycle' ? SKILLS.bicycle.ic + ' ' + (self.en ? SKILLS.bicycle.en : SKILLS.bicycle.ar) : SKILLS.lob.ic + ' ' + (self.en ? SKILLS.lob.en : SKILLS.lob.ar)), e.a, true); }
-    else if (e.n === 'camp') { if (e.a === 0 || !self.ai) self.say(self.en ? 'No parking in your goal!' : 'ممنوع تركن جوه المرمى!'); }
+    else if (e.n === 'camp') { if (e.a === 0 || (!self.ai && !self.net)) self.say(self.en ? 'No parking in your goal!' : 'ممنوع تركن جوه المرمى!'); }
     else if (e.n === 'super') { sfx('super'); self.flash(SUPERS[w.p[e.a.i].ch.sup].ic + ' ' + (self.en ? SUPERS[e.a.s].en : SUPERS[e.a.s].ar), e.a.i); }
     else if (e.n === 'goal') { sfx('goal'); self.goalFx(e.a); }
     else if (e.n === 'end') {
@@ -1291,7 +1424,7 @@ Match.prototype.destroy = function () {
 };
 
 var api = { FW: FW, FH: FH, CHARS: CHARS, CHAR: CHAR, SUPERS: SUPERS, SKILLS: SKILLS, SKILL_SLOTS: SKILL_SLOTS, ARENAS: ARENAS, CAREER_ARENAS: CAREER_ARENAS, PATTERNS: PATTERNS, PALETTE: PALETTE, MY_CLUB: MY_CLUB,
-  params: params, rating: rating, awayKit: awayKit, World: World, AI: AI, simulate: simulate, seeded: seeded, portrait: portrait, figure: figure, badge: badge,
+  params: params, rating: rating, awayKit: awayKit, World: World, AI: AI, simulate: simulate, Player: Player, seeded: seeded, portrait: portrait, figure: figure, badge: badge,
   start: function (o) { return new Match(o); }, active: null };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.Kora = api;

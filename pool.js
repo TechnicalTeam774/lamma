@@ -500,11 +500,13 @@ var CSS = '.pool-stage{position:fixed;inset:0;z-index:25;display:flex;flex-direc
 
 function Match(o) {
   var self = this; this.o = o; this.alive = true; this.L = T[o.lang === 'en' ? 'en' : 'ar'];
-  this.g = new Game({ rnd: o.rnd, vis: true, first: o.first || 0 });
+  this.net = o.mode === 'net' ? o.net : null;   // أونلاين: أنا دايمًا اللاعب 0 على جهازي
+  this.dice = this.net ? netRnd(o.seed) : o.rnd;
+  this.g = new Game({ rnd: this.dice, vis: true, first: o.first || 0 });
   this.names = [o.n1 || this.L.you, o.n2 || (o.mode === 'local' ? this.L.p2 : this.L.cpu)];
   var a1 = o.av1 || '🙂'; this.avs = [a1, o.av2 || (o.mode === 'local' ? (a1 === '😎' ? '🤠' : '😎') : '🤖')];
-  this.ai = o.mode === 'local' ? null : clamp(o.ai == null ? 1 : o.ai, 0, 3);
-  this.cues = [cueStats(o.cue), cueStats(o.mode === 'local' ? o.cue2 || o.cue : 'classic')];
+  this.ai = o.mode === 'local' || this.net ? null : clamp(o.ai == null ? 1 : o.ai, 0, 3);
+  this.cues = [cueStats(o.cue), cueStats(o.mode === 'local' || this.net ? o.cue2 || (this.net ? 'classic' : o.cue) : 'classic')]; this.solo = this.ai != null || !!this.net;
   this.felt = o.felt || '#1f7a4a'; this.aim = 0; this.power = 0; this.spin = [0, 0]; this.busy = false; this.drops = []; this.px = []; this.flash = [];
   this.calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (!document.getElementById('pool-css')) { var st = document.createElement('style'); st.id = 'pool-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -512,13 +514,13 @@ function Match(o) {
   this.say(this.isHuman() ? this.L.breakHand : fmt(this.L.hisTurn, { n: this.names[this.g.turn] }));
   this.loop = function (ts) { if (!self.alive) return; self.frame(ts); self.raf = root.requestAnimationFrame(self.loop); };
   this.raf = root.requestAnimationFrame(this.loop);
-  api.active = this; this.maybeAI();
+  api.active = this; if (this.net) { this.busy = true; this.turnUp(); } else this.maybeAI();
 }
-Match.prototype.isHuman = function () { return !(this.ai != null && this.g.turn === 1); };
+Match.prototype.isHuman = function () { return !(this.solo && this.g.turn === 1); };
 Match.prototype.cue = function () { return this.cues[this.ai != null ? 0 : this.g.turn]; };
 Match.prototype.build = function () {
   var self = this, el = document.createElement('div'); el.className = 'pool-stage';
-  el.innerHTML = '<div class="pl-hud"><button class="pl-x" data-exit aria-label="exit">✕</button>' +
+  el.innerHTML = '<div class="pl-hud"><button class="pl-x" data-exit aria-label="exit">✕</button>' + (this.o.onChat ? '<button class="pl-x" data-chat aria-label="chat">💬</button>' : '') +
     '<div class="pl-p p0"><span class="pl-av"></span><div class="pl-nm"><b dir="auto"></b><span class="pl-g"></span></div></div>' +
     '<div class="pl-p p1"><span class="pl-av"></span><div class="pl-nm"><b dir="auto"></b><span class="pl-g"></span></div></div></div>' +
     '<div class="pl-area"><canvas class="pl-bg"></canvas><canvas class="pl-cv"></canvas><div class="pl-msg"></div>' +
@@ -533,6 +535,7 @@ Match.prototype.build = function () {
   q('.pl-pad h4').textContent = this.L.spin; q('.pl-pad p').textContent = this.L.spinHint; q('[data-reset]').textContent = this.L.reset; q('[data-ok]').textContent = this.L.ok;
   this.pwText = q('.pl-power .pt'); this.pwText.textContent = this.pullText = this.o.lang === 'en' ? 'PULL' : 'اسحب';
   q('[data-exit]').addEventListener('click', function () { if (self.o.onExit) self.o.onExit(); });
+  if (this.o.onChat) q('[data-chat]').addEventListener('click', function () { self.o.onChat(); });
   // التنشين على الترابيزة: دوسة = البيضا تبص على المكان ده، سحب = تلف معاك. والبيضا في إيدك = اسحبها
   // التنشين: السحب بيلفّ العصاية من مكانها من غير ما تنط، والدوسة السريعة بتوجّهها للمكان ده
   var drag = null, aimAt = null, pid = null, q0 = null;
@@ -684,8 +687,43 @@ Match.prototype.shoot = function (power) {
   var g = this.g, st = this.cue(); if (this.aimTo != null) { this.aim = this.aimTo; this.aimTo = null; }
   if (g.target(g.turn) === 'eight' && g.called < 0) g.called = this.guessPocket();
   this.busy = true;
-  this.strikeAnim = { t: STRIKE, ang: this.aim, power: power, side: this.spin[0], top: -this.spin[1], vmax: st.vmax };
+  var s = { ang: this.aim, power: power, side: this.spin[0], top: -this.spin[1], vmax: st.vmax };
+  if (this.net) { this.rec = this.plan(s); this.net.send(this.rec); }
+  this.strikeAnim = { t: STRIKE, ang: s.ang, power: power, side: s.side, top: s.top, vmax: st.vmax };
 };
+/* ---------- أونلاين: اللي بيضرب جهازه بيحسب الضربة كلها مرة، ويبعتها بنتيجتها، فالترابيزة واحدة عند الاتنين ---------- */
+function netRnd(seed) {
+  var s = 1, f = function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  f.seed = function (v) { s = Math.abs(v | 0) % 2147483646 + 1; for (var i = 0; i < 4; i++) f(); };
+  f.seed(seed); return f;
+}
+function r3(v) { return Math.round(v * 1000) / 1000; }
+Match.prototype.plan = function (s) {
+  var g = this.g, c = g.w.cue(), sim = g.w.clone(), seed = 1 + Math.floor(Math.random() * 1e9);
+  sim.rnd = netRnd(seed);
+  var sh = sim.runShot(s.ang, s.power, s.side, s.top, s.vmax, g.isBreak);
+  return { x: c.x, y: c.y, ang: s.ang, power: s.power, side: s.side, top: s.top, vmax: s.vmax, called: g.called, seed: seed,
+    hit: sh.firstHit, rail: sh.railAfter, pot: sh.pocketed, pks: sh.pockets, end: sim.balls.map(function (b) { return [b.id, r3(b.x), r3(b.y), b.on ? 1 : 0]; }) };
+};
+/** الكور تقف بالظبط في الأماكن اللي اتحسبت، والحكم على نفس النتيجة عند الاتنين */
+Match.prototype.settle = function (rec) {
+  var w = this.g.w;
+  (rec.end || []).forEach(function (q) { var b = w.get(q[0]); if (b && isFinite(q[1]) && isFinite(q[2])) { b.x = q[1]; b.y = q[2]; b.on = !!q[3]; b.vx = b.vy = b.rx = b.ry = b.side = 0; } });
+  w.moving = false; w.events.length = 0;
+  w.shot = { firstHit: rec.hit == null ? null : rec.hit, railAfter: !!rec.rail, pocketed: (rec.pot || []).slice(), pockets: (rec.pks || []).slice() };
+  this.g.called = rec.called == null ? -1 : rec.called;
+  this.dice.seed(rec.seed + 1);
+};
+/** ضربة صاحبك: البيضا تتحط، والعصاية تلف، وتضرب */
+Match.prototype.remoteShot = function (rec) { this.rec = rec; this.busy = true; this.act({ ang: rec.ang, power: rec.power, side: rec.side, top: rec.top, vmax: rec.vmax, place: { x: rec.x, y: rec.y }, pk: rec.called }); };
+/** راجعين لجيم شغّال: نطبّق الضربة على طول من غير عرض */
+Match.prototype.applyFast = function (rec) { this.rec = null; this.settle(rec); var r = this.g.judge(this.g.w.shot); this.paintHud(); return r; };
+Match.prototype.turnUp = function () { var self = this; setTimeout(function () { if (self.alive) self.net.next(); }, 0); };
+Match.prototype.yourTurn = function () {
+  this.busy = false; this.paintHud(); if (this.g.w.cue().on && !this.g.isBreak) this.aimAtNearest();
+  this.say(this.g.isBreak ? this.L.breakHand : this.g.inHand ? this.L.inHand : this.g.target(0) === 'eight' ? this.L.callPk : this.L.yourTurn, false, 3600);
+};
+Match.prototype.theirTurn = function () { this.busy = true; this.paintHud(); this.say(this.names[1] + ' ' + this.L.thinking, false, 0); };
 Match.prototype.guessPocket = function () {   // الجيب اللي التنشين رايح ناحيته
   var gd = this.guide(), b = gd && gd.hit === 8 ? this.g.w.get(8) : this.g.w.get(8);
   if (!b) return 0;
@@ -701,8 +739,12 @@ Match.prototype.maybeAI = function () {
   if (g.over || this.isHuman()) return;
   this.busy = true; this.say(this.names[1] + ' ' + this.L.thinking, false, 0);
   setTimeout(function () {
-    if (!self.alive) return;
-    var plan = aiPlan(g, self.ai, g.rnd), c = g.w.cue();
+    if (self.alive) self.act(aiPlan(g, self.ai, g.rnd));
+  }, 380);
+};
+Match.prototype.act = function (plan) {
+    var self = this, g = this.g, c = g.w.cue();
+    if (plan.place && Math.hypot(plan.place.x - c.x, plan.place.y - c.y) < 0.5) { c.x = plan.place.x; c.y = plan.place.y; plan.place = null; }
     if (plan.place) { self.slideCue = { fx: c.x, fy: c.y, tx: plan.place.x, ty: plan.place.y, t0: performance.now() }; }
     if (g.target(1) === 'eight') g.called = plan.pk;
     var from = self.aim, d = Math.atan2(Math.sin(plan.ang - from), Math.cos(plan.ang - from)), t0 = performance.now() + (plan.place ? 450 : 0);
@@ -713,11 +755,10 @@ Match.prototype.maybeAI = function () {
         self.aiAnim = null; var pt0 = performance.now();
         self.aiPull = function (n2) {
           var kk = Math.min(1, (n2 - pt0) / 420); self.power = plan.power * kk;
-          if (kk >= 1) { self.aiPull = null; self.power = 0; self.msgEl.classList.remove('on'); self.strikeAnim = { t: STRIKE, ang: plan.ang, power: plan.power, side: plan.side, top: plan.top, vmax: MAXV }; }
+          if (kk >= 1) { self.aiPull = null; self.power = 0; self.msgEl.classList.remove('on'); self.strikeAnim = { t: STRIKE, ang: plan.ang, power: plan.power, side: plan.side, top: plan.top, vmax: plan.vmax || MAXV }; }
         };
       }
     };
-  }, 380);
 };
 Match.prototype.frame = function (ts) {
   // بنمشي بالوقت الحقيقي حتى لو الموبايل بيرسم أبطأ من 30 صورة في الثانية، وإلا اللعب كله بيبطّأ
@@ -730,9 +771,10 @@ Match.prototype.frame = function (ts) {
   }
   if (this.aiAnim) this.aiAnim(performance.now());
   if (this.aiPull) this.aiPull(performance.now());
-  if (this.strikeAnim) { this.strikeAnim.t -= dt; if (this.strikeAnim.t <= 0) { var a = this.strikeAnim, cb = w.cue(); this.strikeAnim = null; this.sfx('cue', a.power); this.follow = { x: cb.x, y: cb.y, ang: a.ang, power: a.power, t: 0 }; this.spray(cb.x - Math.cos(a.ang) * R, cb.y - Math.sin(a.ang) * R, Math.round(4 + a.power * 10), 70, ['#9cc4ee', '#dcebfb'], true); w.strike(a.ang, a.power, a.side, a.top, a.vmax, g.isBreak); this.shotOn = true; this.spin = [0, 0]; this.paintSpin(); } }
+  if (this.strikeAnim) { this.strikeAnim.t -= dt; if (this.strikeAnim.t <= 0) { var a = this.strikeAnim, cb = w.cue(); this.strikeAnim = null; this.sfx('cue', a.power); this.follow = { x: cb.x, y: cb.y, ang: a.ang, power: a.power, t: 0 }; this.spray(cb.x - Math.cos(a.ang) * R, cb.y - Math.sin(a.ang) * R, Math.round(4 + a.power * 10), 70, ['#9cc4ee', '#dcebfb'], true); if (this.rec) { this.dice.seed(this.rec.seed); this.facc = 0; } w.strike(a.ang, a.power, a.side, a.top, a.vmax, g.isBreak); this.shotOn = true; this.spin = [0, 0]; this.paintSpin(); } }
   if (w.moving) {
-    for (var left = dt; w.moving && left > 1e-6; left -= 1 / 60) w.step(Math.min(left, 1 / 60));
+    if (this.rec) { for (this.facc += dt; w.moving && this.facc >= 1 / 120; this.facc -= 1 / 120) w.step(1 / 120); }   // خطوة ثابتة زي الحسبة اللي اتبعتت
+    else for (var left = dt; w.moving && left > 1e-6; left -= 1 / 60) w.step(Math.min(left, 1 / 60));
     this.handle(w.events); w.events.length = 0;
   }
   if (this.shotOn && !w.moving) { this.shotOn = false; this.afterShot(); }
@@ -755,7 +797,8 @@ Match.prototype.handle = function (evs) {
   });
 };
 Match.prototype.afterShot = function () {
-  var g = this.g, sh = g.w.shot, me = g.turn, r = g.judge(sh), L = this.L, self = this, nm = this.names, vsAI = this.ai != null;
+  if (this.rec) { this.settle(this.rec); this.rec = null; }
+  var g = this.g, sh = g.w.shot, me = g.turn, r = g.judge(sh), L = this.L, self = this, nm = this.names, vsAI = this.solo;
   this.busy = false; this.pkSet = false; this.paintHud();
   if (g.over) {
     var meWon = g.winner === 0;
@@ -771,11 +814,11 @@ Match.prototype.afterShot = function () {
   else this.say(turnMsg);
   if (r.next !== me && !r.rerack) { var c = g.w.cue(); if (c.on) this.aimAtNearest(); }
   if (this.isHuman()) {
-    var later = function (t) { setTimeout(function () { if (self.alive && self.canAct()) self.say(t, false, 3600); }, r.foul ? 3300 : 1800); };
+    var later = this.net ? function () { } : function (t) { setTimeout(function () { if (self.alive && self.canAct()) self.say(t, false, 3600); }, r.foul ? 3300 : 1800); };
     if (g.inHand) later(g.isBreak ? L.breakHand : L.inHand);
     else if (g.target(g.turn) === 'eight') later(L.callPk);
   }
-  this.maybeAI();
+  if (this.net) { this.busy = true; setTimeout(function () { if (self.alive) self.net.next(); }, r.foul || r.assign || r.rerack ? 1500 : 500); } else this.maybeAI();
 };
 Match.prototype.aimAtNearest = function () {
   var g = this.g, c = g.w.cue(), best = null, bd = 1e9, me = g.turn;
