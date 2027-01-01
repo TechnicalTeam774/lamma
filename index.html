@@ -2793,28 +2793,10 @@ var FIREBASE_CONFIG = {
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* لمّة — الموسيقى والأصوات (كلها متولّدة في المتصفح، مفيش ملفات صوت ولا حقوق) */
+/* لمّة — أصوات اللعب (كلها متولّدة في المتصفح، مفيش ملفات صوت ولا حقوق). الموسيقى اتشالت في 3.4.1 */
 (function (root) {
   'use strict';
-  var ctx = null, master, music, sfx, rev, noise, on = { music: true, sfx: true }, running = false, timer = null, nextT = 0, step = 0, drone = [];
-  var BPM = 84, E = 60 / BPM / 2;
-  // مقام حجاز على ري: ري، مي بيمول، فا دييز، صول، لا، سي بيمول، دو، ري
-  var HIJAZ = [293.66, 311.13, 369.99, 392.0, 440.0, 466.16, 523.25, 587.33];
-  // وسادة دافية بتفتح وتقفل بالراحة، من غير أي خشونة
-  function pad(f, t, dur, g) {
-    var o = ctx.createOscillator(), o2 = ctx.createOscillator(), gg = ctx.createGain(), lp = ctx.createBiquadFilter();
-    o.type = 'sine'; o.frequency.value = f;
-    o2.type = 'triangle'; o2.frequency.value = f * 2; o2.detune.value = 5;
-    lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = .4;
-    var g2 = ctx.createGain(); g2.gain.value = .25;
-    gg.gain.setValueAtTime(0.0001, t);
-    gg.gain.linearRampToValueAtTime(g || 0.05, t + dur * .35);
-    gg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(gg); gg.connect(music);
-    var s = ctx.createGain(); s.gain.value = .45; gg.connect(s); s.connect(rev);
-    o.start(t); o.stop(t + dur + .1); o2.start(t); o2.stop(t + dur + .1);
-  }
-  var mel = 3;
+  var ctx = null, master, sfx, noise, on = { sfx: true };
 
   function ensure() {
     if (ctx) return ctx;
@@ -2822,19 +2804,11 @@ var FIREBASE_CONFIG = {
     if (!AC) return null;
     try { ctx = new AC(); } catch (e) { return null; }
     master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-    music = ctx.createGain(); music.gain.value = 0; music.connect(master);
     sfx = ctx.createGain(); sfx.gain.value = on.sfx ? 0.8 : 0; sfx.connect(master);
-    rev = ctx.createConvolver(); rev.buffer = impulse(2.6);
-    var rg = ctx.createGain(); rg.gain.value = 0.5; rev.connect(rg); rg.connect(music);
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     var d = noise.getChannelData(0);
     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return ctx;
-  }
-  function impulse(sec) {
-    var len = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, len, ctx.sampleRate), c, i;
-    for (c = 0; c < 2; c++) { var ch = b.getChannelData(c); for (i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-    return b;
   }
 
   function pluck(freq, t, vel, dest, dur) {
@@ -2852,15 +2826,7 @@ var FIREBASE_CONFIG = {
     var out = g;
     if (ctx.createStereoPanner) { var pan = ctx.createStereoPanner(); pan.pan.value = (Math.random() - 0.5) * 0.5; g.connect(pan); out = pan; }
     out.connect(dest);
-    if (dest === music) { var s = ctx.createGain(); s.gain.value = 0.5; out.connect(s); s.connect(rev); }
     o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
-  }
-  function dum(t, v) {
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.18);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-    o.connect(g); g.connect(music); o.start(t); o.stop(t + 0.35);
   }
   function noiseHit(t, freq, q, v, len, dest) {
     var n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -2874,122 +2840,6 @@ var FIREBASE_CONFIG = {
     o.type = type || 'sine'; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
     o.connect(g); g.connect(sfx); o.start(t); o.stop(t + len + 0.02);
-  }
-
-  function startDrone() {
-    var t = ctx.currentTime;
-    [[73.42, 'sawtooth', 0.018], [110, 'sawtooth', 0.012], [146.83, 'sine', 0.028]].forEach(function (d) {
-      var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), lg = ctx.createGain(), s = ctx.createGain();
-      o.type = d[1]; o.frequency.value = d[0]; o.detune.value = (Math.random() - 0.5) * 8;
-      f.type = 'lowpass'; f.frequency.value = 520;
-      lfo.frequency.value = 0.05 + Math.random() * 0.05; lg.gain.value = 170; lfo.connect(lg); lg.connect(f.frequency);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(d[2], t + 3);
-      s.gain.value = 0.6;
-      o.connect(f); f.connect(g); g.connect(music); g.connect(s); s.connect(rev);
-      o.start(t); lfo.start(t);
-      drone.push({ o: o, lfo: lfo, g: g });
-    });
-  }
-  function stopDrone() {
-    var t = ctx.currentTime;
-    drone.forEach(function (d) {
-      d.g.gain.cancelScheduledValues(t); d.g.gain.setValueAtTime(Math.max(0.0001, d.g.gain.value), t);
-      d.g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
-      d.o.stop(t + 1.1); d.lfo.stop(t + 1.1);
-    });
-    drone = [];
-  }
-
-  // إيقاع المقسوم: دُم تَك - تَك دُم - تَك -
-  function tick(s, t) {
-    return calmTick(s, t);
-  }
-  // موسيقى اللعبة العادية: هادية، أوتار بعيدة، من غير طبلة ولا دوشة
-  var CCH = [[146.83, 220.00, 293.66], [155.56, 233.08, 311.13], [174.61, 261.63, 349.23], [146.83, 196.00, 293.66]];
-  function calmTick(s, t) {
-    var bar = Math.floor(s / 8), ch = CCH[bar % 4], pos = s % 8;
-    if (pos === 0) pad(ch[0], t, 3.8, 0.05);
-    if (pos === 1) pluck(ch[1] * 2, t, 0.05, music, 2.2);
-    if (pos === 3 && Math.random() < .5) pluck(HIJAZ[2 + Math.floor(Math.random() * 3)], t, 0.045, music, 2);
-    if (pos === 4) pluck(ch[2] * 2, t, 0.045, music, 2.2);
-    if (pos === 6 && Math.random() < .4) pluck(HIJAZ[Math.floor(Math.random() * 4)], t, 0.035, music, 1.8);
-  }
-  function schedule() { while (nextT < ctx.currentTime + 0.2) { tick(step, nextT); nextT += E; step++; } }
-
-  /* ----- نغمة لمّة: ملف موسيقى بيتكرر بانتقال ناعم -----
-   * بيتحمّل بس لما الموسيقى تشتغل، ولو الملف ما وصلش بنرجع للموسيقى الهادية المتولّدة. */
-  var TRACK_URL = 'audio/lamma-tune.mp3', TRACK_VOL = 0.4, TRACK_XF = 3;
-  var style = 'track', trackBuf = null, trackState = 'idle', trackWait = [], trackSrc = [], trackNext = 0, musicGen = 0;
-  function loadTrack(done) {
-    if (trackBuf) return done(true);
-    if (trackState === 'failed') return done(false);
-    trackWait.push(done);
-    if (trackState === 'loading') return;
-    trackState = 'loading';
-    var finish = function (ok) {
-      trackState = ok ? 'ready' : 'failed';
-      var w = trackWait; trackWait = [];
-      w.forEach(function (f) { f(ok); });
-    };
-    fetch(TRACK_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (ab) {
-      var pr = ctx.decodeAudioData(ab, function (b) { trackBuf = b; finish(true); }, function () { finish(false); });
-      if (pr && pr.catch) pr.catch(function () {});
-    }).catch(function () { finish(false); });
-  }
-  // نسخة من النغمة: بتدخل بهدوء، وبتختفي في آخر 3 ثواني والنسخة اللي بعدها بتبدأ
-  function trackCopy(at) {
-    var s = ctx.createBufferSource(), g = ctx.createGain(), d = trackBuf.duration, x = { s: s, g: g };
-    s.buffer = trackBuf;
-    g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(1, at + 0.3);
-    g.gain.setValueAtTime(1, at + d - TRACK_XF);
-    g.gain.linearRampToValueAtTime(0, at + d - 0.03);
-    s.connect(g); g.connect(music);
-    s.start(at); s.stop(at + d);
-    trackSrc.push(x);
-    s.onended = function () { var i = trackSrc.indexOf(x); if (i >= 0) trackSrc.splice(i, 1); try { g.disconnect(); } catch (e) {} };
-    trackNext = at + d - TRACK_XF;
-  }
-  function trackTick() {
-    if (running && style === 'track' && trackBuf && trackNext < ctx.currentTime + 1.5) trackCopy(Math.max(trackNext, ctx.currentTime + 0.05));
-  }
-
-  function startMusic() {
-    if (!ensure() || running || !on.music) return;
-    running = true;
-    var gen = ++musicGen;
-    if (style === 'track' && trackState !== 'failed') {
-      loadTrack(function (ok) {
-        if (!running || gen !== musicGen) return;
-        if (!ok) { running = false; startMusic(); return; }
-        var now = ctx.currentTime;
-        music.gain.cancelScheduledValues(now); music.gain.setValueAtTime(music.gain.value, now); music.gain.linearRampToValueAtTime(TRACK_VOL, now + 2);
-        trackNext = now + 0.08; trackTick();
-        timer = setInterval(trackTick, 500);
-      });
-      return;
-    }
-    step = 0; nextT = ctx.currentTime + 0.12; mel = 3;
-    var t = ctx.currentTime;
-    music.gain.cancelScheduledValues(t); music.gain.setValueAtTime(music.gain.value, t); music.gain.linearRampToValueAtTime(0.22, t + 4);
-    timer = setInterval(schedule, 40);
-  }
-  function stopMusic() {
-    if (!ctx || !running) return;
-    running = false; musicGen++; clearInterval(timer); timer = null;
-    var t = ctx.currentTime;
-    music.gain.cancelScheduledValues(t); music.gain.setValueAtTime(music.gain.value, t); music.gain.linearRampToValueAtTime(0, t + 0.8);
-    // كل نسخة شغالة بتختفي لوحدها، عشان لو الموسيقى رجعت بسرعة مايحصلش تكة
-    var old = trackSrc; trackSrc = [];
-    old.forEach(function (x) {
-      try { x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(x.g.gain.value, t); x.g.gain.linearRampToValueAtTime(0, t + 0.6); x.s.stop(t + 0.65); } catch (e) {}
-    });
-  }
-  function setStyle(v) {
-    v = v === 'calm' ? 'calm' : 'track';
-    if (v === style) return;
-    style = v;
-    if (running) { stopMusic(); setTimeout(function () { if (on.music && !running) startMusic(); }, 700); }
   }
 
   var FX = {
@@ -3019,13 +2869,11 @@ var FIREBASE_CONFIG = {
     var c = ensure();
     if (!c) return;
     if (c.state === 'suspended') c.resume();
-    if (on.music) startMusic();
   }
   function play(name, v) {
     if (!on.sfx || !ctx || ctx.state !== 'running' || !FX[name]) return;
     try { FX[name](ctx.currentTime, v == null ? 1 : Math.max(0, Math.min(1, v))); } catch (e) { /* صوت فشل، مش مشكلة */ }
   }
-  function setMusic(v) { on.music = !!v; if (on.music) { if (ctx) startMusic(); } else stopMusic(); }
   function setSfx(v) { on.sfx = !!v; if (sfx) sfx.gain.value = on.sfx ? 0.8 : 0; }
 
   if (typeof document !== 'undefined') {
@@ -3035,8 +2883,7 @@ var FIREBASE_CONFIG = {
     });
   }
 
-  root.Sound = { unlock: unlock, play: play, setMusic: setMusic, setSfx: setSfx, setStyle: setStyle,
-    _debug: function () { return { style: style, track: trackState, playing: trackSrc.length, running: running, gain: music ? music.gain.value : 0 }; } };
+  root.Sound = { unlock: unlock, play: play, setSfx: setSfx };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3059,7 +2906,7 @@ function prefersReduced() { return FAST || !!(window.matchMedia && window.matchM
 /* ----- الحفظ على الجهاز ----- */
 var KEY = 'lamma.v1';
 var S = {
-  name: '', avatar: '😎', photo: '', pace: 'calm', lang: 'ar', music: false, sfx: true, skin: 'sadaf', coins: 100, owned: [],
+  name: '', avatar: '😎', photo: '', pace: 'calm', lang: 'ar', sfx: true, skin: 'sadaf', coins: 100, owned: [],
   setup: { tawla: { variant: 'aada', level: 'medium', target: 3, timer: 0 }, domino: { players: 2, level: 'medium', target: 101, timer: 0 },
     ludo: { players: 4, level: 'medium', timer: 0 }, chess: { side: 'w', level: 'medium', timer: 0 }, basra: { level: 'medium', target: 101, timer: 0 }, estimation: { level: 'medium', target: 4, timer: 0 }, c4: { level: 'medium', timer: 0 }, tarneeb: { level: 'medium', target: 31, timer: 0 }, snl: { players: 2, timer: 0 } },
   stats: { kora: { w: 0, p: 0 }, pool: { w: 0, p: 0 }, tarneeb: { w: 0, p: 0 }, snl: { w: 0, p: 0 }, c4: { w: 0, p: 0 }, estimation: { w: 0, p: 0 }, tawla: { w: 0, p: 0 }, domino: { w: 0, p: 0 }, ludo: { w: 0, p: 0 }, chess: { w: 0, p: 0 }, basra: { w: 0, p: 0 } }
@@ -3145,12 +2992,12 @@ var L = {
     how_estimation: [['🂠', 'كل واحد بياخد 13 ورقة، والدور 13 أكلة.'], ['📣', 'المناقصة: تقول رقم من 4 لفوق ومعاه الحكم، أو تقول باس وتخرج.'], ['👑', 'آخر واحد فاضل في المناقصة بيبقى الأكّال، والحكم اللي قاله هو اللي بياكل الدور كله.'], ['🔢', 'بعدين كل واحد يقول هياخد كام أكلة. آخر واحد ممنوع يخلّي المجموع 13، عشان يفضل في كسبان وخسران.'], ['🃏', 'في اللعب لازم تنزل من نوع الأكلة لو معاك. الحكم بياكل أي نوع تاني، ولو مفيش حكم فأعلى ورقة من نوع الأكلة بتاخدها.'], ['🎯', 'جبت رقمك بالظبط؟ تاخد رقمك في 10 وزيادة 10. قلت صفر وجبته؟ 30 نقطة. غلطت؟ بتخسر الفرق في 10.']],
     estimation: 'استيمشن', estSub: 'كوتشينة بالمناقصة', comingSoon: 'قريب', soonTitle: 'استيمشن… قريب', soonBody: 'بنجهّز استيمشن بأربع لاعيبة ومناقصة ودور كامل، وهتنزل قبل آخر السنة إن شاء الله.', soonHow: 'بتتلعب إزاي؟', soonS1: 'كل واحد بياخد 13 ورقة، وبتقول هتاخد كام أكلة.', soonS2: 'اللي يقول أكبر رقم بيختار الحكم (نوع الورق الأقوى).', soonS3: 'كل أكلة بتاخدها بتتحسب، ولو جبت اللي قلته بالظبط بتاخد بونس.', soonS4: 'الدور 13 أكلة، واللي يجمع نقط أكتر في آخر الجيم يكسب.', notifyMe: 'تمام، استناها',
     mustDraw: 'مفيش عندك حجر يلعب، اسحب', drawBtn: 'اسحب حجر',
-    musicL: 'الموسيقى', musicSub: 'موسيقى في الخلفية وانت بتلعب', musicPick: 'نوع الموسيقى', mpTrack: 'نغمة لمّة', mpCalm: 'هادية', tryTune: 'اسمع النغمة الجديدة', tuneOn: 'الموسيقى اشتغلت — تقدر تقفلها من الإعدادات', themeL: 'ثيم اللعبة', themeSub: 'غيّر شكل اللعبة كلها', change: 'تغيير', howTo: 'إزاي تلعب؟', howToSub: 'شرح سريع لكل لعبة', open: 'افتح',
+    themeL: 'ثيم اللعبة', themeSub: 'غيّر شكل اللعبة كلها', change: 'تغيير', howTo: 'إزاي تلعب؟', howToSub: 'شرح سريع لكل لعبة', open: 'افتح',
     secSound: 'الصوت والاهتزاز', vibe: 'الاهتزاز', vibeSub: 'مع رمي الزهر والفوز',
     secPlay: 'اللعب', secPrivacy: 'الخصوصية', showOnline: 'إظهار حالة الاتصال', showOnlineSub: 'أصحابك يشوفوا إنك أونلاين',
     secLook: 'المظهر', secAbout: 'عن لمّة', shareGame: 'شارك اللعبة', shareSub: 'ادعي أصحابك يلعبوا معاك', share: 'مشاركة', version: 'الإصدار', myId: 'رقم حسابك', copy: 'نسخ', copied: 'اتنسخ ✓', shareText: 'تعالى نلعب طاولة ودومنة ولودو على لمّة',
     reactL: 'إيموجي', exitQ: 'تخرج من لمّة؟', exitNo: 'لأ، كمّل', exitYes: 'اخرج', gchat: 'الشات', gchatPh: 'اكتب لصحابك...', timerAsk: '{name} عايز يلعب بمؤقت {s} ثانية للدور', coins: 'كوينز', shop: 'المحل', buy: 'اشتري', owned: 'عندك', equipped: 'شغّال', notEnough: 'الكوينز مش مكفية', earned: 'كسبت {n} كوينز',
-    settings: 'الإعدادات', language: 'اللغة', music: 'الموسيقى', sounds: 'الأصوات', yourName: 'اسمك', close: 'تمام',
+    settings: 'الإعدادات', language: 'اللغة', sounds: 'الأصوات', yourName: 'اسمك', close: 'تمام',
     roll: 'ارمي الزهر', undo: 'تراجع', thinking: 'بيفكّر…',
     whoStarts: 'مين يبدأ؟', youStart: 'إنت اللي هتبدأ', botStarts: '{name} هيبدأ', tie: 'تعادل، نرمي تاني',
     noMoves: 'مفيش لعب المرة دي', botNoMoves: '{name} ملقاش لعب',
@@ -3281,12 +3128,12 @@ var L = {
     how_estimation: [['🂠', 'Everyone gets 13 cards; a round is 13 tricks.'], ['📣', 'Bidding: say a number from 4 up with a trump suit, or pass and drop out.'], ['👑', 'The last bidder standing is the declarer, and their suit is trump for the whole round.'], ['🔢', 'Then everyone calls their own number. The last player may not make the total 13, so someone always misses.'], ['🃏', 'You must follow the led suit if you can. Trump beats any other suit; otherwise the highest card of the led suit wins.'], ['🎯', 'Exact call: your number × 10 plus 10. Called zero and got it: 30. Missed: lose the difference × 10.']],
     estimation: 'Estimation', estSub: 'The Egyptian bidding card game', comingSoon: 'Soon', soonTitle: 'Estimation… coming soon', soonBody: 'We are building Estimation with four players, bidding and full rounds. It lands before the end of the year.', soonHow: 'How it works', soonS1: 'Each player gets 13 cards and calls how many tricks they will take.', soonS2: 'The highest bidder picks the trump suit.', soonS3: 'Every trick counts, and hitting your exact call earns a bonus.', soonS4: 'A round is 13 tricks; most points at the end wins.', notifyMe: 'Can’t wait',
     mustDraw: 'Nothing to play, draw a tile', drawBtn: 'Draw',
-    musicL: 'Music', musicSub: 'Background music while you play', musicPick: 'Music style', mpTrack: 'Lamma tune', mpCalm: 'Calm', tryTune: 'Hear the new tune', tuneOn: 'Music is on — turn it off in Settings', themeL: 'Game theme', themeSub: 'Change the whole look', change: 'Change', howTo: 'How to play', howToSub: 'A quick guide for each game', open: 'Open',
+    themeL: 'Game theme', themeSub: 'Change the whole look', change: 'Change', howTo: 'How to play', howToSub: 'A quick guide for each game', open: 'Open',
     secSound: 'Sound & vibration', vibe: 'Vibration', vibeSub: 'On dice rolls and wins',
     secPlay: 'Gameplay', secPrivacy: 'Privacy', showOnline: 'Show online status', showOnlineSub: 'Friends can see when you’re online',
     secLook: 'Appearance', secAbout: 'About لمّة', shareGame: 'Share the game', shareSub: 'Invite friends to play', share: 'Share', version: 'Version', myId: 'Your account id', copy: 'Copy', copied: 'Copied ✓', shareText: 'Come play backgammon, dominoes and Ludo with me on لمّة',
     reactL: 'Emoji', exitQ: 'Leave لمّة?', exitNo: 'No, keep playing', exitYes: 'Exit', gchat: 'Chat', gchatPh: 'Message your friends...', timerAsk: '{name} wants a {s}s turn timer', coins: 'Coins', shop: 'Shop', buy: 'Buy', owned: 'Owned', equipped: 'Active', notEnough: 'Not enough coins', earned: 'You earned {n} coins',
-    settings: 'Settings', language: 'Language', music: 'Music', sounds: 'Sounds', yourName: 'Your name', close: 'Done',
+    settings: 'Settings', language: 'Language', sounds: 'Sounds', yourName: 'Your name', close: 'Done',
     roll: 'Roll dice', undo: 'Undo', thinking: 'Thinking…',
     whoStarts: 'Who starts?', youStart: 'You start', botStarts: '{name} starts', tie: 'Tie, rolling again',
     noMoves: 'No moves this time', botNoMoves: '{name} has no moves',
@@ -3395,7 +3242,7 @@ function applyLang() {
 
 var AVATARS = ['😎', '🧔🏽', '👩🏽', '🧕🏽', '👨🏽‍🦱', '🦁', '🐪', '🦅'];
 var SKINS = ['sadaf', 'khayamiya', 'neon', 'marble', 'pharaoh'];
-var APP_VER = '3.4.0';
+var APP_VER = '3.4.1';
 var BOTS = [{ k: 0, av: '🧑🏽' }, { k: 1, av: '👴🏽' }, { k: 2, av: '🧔🏽' }, { k: 3, av: '👵🏽' }];
 function botsFor(level, count) {
   var first = { easy: 0, medium: 1, hard: 2 }[level] || 0;
@@ -4862,7 +4709,6 @@ function wireToggles(w, reopen) {
     var key = tg.getAttribute('data-tg'), val = tg.getAttribute('aria-checked') !== 'true';
     tg.setAttribute('aria-checked', String(val)); Snd.play('tap');
     if (key === 'sfx') { S.sfx = val; Snd.setSfx(val); }
-    else if (key === 'music') { S.music = val; Snd.setMusic(val); if (val) Snd.unlock(); }
     else if (key === 'vibe') { S.vibe = val; if (val) buzz(30); }
     else if (key === 'showOnline') { S.showOnline = val; setPresenceVisible(val); }
     else if (key === 'push') { if (val) enablePush(true).then(reopen); else disablePush().then(reopen); }
@@ -4876,8 +4722,6 @@ function openSettings() {
   var html = '<h2>' + t('gameSet') + '</h2>' +
     grp(t('secSound'),
       setRow(t('sounds'), '', swBtn('sfx', S.sfx)) +
-      setRow(t('musicL'), t('musicSub'), swBtn('music', S.music)) +
-      field(t('musicPick'), segHTML('musicPick', [['track', t('mpTrack')], ['calm', t('mpCalm')]], S.musicPick || 'track')) +
       ('vibrate' in navigator ? setRow(t('vibe'), t('vibeSub'), swBtn('vibe', S.vibe !== false)) : '')) +
     grp(t('secPlay'), field(t('pace'), segHTML('pace', [['calm', t('paceCalm')], ['normal', t('paceNormal')], ['fast', t('paceFast')]], S.pace || 'calm'))) +
     grp(t('secLook'),
@@ -4892,12 +4736,6 @@ function openSettings() {
   var w = openSheet(html);
   bindSeg(w, function (k, v) {
     if (k === 'pace') { S.pace = v; save(); applyPace(); return; }
-    if (k === 'musicPick') {
-      S.musicPick = v; Snd.setStyle(v);
-      // اختيار النوع والموسيقى مقفولة = عايز يسمعها
-      if (!S.music) { S.music = true; Snd.setMusic(true); Snd.unlock(); var mt = $('[data-tg="music"]', w); if (mt) mt.setAttribute('aria-checked', 'true'); }
-      save(); return;
-    }
     if (k !== 'lang' || v === S.lang) return;
     S.lang = v; save(); applyLang(); closeSheet(w); refreshScreen(); setTimeout(openSettings, 300);
   });
@@ -5719,7 +5557,7 @@ function openSoon() {
  * وبعد أي تحديث بيظهر «الجديد في الإصدار» مرة واحدة. */
 var UPD_URL = 'https://technicalteam774.github.io/lamma/version.json';
 var APK_PAGE = 'https://github.com/TechnicalTeam774/lamma/releases/latest';
-var CHANGES = {"3.4.0": ["🏁 الأونلاين بقى أعدل: اللي بيخرج في نص الجيم بيتحسب عليه خسارة، واللي النت قطع عنده بيرجع لنفس الجيم، وفي ألعاب الأربعة الكمبيوتر بيكمّل مكانه", "⚽🎱 كورة الأساطير والبلياردو بقوا أونلاين مع صحابك، كل واحد من موبايله", "💾 ادخل بحساب جوجل، وكوينزك ومشترياتك وفريق الكورة بيرجعولك على أي موبايل جديد", "🏆 مكسبك في الكورة والبلياردو بقى بيزوّد المستوى والتحديات والصندوق ومسابقة الأسبوع", "🧠 الكمبيوتر «معلّم» بقى أشطر بجد في الدومنة والبصرة والطرنيب والاستيمشن، ومن غير ما يبص في ورقك"], "3.3.1": ["🎄 موسم الكريسماس خلص: شلنا الثيم والتلج وبابا نويل، واللعبة رجعت لشكلها الأصلي", "🎨 لو كنت مختار ثيم أو ورق الكريسماس، هترجع لوحدك للشكل الأساسي"], "3.3.0": ["📱 البلياردو بقى بيتلعب بالعرض: اقلب الموبايل والعب، حتى لو لفّ الشاشة عندك مقفول", "🎯 سهم التنشين أوضح: بيوريك الكورة رايحة فين، والباقي عليك إنت", "🪵 العصاية بقت أتقل وأنعم في إيدك، والجيب مبقاش ينوّر قبل الضربة"], "3.2.0": ["🎯 تحكم أدق في العصاية: حرّك صباعك بالراحة للتنشين الدقيق وبسرعة للّفّة الكبيرة، والتنشين مبيتحركش وإنت بتسيب الشاشة", "🔍 عدسة بتكبّرلك مكان الخبطة وإنت بتنشّن على الموبايل، والجيب بينوّر لما الكورة تبقى رايحاله", "💪 قوة الضربة بتثبت على اللي اخترته، ولو رجّعت صباعك لفوق الضربة بتتلغي"], "3.1.0": ["🎱 البلياردو بقى زي الترابيزة الحقيقية: الكورة بتزحلق وتتدحرج وتهدّي بالراحة، والحروف بترجّعها حسب قوة الضربة", "🌀 السبين بقى حقيقي: متابعة ورجوع وأقواس، وتغيير زاوية الرجوع من الحرف", "🎯 تنشين أدق: اسحب عشان تلف العصاية من غير ما تنط، ودوسة سريعة توجّهها"], "3.0.1": ["🎱 كور البلياردو بقت تتحرك بنعومة وبسرعتها الحقيقية حتى على الموبايلات الأضعف", "🟢 الكورة بتتدحرج وتهدّي بالتدريج لحد ما تقف، زي الترابيزة الحقيقية"], "3.0.0": ["✨ شكل جديد للعبة كلها: نفس الألوان والأزرار في كل شاشة، ونقشة خيامية على الكروت والشاشات", "🎲 الحركة بقت طبيعية: الورق بيطير من إيدك للترابيزة والأكلة بتتلمّ للي كسبها، وحجر الدومنة بينزل في مكانه، والزهر بيتدحرج", "⚽🎱 كشافات وضلال في ملاعب الكورة ونور فوق ترابيزة البلياردو، وشرر وتراب مع الضربات والأجوان", "🎉 احتفال جديد لما تكسب، والصندوق بيتفتح قدامك والكوينز بتطير على رصيدك", "🔄 لودو والسلّم والشطرنج وأربعة تكسب بقوا أكبر وأوضح لما تلف الموبايل بالعرض"], "2.2.0": ["⚽ جديد: كورة الأساطير — ماتشات 1 ضد 1 بالراس والشوطة والقوى الخاصة", "12 لعيب منهم 4 أساطير هم الأقوى — اشتريهم ورقّي سرعتهم ونطّهم وشوطتهم بالكوينز", "مشوار من 5 دوريات و30 ماتش، وكل دوري آخره ماتش زعيم", "ماتش سريع بـ 4 مستويات (سهل لحد أسطوري)، واتنين يلعبوا على موبايل واحد", "🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم"], "2.1.5": ["🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم", "طاقية بابا نويل على صورتك مع ثيم الكريسماس، وشاشة البداية بقت كريسماس", "الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول"], "2.1.4": ["الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز"], "2.1.3": ["الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة"], "2.1.2": ["شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "شاشة الأصحاب وترتيب الصحاب اتظبطوا، ومبقاش فيه حاجة طالعة برّه الشاشة", "«إزاي تلعب» بقت الألعاب كلها قدامك في شبكة", "ملفي والإحصائيات اتظبطوا", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل"], "2.1.1": ["الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لما تدوس على إشعار رسالة، بيفتحلك الشات بتاعها على طول", "زرار «جرّب الإشعارات» بقى يقولك السبب بالظبط لو فيه مشكلة", "نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.1.0": ["نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.0.0": ["شكل جديد للعبة كلها: رئيسية مرتبة، شريط تنقّل تحت، وإعدادات ومحل وشرح بتصميم واحد", "ترابيزة كوتشينة حقيقية للبصرة واستيمشن، وتقدر تغيّر لونها من المحل", "استيمشن: اللاعيبة قاعدين حوالين الترابيزة، وكل ورقة بتنزل قدام صاحبها", "لعبة جديدة: أربعة تكسب — ضد الكمبيوتر أو مع صاحبك", "الردود جوه اللعب اتغيّرت: جُمل جاهزة وإيموجي بشكل أهدى", "زرار الرجوع: ضغطتين على الرئيسية يقفلوا الأبلكيشن", "استيمشن وأربعة تكسب بقوا في تحدّي الصحاب وفي نتايجك", "بروفايل الصاحب بشكل جديد"], "1.1.1": ["كل تحديث بقى له رقم جديد، فالأبلكيشن هيبلّغك بيه أول ما ينزل", "زرار «نزّل التحديث» بقى ينزّل ملف الأبلكيشن على طول", "اللعبة بتفتح أسرع بكتير", "رقم حسابك بقى يبان في الإعدادات"], "1.1.0": ["اللعبة بقت تفتح أسرع بكتير — فايربيز مابقتش توقف ظهور اللعبة، والملفات بتتخزّن من أول مرة", "رقم الإصدار بقى واحد في كل مكان — في الأبلكيشن وفي صفحة التنزيل", "استيمشن بقت تتلعب مع صحابك — أربعة أونلاين، بالمناقصة والحكم والتوقّع", "لوحة المزايدة اتحركت فوق، مابقتش مغطّية الورق اللي في إيدك", "شكل الكوتشينة اتعمل من أول وجديد: ورق زي الحقيقي، والورق في إيدك بيتفرد مروحة", "الأكلة بقت تفضل على الترابيزة لحد ما تشوف الورقة الرابعة ومين كسبها", "بورد لودو اتعمل من جديد بشكل أحلى", "موسيقى جديدة هادية، والقديمة اللي فيها خرشة اتشالت", "زرار الرجوع بقى يشتغل صح ويسألك قبل ما تخرج", "المحل كبر: 11 ثيم و7 ورق و7 أحجار و7 إيموجي و7 إطارات، وكل تبويب بيقولك الحاجة بتبان فين", "الإشعارات: القناة بقت تتعمل مع فتح الأبلكيشن، والإشعار بيبان جوه اللعبة، وتجربة الإشعار بقت تقولك وقفت فين بالظبط", "رقم حسابك بقى يبان في الإعدادات عشان نقدر نفحص الإشعارات"], "1.0.12": ["لعبة جديدة: استيمشن بأربع لاعيبة، بالمناقصة والحكم والتوقّع", "شرح كامل لاستيمشن جوه اللعبة: إزاي تزايد وتحسب نقطك", "تصليح الإشعارات: الجهاز بقى يتسجّل صح أول ما يفتح الأبلكيشن"]};
+var CHANGES = {"3.4.1": ["🔇 شلنا الموسيقى والنغمات اللي كانت بتشتغل في الخلفية، عشان صوتها كان فيه خرخشة", "🎲 أصوات اللعب نفسها زي ما هي: الزهر والورق والكور، وتقدر تقفلها من الإعدادات"], "3.4.0": ["🏁 الأونلاين بقى أعدل: اللي بيخرج في نص الجيم بيتحسب عليه خسارة، واللي النت قطع عنده بيرجع لنفس الجيم، وفي ألعاب الأربعة الكمبيوتر بيكمّل مكانه", "⚽🎱 كورة الأساطير والبلياردو بقوا أونلاين مع صحابك، كل واحد من موبايله", "💾 ادخل بحساب جوجل، وكوينزك ومشترياتك وفريق الكورة بيرجعولك على أي موبايل جديد", "🏆 مكسبك في الكورة والبلياردو بقى بيزوّد المستوى والتحديات والصندوق ومسابقة الأسبوع", "🧠 الكمبيوتر «معلّم» بقى أشطر بجد في الدومنة والبصرة والطرنيب والاستيمشن، ومن غير ما يبص في ورقك"], "3.3.1": ["🎄 موسم الكريسماس خلص: شلنا الثيم والتلج وبابا نويل، واللعبة رجعت لشكلها الأصلي", "🎨 لو كنت مختار ثيم أو ورق الكريسماس، هترجع لوحدك للشكل الأساسي"], "3.3.0": ["📱 البلياردو بقى بيتلعب بالعرض: اقلب الموبايل والعب، حتى لو لفّ الشاشة عندك مقفول", "🎯 سهم التنشين أوضح: بيوريك الكورة رايحة فين، والباقي عليك إنت", "🪵 العصاية بقت أتقل وأنعم في إيدك، والجيب مبقاش ينوّر قبل الضربة"], "3.2.0": ["🎯 تحكم أدق في العصاية: حرّك صباعك بالراحة للتنشين الدقيق وبسرعة للّفّة الكبيرة، والتنشين مبيتحركش وإنت بتسيب الشاشة", "🔍 عدسة بتكبّرلك مكان الخبطة وإنت بتنشّن على الموبايل، والجيب بينوّر لما الكورة تبقى رايحاله", "💪 قوة الضربة بتثبت على اللي اخترته، ولو رجّعت صباعك لفوق الضربة بتتلغي"], "3.1.0": ["🎱 البلياردو بقى زي الترابيزة الحقيقية: الكورة بتزحلق وتتدحرج وتهدّي بالراحة، والحروف بترجّعها حسب قوة الضربة", "🌀 السبين بقى حقيقي: متابعة ورجوع وأقواس، وتغيير زاوية الرجوع من الحرف", "🎯 تنشين أدق: اسحب عشان تلف العصاية من غير ما تنط، ودوسة سريعة توجّهها"], "3.0.1": ["🎱 كور البلياردو بقت تتحرك بنعومة وبسرعتها الحقيقية حتى على الموبايلات الأضعف", "🟢 الكورة بتتدحرج وتهدّي بالتدريج لحد ما تقف، زي الترابيزة الحقيقية"], "3.0.0": ["✨ شكل جديد للعبة كلها: نفس الألوان والأزرار في كل شاشة، ونقشة خيامية على الكروت والشاشات", "🎲 الحركة بقت طبيعية: الورق بيطير من إيدك للترابيزة والأكلة بتتلمّ للي كسبها، وحجر الدومنة بينزل في مكانه، والزهر بيتدحرج", "⚽🎱 كشافات وضلال في ملاعب الكورة ونور فوق ترابيزة البلياردو، وشرر وتراب مع الضربات والأجوان", "🎉 احتفال جديد لما تكسب، والصندوق بيتفتح قدامك والكوينز بتطير على رصيدك", "🔄 لودو والسلّم والشطرنج وأربعة تكسب بقوا أكبر وأوضح لما تلف الموبايل بالعرض"], "2.2.0": ["⚽ جديد: كورة الأساطير — ماتشات 1 ضد 1 بالراس والشوطة والقوى الخاصة", "12 لعيب منهم 4 أساطير هم الأقوى — اشتريهم ورقّي سرعتهم ونطّهم وشوطتهم بالكوينز", "مشوار من 5 دوريات و30 ماتش، وكل دوري آخره ماتش زعيم", "ماتش سريع بـ 4 مستويات (سهل لحد أسطوري)، واتنين يلعبوا على موبايل واحد", "🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم"], "2.1.5": ["🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم", "طاقية بابا نويل على صورتك مع ثيم الكريسماس، وشاشة البداية بقت كريسماس", "الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول"], "2.1.4": ["الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز"], "2.1.3": ["الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة"], "2.1.2": ["شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "شاشة الأصحاب وترتيب الصحاب اتظبطوا، ومبقاش فيه حاجة طالعة برّه الشاشة", "«إزاي تلعب» بقت الألعاب كلها قدامك في شبكة", "ملفي والإحصائيات اتظبطوا", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل"], "2.1.1": ["الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لما تدوس على إشعار رسالة، بيفتحلك الشات بتاعها على طول", "زرار «جرّب الإشعارات» بقى يقولك السبب بالظبط لو فيه مشكلة", "نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.1.0": ["نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.0.0": ["شكل جديد للعبة كلها: رئيسية مرتبة، شريط تنقّل تحت، وإعدادات ومحل وشرح بتصميم واحد", "ترابيزة كوتشينة حقيقية للبصرة واستيمشن، وتقدر تغيّر لونها من المحل", "استيمشن: اللاعيبة قاعدين حوالين الترابيزة، وكل ورقة بتنزل قدام صاحبها", "لعبة جديدة: أربعة تكسب — ضد الكمبيوتر أو مع صاحبك", "الردود جوه اللعب اتغيّرت: جُمل جاهزة وإيموجي بشكل أهدى", "زرار الرجوع: ضغطتين على الرئيسية يقفلوا الأبلكيشن", "استيمشن وأربعة تكسب بقوا في تحدّي الصحاب وفي نتايجك", "بروفايل الصاحب بشكل جديد"], "1.1.1": ["كل تحديث بقى له رقم جديد، فالأبلكيشن هيبلّغك بيه أول ما ينزل", "زرار «نزّل التحديث» بقى ينزّل ملف الأبلكيشن على طول", "اللعبة بتفتح أسرع بكتير", "رقم حسابك بقى يبان في الإعدادات"], "1.1.0": ["اللعبة بقت تفتح أسرع بكتير — فايربيز مابقتش توقف ظهور اللعبة، والملفات بتتخزّن من أول مرة", "رقم الإصدار بقى واحد في كل مكان — في الأبلكيشن وفي صفحة التنزيل", "استيمشن بقت تتلعب مع صحابك — أربعة أونلاين، بالمناقصة والحكم والتوقّع", "لوحة المزايدة اتحركت فوق، مابقتش مغطّية الورق اللي في إيدك", "شكل الكوتشينة اتعمل من أول وجديد: ورق زي الحقيقي، والورق في إيدك بيتفرد مروحة", "الأكلة بقت تفضل على الترابيزة لحد ما تشوف الورقة الرابعة ومين كسبها", "بورد لودو اتعمل من جديد بشكل أحلى", "موسيقى جديدة هادية، والقديمة اللي فيها خرشة اتشالت", "زرار الرجوع بقى يشتغل صح ويسألك قبل ما تخرج", "المحل كبر: 11 ثيم و7 ورق و7 أحجار و7 إيموجي و7 إطارات، وكل تبويب بيقولك الحاجة بتبان فين", "الإشعارات: القناة بقت تتعمل مع فتح الأبلكيشن، والإشعار بيبان جوه اللعبة، وتجربة الإشعار بقت تقولك وقفت فين بالظبط", "رقم حسابك بقى يبان في الإعدادات عشان نقدر نفحص الإشعارات"], "1.0.12": ["لعبة جديدة: استيمشن بأربع لاعيبة، بالمناقصة والحكم والتوقّع", "شرح كامل لاستيمشن جوه اللعبة: إزاي تزايد وتحسب نقطك", "تصليح الإشعارات: الجهاز بقى يتسجّل صح أول ما يفتح الأبلكيشن"]};
 function verNum(v) { var p = String(v || '0').split('.'); return (+p[0] || 0) * 1e6 + (+p[1] || 0) * 1e3 + (+p[2] || 0); }
 var updLast = 0;
 function checkUpdate(manual) {
@@ -5761,15 +5599,8 @@ function showWhatsNew() {
   var notes = CHANGES[APP_VER];
   if (!notes || !notes.length) return;
   var sh = openSheet('<div class="upd-ic">✨</div><p class="res-title">' + t('newIn', { v: APP_VER }) + '</p>' + notesHTML(notes) +
-    (S.music && S.musicPick !== 'calm' ? '' : '<button class="btn plain wide" data-tune>🎵 ' + t('tryTune') + '</button>') +
     '<button class="btn cta" data-ok>' + t('letsGo') + '</button>');
   $('[data-ok]', sh).addEventListener('click', function () { closeSheet(sh); });
-  var tb = $('[data-tune]', sh);
-  if (tb) tb.addEventListener('click', function () {
-    S.music = true; S.musicPick = 'track'; save();
-    Snd.setStyle('track'); Snd.setMusic(true); Snd.unlock();
-    tb.remove(); toast(t('tuneOn'));
-  });
 }
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'visible' && Date.now() - updLast > 6 * 3600000) checkUpdate(false);
@@ -10595,8 +10426,6 @@ applyLang();
 document.documentElement.setAttribute('data-skin', S.skin);
 applyTheme();
 Snd.setSfx(S.sfx);
-Snd.setStyle(S.musicPick || 'track');
-Snd.setMusic(!!S.music);
 document.addEventListener('pointerdown', function () { Snd.unlock(); }, { once: true });
 renderWelcome();
 requestAnimationFrame(function () { setTimeout(loadFirebase, 0); });
