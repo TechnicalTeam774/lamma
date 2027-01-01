@@ -649,7 +649,7 @@ html.in-game .amb { display: none; }
 .float-msg.in { opacity: 1; transform: none; }
 .float-msg b { margin-inline-end: 6px; }
 
-.away-bar { position: fixed; inset-inline: 10px; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #3b1f2b; color: #ffd9d6; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8); font-weight: 700; font-size: .9rem; }
+.away-bar { position: fixed; inset-inline: 10px; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 28; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #3b1f2b; color: #ffd9d6; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8); font-weight: 700; font-size: .9rem; }
 .away-bar span { flex: 1; }
 
 /* ===== المستوى والتحديات والإحصائيات والإطارات ===== */
@@ -1458,6 +1458,8 @@ html[dir="rtl"] .send-ic svg { transform: scaleX(-1); }
 .kh-tile.wide { grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; } .kh-tile.wide i { grid-row: span 2; }
 .kh-tile em { position: absolute; top: 10px; inset-inline-end: 12px; font-style: normal; font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); }
 .kh-tile.soon { opacity: .75; }
+.back-cover { position: fixed; inset: 0; z-index: 44; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--bg); color: var(--ink); }
+.net-stage { position: fixed; inset: 0; display: grid; align-content: start; }
 .kh-h { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 0 0; font-size: 1rem; } .kh-h small { font-size: .72rem; color: var(--ink-2); font-weight: 700; }
 .kh-path { display: grid; gap: 8px; }
 .kp-lg { padding: 10px 12px; border-radius: 16px; background: var(--surface-2); } .kp-lg.lock { opacity: .5; }
@@ -2041,6 +2043,42 @@ var FIREBASE_CONFIG = {
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* لمّة — تفكير «معلّم»
+ * بيتخيّل الورق اللي مش باين على كام شكل ممكن (من غير ما يبص في ورق حد)، ويكمّل الدور في كل شكل، ويختار أحسن حركة في المتوسط. */
+(function (root) {
+  'use strict';
+  /** يوزّع اللي مش باين على الباقيين. sizes: كام ورقة عند كل واحد، ok(p, c): ينفع تكون عنده؟ (اللي زاد بيرجع في left) */
+  function deal(cards, sizes, ok, rnd) {
+    var n = sizes.length, hands = sizes.map(function () { return []; }), left = [], pool = cards.slice(), i, j, t, p;
+    for (i = pool.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var need = 0; sizes.forEach(function (x) { need += x; });
+    var can = pool.map(function (c) { var k = 0; for (p = 0; p < n; p++) if (sizes[p] && ok(p, c)) k++; return k; });
+    var ord = pool.map(function (_, k) { return k; }), spare = pool.length - need;
+    // اللي ليه مكان واحد بس يتحط الأول. ولو في سحب، بعض الورق بيروح هناك بالصدفة
+    if (spare > 0) { var out = {}; for (i = 0; i < pool.length && spare > 0; i++) if (can[i] === 0) { out[i] = 1; spare--; } for (i = 0; i < pool.length && spare > 0; i++) if (!out[i]) { out[i] = 1; spare--; } ord = ord.filter(function (k) { if (out[k]) left.push(pool[k]); return !out[k]; }); }
+    ord.sort(function (a, b) { return can[a] - can[b]; });
+    ord.forEach(function (k) {
+      var c = pool[k], tot = 0, w = [], r;
+      for (p = 0; p < n; p++) { w[p] = sizes[p] > hands[p].length && ok(p, c) ? sizes[p] - hands[p].length : 0; tot += w[p]; }
+      if (!tot) for (p = 0; p < n; p++) { w[p] = Math.max(0, sizes[p] - hands[p].length); tot += w[p]; }
+      r = rnd() * tot;
+      for (p = 0; p < n; p++) { r -= w[p]; if (r < 0 && w[p]) { hands[p].push(c); return; } }
+      for (p = n - 1; p >= 0; p--) if (w[p]) { hands[p].push(c); return; }
+    });
+    return { hands: hands, left: left };
+  }
+  /** opts: الاختيارات، sample(): عالم متخيّل، play(عالم، اختيار): نتيجته. بيقف لما الوقت يخلص عشان الشاشة متهنّجش */
+  function best(opts, max, sample, play, ms) {
+    var sum = opts.map(function () { return 0; }), n = 0, i, w, now = function () { return root.performance ? root.performance.now() : Date.now(); }, t0 = now(), b = 0;
+    if (opts.length < 2) return { i: 0, avg: [0], n: 0 };
+    while (n < max && (n < 6 || now() - t0 < (ms || api.ms))) { w = sample(); for (i = 0; i < opts.length; i++) sum[i] += play(w, opts[i]); n++; }
+    for (i = 1; i < opts.length; i++) if (sum[i] > sum[b]) b = i;
+    return { i: b, avg: sum.map(function (x) { return x / n; }), n: n };
+  }
+  var api = { deal: deal, best: best, ms: 110 };
+  root.Mind = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* لمّة — محرك الدومنة (دبل 6، من 2 لـ 4 لاعيبة) */
 (function (root) {
   'use strict';
@@ -2157,6 +2195,32 @@ var FIREBASE_CONFIG = {
     return fullSet().filter(function (x) { return !seen[x[0] + '-' + x[1]]; });
   }
 
+  function copy(st) {
+    return { n: st.n, hands: st.hands.map(function (x) { return x.slice(); }), bone: st.bone.slice(), chain: st.chain.slice(), anchor: st.anchor, ends: st.ends ? st.ends.slice() : null,
+      forced: st.forced, passes: st.passes, lacks: st.lacks.map(function (l) { return Object.assign({}, l); }) };
+  }
+  // معلّم: بيفتكر مين باص على إيه، ويجرّب كل حجر في كذا توزيعة ممكنة لحد آخر الدور
+  function think(st, p, opts, rnd) {
+    var un = unseen(st, p), sizes = st.hands.map(function (x, q) { return q === p ? 0 : x.length; }), key = function (t) { return Math.min(t[0], t[1]) + '-' + Math.max(t[0], t[1]); };
+    var r = root.Mind.best(opts, 60, function () {
+      var d = root.Mind.deal(un, sizes, function (q, t) { var l = st.lacks[q]; return !(l && (l[t[0]] || l[t[1]])); }, rnd), w = copy(st);
+      w.hands = d.hands; w.hands[p] = st.hands[p].slice(); w.bone = d.left;
+      return w;
+    }, function (w0, op) {
+      var w = copy(w0), q = p, g = 0, res, c;
+      play(w, p, op.i, op.side === 'C' ? 'R' : op.side);
+      while (!(res = roundResult(w)) && g++ < 120) {
+        q = (q + 1) % w.n;
+        while (!playable(w, q).length && w.bone.length) draw(w, q);
+        c = choose(w, q, 'medium', rnd);
+        if (c) play(w, q, c.i, c.side === 'C' ? 'R' : c.side); else pass(w, q);
+      }
+      if (!res || res.winner < 0) return 0;
+      return res.winner === p ? res.points + 12 : -(res.points + 12) / (w.n - 1);
+    });
+    return opts[r.i];
+  }
+
   function choose(st, p, level, rnd) {
     rnd = rnd || Math.random;
     var h = st.hands[p], opts = [], i, k;
@@ -2169,32 +2233,12 @@ var FIREBASE_CONFIG = {
     if (!opts.length) return null;
     if (opts.length === 1) return opts[0];
     if (level === 'easy' && rnd() < 0.7) return opts[Math.floor(rnd() * opts.length)];
-    var best = null, bs = -Infinity, next = (p + 1) % st.n;
+    if (level === 'hard' && root.Mind) return think(st, p, opts, rnd);
+    var best = null, bs = -Infinity;
     for (k = 0; k < opts.length; k++) {
       var op = opts[k], t = op.t, sc = t[0] + t[1];
       if (t[0] === t[1]) sc += 2.5;
-      if (level === 'hard') {
-        var ne = afterEnds(st, t, op.side), rest = h.filter(function (_, j) { return j !== op.i; });
-        var flex = rest.filter(function (x) { return has(x, ne[0]) || has(x, ne[1]); }).length;
-        sc += flex * 1.4;
-        [ne[0], ne[1]].forEach(function (v) {
-          sc += rest.filter(function (x) { return has(x, v); }).length * 0.5;
-          if (st.lacks[next][v]) sc += 2.5;
-        });
-        if (!st.bone.length && rest.length) {
-          var un = unseen(st, p, t), othersCan = un.some(function (x) { return has(x, ne[0]) || has(x, ne[1]); });
-          if (!othersCan) {
-            if (flex > 0) sc += 6;
-            else {
-              var others = 0, cnt = 0, q;
-              for (q = 0; q < st.n; q++) if (q !== p) cnt += st.hands[q].length;
-              var avg = un.length ? handPips(un) / un.length : 6;
-              others = avg * (cnt / Math.max(1, st.n - 1));
-              sc += handPips(rest) < others ? 20 : -20;
-            }
-          }
-        }
-      } else sc += rnd() * 1.5;
+      sc += rnd() * 1.5;
       if (sc > bs) { bs = sc; best = op; }
     }
     return best;
@@ -2700,11 +2744,35 @@ var FIREBASE_CONFIG = {
     const h = Math.max(1, st.hands[1 - p].length);
     return Math.min(1, (bad / unseen.length) * h);
   }
+  // معلّم: عارف الورق اللي نزل كله، فبيتخيّل ورق الخصم من الباقي ويكمّل التوزيعة دي والتوزيعة اللي بعدها
+  function think(st, p, rnd) {
+    const known = new Set(st.seen); st.hands[p].forEach(c => known.add(c.id)); st.table.forEach(c => known.add(c.id));
+    const un = deck().filter(c => !known.has(c.id)), sizes = [0, 0]; sizes[1 - p] = st.hands[1 - p].length;
+    const opts = st.hands[p].map((_, i) => i), half = 26;
+    const val = w => {
+      const d = w.piles[p] - w.piles[1 - p];
+      let v = w.basraPts[p] - w.basraPts[1 - p];
+      if (!w.deck.length && !w.hands[0].length && !w.hands[1].length) v += d > 0 ? 30 : d < 0 ? -30 : 0;
+      else v += 30 * Math.max(-1, Math.min(1, d / Math.max(6, (half * 2 - w.piles[0] - w.piles[1]) * 0.75)));
+      return v;
+    };
+    return root.Mind.best(opts, 90, () => {
+      const d = root.Mind.deal(un, sizes, () => true, rnd), hands = [st.hands[0], st.hands[1]];
+      hands[p] = st.hands[p]; hands[1 - p] = d.hands[1 - p];
+      return { hands: hands, deck: d.left };
+    }, (w0, i) => {
+      const w = { deck: w0.deck.slice(), table: st.table.slice(), hands: [w0.hands[0].slice(), w0.hands[1].slice()], piles: st.piles.slice(), basras: st.basras.slice(), basraPts: st.basraPts.slice(), lastCap: st.lastCap, turn: st.turn, first: st.first, seen: new Set() };
+      let r = play(w, p, i), deals = r.dealt ? 1 : 0, g = 0;
+      while (!r.roundOver && deals < 2 && g++ < 40) { r = play(w, w.turn, choose(w, w.turn, 'medium', rnd)); if (r.dealt) deals++; }
+      return val(w);
+    }).i;
+  }
   function choose(st, p, level, rnd) {
     rnd = rnd || Math.random;
     const hand = st.hands[p];
     if (hand.length === 1) return 0;
     if (level === 'easy' && rnd() < 0.5) return Math.floor(rnd() * hand.length);
+    if (level === 'hard' && root.Mind) return think(st, p, rnd);
     let best = 0, bs = -1e9;
     hand.forEach((c, i) => {
       const r = captureFor(c, st.table);
@@ -2714,11 +2782,7 @@ var FIREBASE_CONFIG = {
       else if (power && !r.basra) sc -= Math.max(0, 7 - r.take.length * 1.5);
       if (!r.take.length && (c.r === 12 || c.r === 13)) sc += 0.6;       // الصور أأمن ترميها
       if (!r.take.length) sc -= c.r <= 10 ? c.r * 0.08 : 0;
-      if (level === 'hard') {
-        const ids = new Set(r.take.map(x => x.id));
-        const after = r.take.length ? st.table.filter(x => !ids.has(x.id)) : st.table.concat([c]);
-        sc -= basraRisk(st, p, after) * 12;
-      } else sc += rnd() * (level === 'easy' ? 4 : 1.5);
+      sc += rnd() * (level === 'easy' ? 4 : 1.5);
       if (sc > bs) { bs = sc; best = i; }
     });
     return best;
@@ -2983,13 +3047,14 @@ var FIREBASE_CONFIG = {
 var T = window.Tawla, D = window.Domino, Snd = window.Sound;
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms * paceK()); }); };
+var FAST = false;   // بنعيد حركات جيم فات بسرعة من غير حركة ولا صوت (لما ترجع لجيم كنت فيه)
+var sleep = function (ms) { return FAST ? Promise.resolve() : new Promise(function (r) { setTimeout(r, ms * paceK()); }); };
 var rnd = function () {
   if (window.crypto && window.crypto.getRandomValues) { var a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] / 4294967296; }
   return Math.random();
 };
 var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-function prefersReduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function prefersReduced() { return FAST || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
 /* ----- الحفظ على الجهاز ----- */
 var KEY = 'lamma.v1';
@@ -2997,7 +3062,7 @@ var S = {
   name: '', avatar: '😎', photo: '', pace: 'calm', lang: 'ar', music: false, sfx: true, skin: 'sadaf', coins: 100, owned: [],
   setup: { tawla: { variant: 'aada', level: 'medium', target: 3, timer: 0 }, domino: { players: 2, level: 'medium', target: 101, timer: 0 },
     ludo: { players: 4, level: 'medium', timer: 0 }, chess: { side: 'w', level: 'medium', timer: 0 }, basra: { level: 'medium', target: 101, timer: 0 }, estimation: { level: 'medium', target: 4, timer: 0 }, c4: { level: 'medium', timer: 0 }, tarneeb: { level: 'medium', target: 31, timer: 0 }, snl: { players: 2, timer: 0 } },
-  stats: { tarneeb: { w: 0, p: 0 }, snl: { w: 0, p: 0 }, c4: { w: 0, p: 0 }, estimation: { w: 0, p: 0 }, tawla: { w: 0, p: 0 }, domino: { w: 0, p: 0 }, ludo: { w: 0, p: 0 }, chess: { w: 0, p: 0 }, basra: { w: 0, p: 0 } }
+  stats: { kora: { w: 0, p: 0 }, pool: { w: 0, p: 0 }, tarneeb: { w: 0, p: 0 }, snl: { w: 0, p: 0 }, c4: { w: 0, p: 0 }, estimation: { w: 0, p: 0 }, tawla: { w: 0, p: 0 }, domino: { w: 0, p: 0 }, ludo: { w: 0, p: 0 }, chess: { w: 0, p: 0 }, basra: { w: 0, p: 0 } }
 };
 function deepMerge(a, b) {
   Object.keys(b).forEach(function (k) {
@@ -3006,19 +3071,21 @@ function deepMerge(a, b) {
   });
 }
 try { var saved = JSON.parse(window.localStorage.getItem(KEY) || 'null'); if (saved) deepMerge(S, saved); } catch (e) { /* أول مرة */ }
+// الكورة زمان كانت بتعدّ كسب وخسارة بس: نطلّع منها عدد الماتشات زي باقي الألعاب
+if (S.stats.kora.l != null) { S.stats.kora.p = Math.max(S.stats.kora.p || 0, (S.stats.kora.w || 0) + (S.stats.kora.l || 0) + ((S.kora && S.kora.d) | 0)); delete S.stats.kora.l; }
 if (['aada', 'mahbusa', 't31'].indexOf(S.setup.tawla.variant) < 0) S.setup.tawla.variant = 'aada';
 applyPace();
 /* ----- سرعة اللعب: هادية افتراضيًا ----- */
 var THINK_DOTS = '<i class="think"><i></i><i></i><i></i></i>';
-function paceK() { return { calm: 1.7, normal: 1.3, fast: 1 }[S.pace] || 1.7; }
+function paceK() { return FAST ? 0 : { calm: 1.7, normal: 1.3, fast: 1 }[S.pace] || 1.7; }
 function applyPace() { document.documentElement.style.setProperty('--pace', String(paceK())); }
-function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* التخزين مقفول */ } }
+function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* التخزين مقفول */ } cloudSoon(); }
 
 /* ----- النصوص: مصري وإنجليزي ----- */
 var L = {
   ar: {
     tagline: 'طاولة ودومنة وصحاب',
-    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraArena: 'الملعب', koraArenaRnd: '🎲 عشوائي', mvSec: 'تسلية', mvT: 'أفلام ومسلسلات', mvBanSub: 'مش عارف تتفرج على إيه؟ عربي وأجنبي وهندي وكوري وإسباني', mvIntro: 'اختار أفلام أو مسلسلات والبلد والنوع، ودوس «اختارلي»: كل مرة حاجة جديدة ومتتكررش', mvGemIntro: 'أفلام مش مشهورة قوي، بس لو اتفرجت عليها هتنبهر: غموض وتويستات ورعب بيشغّل دماغك', mvTabs: { film: '🎬 أفلام', series: '📺 مسلسلات', gem: '💎 جواهر' }, mvOrgL: 'البلد', mvGenL: 'النوع', mvOrg: { all: '🌐 الكل', ar: '🇪🇬 عربي', fr: '🌍 أجنبي', in: '🇮🇳 هندي', kr: '🇰🇷 كوري', es: '🇪🇸 إسباني' }, mvAll: 'الكل', mvSeriesTag: '📺 مسلسل', mvGemTag: '💎 جوهرة', mvG: { horror: 'رعب', action: 'أكشن', romance: 'رومانسي', comedy: 'كوميدي', drama: 'دراما', thriller: 'إثارة وغموض', scifi: 'خيال علمي', animation: 'أنيميشن' }, mvRand: '🎲 اختارلي', mvAgain: 'غيره 🎲', mvOk: 'تمام', mvPicked: '🎲 رشّحنالك ده', mvPrev: '↩︎ اللي قبله', mvLeft: 'فاضل {u} من {n} لسه مظهرتش في «اختارلي»', mvLeftNone: 'ظهروا كلهم — اللفة الجاية هتبدأ من الأول', mvDone: '🎉 شفت الـ{n} كلهم في الاختيار ده!', mvDoneSub: 'ابدأ لفة جديدة من الأول، أو جرّب بلد أو نوع تاني', mvRestart: 'ابدأ لفة جديدة 🔄', mvMore: 'عرض أكتر ({n})', mvCountMix: '{a} بوصف عربي + {b} من ويكيبيديا', mvWkLoading: '⏳ بنجيب أفلام أكتر من ويكيبيديا…', mvWkErr: 'مقدرناش نجيب الأفلام الزيادة دلوقتي — اتأكد من النت.', mvWkRetry: 'جرّب تاني', mvWkTag: '🌐 ويكيبيديا', mvWkDescLoading: '⏳ بنجيب القصة…', mvWkNoDesc: 'مفيش وصف متاح — شوف القصة على IMDb.', mvWkSrc: '📖 ويكيبيديا', mvWkNote: 'الأفلام الزيادة جاية من ويكي داتا والوصف بتاعها من ويكيبيديا (CC BY-SA)، وزرار IMDb بيفتح صفحة الفيلم على طول.', mvCountF: ['فيلم واحد', 'فيلمين', 'أفلام', 'فيلم'], mvCountS: ['مسلسل واحد', 'مسلسلين', 'مسلسلات', 'مسلسل'], mvCountG: ['جوهرة واحدة', 'جوهرتين', 'جواهر', 'جوهرة'], mvSave: '☆ هتفرج عليه', mvSaved: '★ في قايمتي', mvList: 'قايمتي', mvListEmpty: 'لسه مضفتش أفلام — دوس «هتفرج عليه» على أي فيلم وهيتحفظ هنا', mvEmpty: 'مفيش حاجة هنا لسه — جرّب نوع أو بلد تاني', mvLoadErr: 'مقدرناش نحمّل الأفلام — اتأكد إن النت شغال وجرّب تاني', mvRetry: 'جرّب تاني', mvNote: 'الوصف من عندنا ومن غير حرق للأحداث. التقييم والتصنيف العمري تلاقيهم على IMDb — وفي أفلام للكبار بس.', koraTeam: 'فريقي', koraTeamBtn: 'فريقي ✏️', koraClubName: 'اسم النادي', koraShort: 'اختصار', koraKitPattern: 'شكل الطقم', koraC1: 'اللون الأساسي', koraC2: 'اللون التاني', koraShorts: 'الشورت', koraSocks: 'الشراب', koraPlayers: 'أسامي اللعيبة', koraPlayersHint: 'سمّي أي لعيب باللي تحبه — الاسم بيظهر في الماتشات', koraNum: 'رقم', koraOthers: 'الأندية التانية', koraOthersHint: 'دوس على أي نادي وسمّيه وغيّر طقمه', koraDefault: 'رجّع الأصلي', koraDone: 'تمام', koraSkills: 'المهارات', koraSkillsHint: 'اشتري مهارات والبسها في الماتش — معاك خانتين', koraEquip: 'البسها', koraUnequip: 'اقلعها', koraSlotsFull: 'الخانتين مليانين — اقلع مهارة الأول', koraSkillBought: 'المهارة بقت بتاعتك 🎉', koraEmptySlot: 'خانة فاضية', koraVsClub: 'ضد {c}', koraClubOf: 'لعيب {c}', koraPat: { plain: 'سادة', stripes: 'طولي', hoops: 'عرضي', halves: 'نصّين', sash: 'وشاح', chevron: 'سهم' }, sportsSec: 'الرياضة', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: 'فريقك بطقمه · مهارات · قوى خاصة', koraRenewed: 'اتجدّد ✨', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ابعتله تحدّي ويرد عليك', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['الأسهم للحركة، والأزرق للنطّ، والأحمر للشوطة', 'الشوطة على حسب مكان الكورة: على الأرض بتطير لفوق، وفي الهوا بتطلع فولي سريعة', 'العدّاد اللي تحت اسمك بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'ممنوع تركن جوه مرماك أكتر من ثانيتين', 'من «فريقي» سمّي ناديك ولعيبتك وغيّر الطقم، ومن «المهارات» اشتري مقصّية ونطّة دبل وغيرهم', 'العب بالطول أو بالعرض زي ما تحب'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
+    welcomeBig: 'أهلاً', welcomeLineNew: 'بيك في لمّة', welcomeLineBack: 'يا {name}', koraT: 'كورة الأساطير', koraArena: 'الملعب', koraArenaRnd: '🎲 عشوائي', mvSec: 'تسلية', mvT: 'أفلام ومسلسلات', mvBanSub: 'مش عارف تتفرج على إيه؟ عربي وأجنبي وهندي وكوري وإسباني', mvIntro: 'اختار أفلام أو مسلسلات والبلد والنوع، ودوس «اختارلي»: كل مرة حاجة جديدة ومتتكررش', mvGemIntro: 'أفلام مش مشهورة قوي، بس لو اتفرجت عليها هتنبهر: غموض وتويستات ورعب بيشغّل دماغك', mvTabs: { film: '🎬 أفلام', series: '📺 مسلسلات', gem: '💎 جواهر' }, mvOrgL: 'البلد', mvGenL: 'النوع', mvOrg: { all: '🌐 الكل', ar: '🇪🇬 عربي', fr: '🌍 أجنبي', in: '🇮🇳 هندي', kr: '🇰🇷 كوري', es: '🇪🇸 إسباني' }, mvAll: 'الكل', mvSeriesTag: '📺 مسلسل', mvGemTag: '💎 جوهرة', mvG: { horror: 'رعب', action: 'أكشن', romance: 'رومانسي', comedy: 'كوميدي', drama: 'دراما', thriller: 'إثارة وغموض', scifi: 'خيال علمي', animation: 'أنيميشن' }, mvRand: '🎲 اختارلي', mvAgain: 'غيره 🎲', mvOk: 'تمام', mvPicked: '🎲 رشّحنالك ده', mvPrev: '↩︎ اللي قبله', mvLeft: 'فاضل {u} من {n} لسه مظهرتش في «اختارلي»', mvLeftNone: 'ظهروا كلهم — اللفة الجاية هتبدأ من الأول', mvDone: '🎉 شفت الـ{n} كلهم في الاختيار ده!', mvDoneSub: 'ابدأ لفة جديدة من الأول، أو جرّب بلد أو نوع تاني', mvRestart: 'ابدأ لفة جديدة 🔄', mvMore: 'عرض أكتر ({n})', mvCountMix: '{a} بوصف عربي + {b} من ويكيبيديا', mvWkLoading: '⏳ بنجيب أفلام أكتر من ويكيبيديا…', mvWkErr: 'مقدرناش نجيب الأفلام الزيادة دلوقتي — اتأكد من النت.', mvWkRetry: 'جرّب تاني', mvWkTag: '🌐 ويكيبيديا', mvWkDescLoading: '⏳ بنجيب القصة…', mvWkNoDesc: 'مفيش وصف متاح — شوف القصة على IMDb.', mvWkSrc: '📖 ويكيبيديا', mvWkNote: 'الأفلام الزيادة جاية من ويكي داتا والوصف بتاعها من ويكيبيديا (CC BY-SA)، وزرار IMDb بيفتح صفحة الفيلم على طول.', mvCountF: ['فيلم واحد', 'فيلمين', 'أفلام', 'فيلم'], mvCountS: ['مسلسل واحد', 'مسلسلين', 'مسلسلات', 'مسلسل'], mvCountG: ['جوهرة واحدة', 'جوهرتين', 'جواهر', 'جوهرة'], mvSave: '☆ هتفرج عليه', mvSaved: '★ في قايمتي', mvList: 'قايمتي', mvListEmpty: 'لسه مضفتش أفلام — دوس «هتفرج عليه» على أي فيلم وهيتحفظ هنا', mvEmpty: 'مفيش حاجة هنا لسه — جرّب نوع أو بلد تاني', mvLoadErr: 'مقدرناش نحمّل الأفلام — اتأكد إن النت شغال وجرّب تاني', mvRetry: 'جرّب تاني', mvNote: 'الوصف من عندنا ومن غير حرق للأحداث. التقييم والتصنيف العمري تلاقيهم على IMDb — وفي أفلام للكبار بس.', koraTeam: 'فريقي', koraTeamBtn: 'فريقي ✏️', koraClubName: 'اسم النادي', koraShort: 'اختصار', koraKitPattern: 'شكل الطقم', koraC1: 'اللون الأساسي', koraC2: 'اللون التاني', koraShorts: 'الشورت', koraSocks: 'الشراب', koraPlayers: 'أسامي اللعيبة', koraPlayersHint: 'سمّي أي لعيب باللي تحبه — الاسم بيظهر في الماتشات', koraNum: 'رقم', koraOthers: 'الأندية التانية', koraOthersHint: 'دوس على أي نادي وسمّيه وغيّر طقمه', koraDefault: 'رجّع الأصلي', koraDone: 'تمام', koraSkills: 'المهارات', koraSkillsHint: 'اشتري مهارات والبسها في الماتش — معاك خانتين', koraEquip: 'البسها', koraUnequip: 'اقلعها', koraSlotsFull: 'الخانتين مليانين — اقلع مهارة الأول', koraSkillBought: 'المهارة بقت بتاعتك 🎉', koraEmptySlot: 'خانة فاضية', koraVsClub: 'ضد {c}', koraClubOf: 'لعيب {c}', koraPat: { plain: 'سادة', stripes: 'طولي', hoops: 'عرضي', halves: 'نصّين', sash: 'وشاح', chevron: 'سهم' }, sportsSec: 'الرياضة', poolT: 'بلياردو 8', poolBanSub: 'قواعد البلياردو الأصلية · 4 مستويات', poolLoadErr: 'مقدرناش نجهّز البلياردو — جرّب تاني', poolRecord: 'كسب {w} · خسارة {l}', poolNoRecord: 'لسه ملعبتش — يلا أول جيم', poolMode: 'هتلعب مع مين؟', poolVsCpu: 'الكمبيوتر', poolLocal: 'اتنين على موبايل', poolLevel: 'المستوى', poolLvl: ['سهل', 'متوسط', 'صعب', 'أسطوري'], poolTable: 'لون الترابيزة', poolMoreFelts: 'ألوان تانية في المحل', poolCue: 'العصاية', poolChange: 'غيّر', poolCues: 'العصيان', poolCuesSub: 'العصاية الأحسن خط تنشينها أطول وقوتها وسبينها أكتر', poolAim: 'التنشين', poolPower: 'القوة', poolSpin: 'السبين', poolUse: 'العب بيها', poolInUse: 'معاك دلوقتي', poolNeed: 'ناقصك {n} كوينز', poolBought: 'العصاية بقت بتاعتك 🎉', poolGo: 'يلا نلعب 🎱', poolHow: 'إزاي تلعب؟', poolHowSteps: ['اسحب صباعك على الترابيزة عشان تنشّن، والعجلة اللي على الجنب للتنشين الدقيق', 'اسحب العصاية اللي على الشمال لتحت وسيب عشان تضرب — كل ما تسحب أكتر الضربة أقوى', 'الكورة البيضا اللي فوق = السبين: فوق متابعة، تحت رجوع، والجناب بتغيّر رجوع الكورة من الحرف', 'أول كورة تدخّلها بعد الكسر بتحدد إنت صلبة ولا مخططة، وبعد ما تخلّص كورك دخّل السودا', 'قبل ما تضرب السودا دوس على الجيب اللي عايزها تدخل فيه', 'الفاول بيدّي الخصم الكورة البيضا في إيده يحطها مكان ما يحب', 'لو السودا دخلت بدري أو في جيب غلط أو مع فاول — خسرت'], poolWin: 'كسبت! 🎉', poolLose: 'خسرت المرة دي', poolLocalWin: '{n} كسب! 🏆', poolAgain: 'كمان جيم', poolBack: 'رجوع', poolP2: 'صاحبك', poolCpu: 'الكمبيوتر ({l})', poolCueN: { classic: 'الكلاسيك', nile: 'النيل', pharaoh: 'الفرعون', storm: 'العاصفة', legend: 'الأسطورة' }, koraGotIt: 'تمام', koraSec: 'عالم الكورة ⚽', koraBanSub: 'فريقك بطقمه · مهارات · قوى خاصة', koraRenewed: 'اتجدّد ✨', koraNew: 'جديد', koraLoading: 'بنجهّز الملعب…', koraLoadErr: 'مقدرناش نجهّز الكورة — جرّب تاني', koraCareer: 'كمّل المشوار', koraMatchOf: 'ماتش {k} من 6', koraBoss: 'ماتش الزعيم', koraVs: 'ضد {n}', koraDiff: ['سهل', 'متوسط', 'صعب', 'أسطوري'], koraQuick: 'ماتش سريع', koraQuickSub: 'اختار المستوى', koraLocal: 'اتنين على موبايل', koraLocalSub: 'إنت وصاحبك', koraFriend: 'تحدّي صاحب', koraFriendSub: 'ماتش أونلاين، كل واحد من موبايله', koraSoon: 'قريبًا', koraFriendSoon: 'تحدّي الصحاب جاي في التحديث الجاي 🔥', koraPath: 'المشوار', koraRecord: 'كسب {w} · تعادل {d} · خسارة {l}', koraAllDone: '🏆 خلّصت المشوار كله! إنت أسطورة', koraSquad: 'اللعيبة', koraTier0: 'مبتدئ', koraTier1: 'محترف', koraTier2: 'أسطورة', koraTier0s: 'مبتدئين', koraTier1s: 'محترفين', koraTier2s: 'الأساطير 👑', koraSelected: 'بتلعب بيه', koraOwned: 'معاك', koraSelect: 'العب بيه', koraBuy: 'اشتري', koraMax: 'أقصى حاجة', koraDiscOn: 'خصم 40% عشان كسبته في ماتش الزعيم', st_spd: 'سرعة', st_jmp: 'نطّ', st_sht: 'شوطة', st_hed: 'راس', st_sup: 'القوة', koraPickDiff: 'كل ما يصعب، الكوينز تزيد', koraP2Pick: 'صاحبك يختار لعيبه:', koraWin: 'كسبت! 🎉', koraLose: 'خسرت المرة دي', koraDraw: 'تعادل', koraLocalWin: '{n} كسب!', koraNext: 'الماتش الجاي ▶', koraAgain: 'كمان مرة', koraBack: 'رجوع', koraDisc: '👑 كسبت الزعيم! {n} بقى بخصم 40% في اللعيبة', koraHow: 'إزاي تلعب؟', koraHowSteps: ['الأسهم للحركة، والأزرق للنطّ، والأحمر للشوطة', 'الشوطة على حسب مكان الكورة: على الأرض بتطير لفوق، وفي الهوا بتطلع فولي سريعة', 'العدّاد اللي تحت اسمك بيتملي — أول ما زرار القوة ينوّر دوس عليه', 'الراس بتصد وبتجيب أجوان: نُط للكورة العالية', 'ممنوع تركن جوه مرماك أكتر من ثانيتين', 'من «فريقي» سمّي ناديك ولعيبتك وغيّر الطقم، ومن «المهارات» اشتري مقصّية ونطّة دبل وغيرهم', 'العب بالطول أو بالعرض زي ما تحب'], gr_morning: 'صباح الفل', gr_noon: 'يومك فل', gr_evening: 'مساء الفل', gr_late: 'سهرانين؟', wHeadBack: 'نوّرت', wHeadNew: 'نوّرتنا', wNewLine: 'القعدة كانت ناقصاك', wName: 'يا {name}', wStreak: '{n} يوم ورا بعض', wStreak2: 'يومين ورا بعض', wStreakFew: '{n} أيام ورا بعض', wPunch: ['الترابيزة مستنياك', 'مين هيكسب النهارده؟', 'الزهر النهارده في صفّك 🎲', 'جاهز تقلب الطاولة؟', 'صحابك مستنيين تحدّي', 'جيم واحد بس… وعد 😉', 'النهارده يومك يا بطل'], welcomeSub: 'القعدة جاهزة، يلا بينا',
     askName: 'نناديك بإيه؟', namePh: 'اكتب اسمك', needName: 'اكتب اسمك الأول', pickAvatar: 'اختار شكلك', start: 'يلا بينا',
     hi: 'أهلاً يا {name}', homeQ: 'هتلعب إيه النهارده؟',
     tawla: 'الطاولة', domino: 'الدومنة', ludo: 'لودو',
@@ -3048,8 +3115,8 @@ var L = {
     youW: 'كسبت', themW: 'كسب',
     qFriends: 'أصحابك', qDaily: 'تحديات', qWheel: 'عجلة', qStats: 'نتايجي', qShop: 'المحل', myProfile: 'ملفي', gameSet: 'إعدادات اللعبة', vsRecord: 'بينك وبينه', vsLine: 'كسبته {w} ومكسبك {l}', noVs: 'لسه مالعبتوش مع بعض', theirStats: 'مستوى {lv} · {w} فوز من {p}',
     wheel: 'عجلة الحظ', wheelS: 'العجلة', wheelSub: 'لفّة مجانية كل يوم', wheelDone: 'لفّيت النهارده، ارجع بكرة', spin: 'لِف', spinTomorrow: 'ارجع بكرة', wonCoins: 'كسبت {n} كوينز!', wonXp: 'كسبت 50 نقطة خبرة!',
-    badges: 'الأوسمة', badgeNew: 'وسام جديد: {name} (+{n})', bd_first_win: 'أول فوز', bd_wins_10: '10 انتصارات', bd_wins_50: '50 انتصار', bd_online_1: 'أول جيم أونلاين', bd_online_10: '10 جيمات أونلاين', bd_streak_5: '5 ورا بعض', bd_all_games: 'لعبت الخمسة', bd_level_5: 'مستوى 5', bd_level_10: 'مستوى 10', bd_rich: '1000 كوينز',
-    secProfile: 'الملف الشخصي', secAccount: 'الحساب', accGoogle: 'حساب جوجل', accNone: 'غير مسجّل', accWhy: 'سجّل الدخول عشان تلعب مع أصحابك', signInShort: 'تسجيل الدخول',
+    badges: 'الأوسمة', badgeNew: 'وسام جديد: {name} (+{n})', bd_first_win: 'أول فوز', bd_wins_10: '10 انتصارات', bd_wins_50: '50 انتصار', bd_online_1: 'أول جيم أونلاين', bd_online_10: '10 جيمات أونلاين', bd_streak_5: '5 ورا بعض', bd_all_games: 'لعبت كل الألعاب', bd_level_5: 'مستوى 5', bd_level_10: 'مستوى 10', bd_rich: '1000 كوينز',
+    secProfile: 'الملف الشخصي', secAccount: 'الحساب', accGoogle: 'حساب جوجل', accNone: 'غير مسجّل', accWhy: 'سجّل الدخول عشان تلعب مع أصحابك، وكوينزك ومشترياتك ماتضيعش لو غيّرت الموبايل', signInShort: 'تسجيل الدخول',
     secNotif: 'الإشعارات', notifDevice: 'إشعارات الجهاز ده', pst_on: 'مفعّلة', pst_off: 'متوقفة', pst_blocked: 'مقفولة من إعدادات الجهاز', pst_na: 'غير متاحة على هذا المتصفح',
     nfChat: 'رسائل الدردشة', nfInvite: 'دعوات اللعب', nfFriend: 'طلبات الصداقة', pushTest: 'إرسال إشعار تجريبي',
     ptRetry: 'سجّلنا الجهاز دلوقتي… بنجرب تاني', ptOk: 'اتبعت ✓ هيبان فوق دلوقتي. وعشان تشوفه في شريط الإشعارات، صغّر الأبلكيشن واضغط الزرار تاني', ptNoDev: 'مفيش جهاز مسجّل. اقفل الإشعارات وشغّلها تاني', ptNoUrl: 'سيرفر الإشعارات غير مربوط (config/push)', ptOld: 'السيرفر مقدرش يتأكد من حسابك (auth). اخرج من جوجل وادخل تاني', ptFcm: 'السيرفر لقى جهازك بس جوجل رفضت الإرسال: {e}', ptSrv: 'سيرفر الإشعارات لسه بالنسخة القديمة. حدّثه بالكود الجديد وانشره كنسخة جديدة', ptNoSee: 'الجهاز اتسجّل بس السيرفر مش شايفه. ابعت الرسالة دي لجيمي', ptKey: 'مفتاح فايربيس في السيرفر غير صحيح (SA_JSON)', ptErr: 'وقف عند: {e}', ptNet: 'تعذّر الوصول لسيرفر الإشعارات', ptWait: 'بنبعت للسيرفر…',
@@ -3154,7 +3221,7 @@ var L = {
   },
   en: {
     tagline: 'Tawla, domino and friends',
-    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraArena: 'Pitch', koraArenaRnd: '🎲 Random', mvSec: 'Fun', mvT: 'Movies & Series', mvBanSub: 'Don’t know what to watch? Arabic, foreign, Indian, Korean and Spanish', mvIntro: 'Pick movies or series, a country and a genre, then tap “Pick for me”: something new every time, no repeats', mvGemIntro: 'Lesser-known films that hit hard: mystery, twists and mind-bending horror', mvTabs: { film: '🎬 Movies', series: '📺 Series', gem: '💎 Gems' }, mvOrgL: 'Country', mvGenL: 'Genre', mvOrg: { all: '🌐 All', ar: '🇪🇬 Arabic', fr: '🌍 Foreign', in: '🇮🇳 Indian', kr: '🇰🇷 Korean', es: '🇪🇸 Spanish' }, mvAll: 'All', mvSeriesTag: '📺 Series', mvGemTag: '💎 Gem', mvG: { horror: 'Horror', action: 'Action', romance: 'Romance', comedy: 'Comedy', drama: 'Drama', thriller: 'Thriller', scifi: 'Sci-fi', animation: 'Animation' }, mvRand: '🎲 Pick for me', mvAgain: 'Another 🎲', mvOk: 'OK', mvPicked: '🎲 Our pick for you', mvPrev: '↩︎ Previous', mvLeft: '{u} of {n} not picked yet', mvLeftNone: 'All shown — the next spin starts over', mvDone: '🎉 You’ve seen all {n} here!', mvDoneSub: 'Start a new round, or try another country or genre', mvRestart: 'Start over 🔄', mvMore: 'Show more ({n})', mvCountMix: '{a} with Arabic notes + {b} from Wikipedia', mvWkLoading: '⏳ Loading more films from Wikipedia…', mvWkErr: 'Couldn’t load the extra films right now — check your connection.', mvWkRetry: 'Try again', mvWkTag: '🌐 Wikipedia', mvWkDescLoading: '⏳ Loading the story…', mvWkNoDesc: 'No description available — see the story on IMDb.', mvWkSrc: '📖 Wikipedia', mvWkNote: 'Extra films come from Wikidata and their descriptions from Wikipedia (CC BY-SA); the IMDb button opens the film’s page directly.', mvCountF: ['movie', 'movies'], mvCountS: ['series', 'series'], mvCountG: ['gem', 'gems'], mvSave: '☆ Watch later', mvSaved: '★ Saved', mvList: 'My list', mvListEmpty: 'Nothing saved yet — tap “Watch later” on any movie', mvEmpty: 'Nothing here yet — try another genre or country', mvLoadErr: 'Couldn’t load the movies — check your connection and try again', mvRetry: 'Try again', mvNote: 'Descriptions are ours and spoiler-free. Ratings and age ratings are on IMDb — some movies are adults only.', koraTeam: 'My team', koraTeamBtn: 'My team ✏️', koraClubName: 'Club name', koraShort: 'Short', koraKitPattern: 'Kit pattern', koraC1: 'Main color', koraC2: 'Second color', koraShorts: 'Shorts', koraSocks: 'Socks', koraPlayers: 'Player names', koraPlayersHint: 'Name any player whatever you like — it shows in matches', koraNum: 'No.', koraOthers: 'Other clubs', koraOthersHint: 'Tap a club to rename it and change its kit', koraDefault: 'Reset', koraDone: 'Done', koraSkills: 'Skills', koraSkillsHint: 'Buy skills and equip them for matches — you have 2 slots', koraEquip: 'Equip', koraUnequip: 'Remove', koraSlotsFull: 'Both slots are full — remove a skill first', koraSkillBought: 'The skill is yours 🎉', koraEmptySlot: 'Empty slot', koraVsClub: 'vs {c}', koraClubOf: '{c} player', koraPat: { plain: 'Plain', stripes: 'Stripes', hoops: 'Hoops', halves: 'Halves', sash: 'Sash', chevron: 'Chevron' }, sportsSec: 'Sports', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: 'Your club & kit · Skills · Super powers', koraRenewed: 'Renewed ✨', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Send a challenge, they reply', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['Arrows to move, blue to jump, red to shoot', 'Shots depend on the ball: on the ground it lifts, in the air it’s a fast volley', 'The meter under your name fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'No parking inside your own goal for more than 2 seconds', 'In My team, name your club and players and pick the kit; in Skills, buy bicycle kicks, double jumps and more', 'Play in portrait or landscape, as you like'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
+    welcomeBig: 'Welcome', welcomeLineNew: 'to Lamma', welcomeLineBack: 'back, {name}', koraT: 'Legends Football', koraArena: 'Pitch', koraArenaRnd: '🎲 Random', mvSec: 'Fun', mvT: 'Movies & Series', mvBanSub: 'Don’t know what to watch? Arabic, foreign, Indian, Korean and Spanish', mvIntro: 'Pick movies or series, a country and a genre, then tap “Pick for me”: something new every time, no repeats', mvGemIntro: 'Lesser-known films that hit hard: mystery, twists and mind-bending horror', mvTabs: { film: '🎬 Movies', series: '📺 Series', gem: '💎 Gems' }, mvOrgL: 'Country', mvGenL: 'Genre', mvOrg: { all: '🌐 All', ar: '🇪🇬 Arabic', fr: '🌍 Foreign', in: '🇮🇳 Indian', kr: '🇰🇷 Korean', es: '🇪🇸 Spanish' }, mvAll: 'All', mvSeriesTag: '📺 Series', mvGemTag: '💎 Gem', mvG: { horror: 'Horror', action: 'Action', romance: 'Romance', comedy: 'Comedy', drama: 'Drama', thriller: 'Thriller', scifi: 'Sci-fi', animation: 'Animation' }, mvRand: '🎲 Pick for me', mvAgain: 'Another 🎲', mvOk: 'OK', mvPicked: '🎲 Our pick for you', mvPrev: '↩︎ Previous', mvLeft: '{u} of {n} not picked yet', mvLeftNone: 'All shown — the next spin starts over', mvDone: '🎉 You’ve seen all {n} here!', mvDoneSub: 'Start a new round, or try another country or genre', mvRestart: 'Start over 🔄', mvMore: 'Show more ({n})', mvCountMix: '{a} with Arabic notes + {b} from Wikipedia', mvWkLoading: '⏳ Loading more films from Wikipedia…', mvWkErr: 'Couldn’t load the extra films right now — check your connection.', mvWkRetry: 'Try again', mvWkTag: '🌐 Wikipedia', mvWkDescLoading: '⏳ Loading the story…', mvWkNoDesc: 'No description available — see the story on IMDb.', mvWkSrc: '📖 Wikipedia', mvWkNote: 'Extra films come from Wikidata and their descriptions from Wikipedia (CC BY-SA); the IMDb button opens the film’s page directly.', mvCountF: ['movie', 'movies'], mvCountS: ['series', 'series'], mvCountG: ['gem', 'gems'], mvSave: '☆ Watch later', mvSaved: '★ Saved', mvList: 'My list', mvListEmpty: 'Nothing saved yet — tap “Watch later” on any movie', mvEmpty: 'Nothing here yet — try another genre or country', mvLoadErr: 'Couldn’t load the movies — check your connection and try again', mvRetry: 'Try again', mvNote: 'Descriptions are ours and spoiler-free. Ratings and age ratings are on IMDb — some movies are adults only.', koraTeam: 'My team', koraTeamBtn: 'My team ✏️', koraClubName: 'Club name', koraShort: 'Short', koraKitPattern: 'Kit pattern', koraC1: 'Main color', koraC2: 'Second color', koraShorts: 'Shorts', koraSocks: 'Socks', koraPlayers: 'Player names', koraPlayersHint: 'Name any player whatever you like — it shows in matches', koraNum: 'No.', koraOthers: 'Other clubs', koraOthersHint: 'Tap a club to rename it and change its kit', koraDefault: 'Reset', koraDone: 'Done', koraSkills: 'Skills', koraSkillsHint: 'Buy skills and equip them for matches — you have 2 slots', koraEquip: 'Equip', koraUnequip: 'Remove', koraSlotsFull: 'Both slots are full — remove a skill first', koraSkillBought: 'The skill is yours 🎉', koraEmptySlot: 'Empty slot', koraVsClub: 'vs {c}', koraClubOf: '{c} player', koraPat: { plain: 'Plain', stripes: 'Stripes', hoops: 'Hoops', halves: 'Halves', sash: 'Sash', chevron: 'Chevron' }, sportsSec: 'Sports', poolT: '8-Ball Billiards', poolBanSub: 'Real 8-ball rules · 4 levels', poolLoadErr: 'Couldn’t load pool — try again', poolRecord: 'W {w} · L {l}', poolNoRecord: 'No games yet — break the rack!', poolMode: 'Who are you playing?', poolVsCpu: 'Computer', poolLocal: '2 on 1 phone', poolLevel: 'Level', poolLvl: ['Easy', 'Medium', 'Hard', 'Legendary'], poolTable: 'Table color', poolMoreFelts: 'More colors in the shop', poolCue: 'Cue', poolChange: 'Change', poolCues: 'Cues', poolCuesSub: 'Better cues have a longer guideline, more power and more spin', poolAim: 'Aim', poolPower: 'Power', poolSpin: 'Spin', poolUse: 'Use', poolInUse: 'In use', poolNeed: 'You need {n} more coins', poolBought: 'The cue is yours 🎉', poolGo: 'Let’s play 🎱', poolHow: 'How to play?', poolHowSteps: ['Drag on the table to aim; use the wheel on the side for fine aim', 'Pull the cue on the left down and release to shoot — pull further for more power', 'The white ball at the top sets spin: top = follow, bottom = draw, sides change how it comes off rails', 'The first ball you pot after the break makes you solids or stripes; clear them, then pot the 8', 'Before shooting the 8, tap the pocket you want it in', 'A foul gives your opponent ball in hand anywhere', 'Potting the 8 early, in the wrong pocket or with a foul loses the game'], poolWin: 'You won! 🎉', poolLose: 'You lost this time', poolLocalWin: '{n} wins! 🏆', poolAgain: 'Play again', poolBack: 'Back', poolP2: 'Friend', poolCpu: 'Computer ({l})', poolCueN: { classic: 'Classic', nile: 'Nile', pharaoh: 'Pharaoh', storm: 'Storm', legend: 'Legend' }, koraGotIt: 'Got it', koraSec: 'Football world ⚽', koraBanSub: 'Your club & kit · Skills · Super powers', koraRenewed: 'Renewed ✨', koraNew: 'New', koraLoading: 'Getting the pitch ready…', koraLoadErr: 'Couldn’t load football — try again', koraCareer: 'Continue career', koraMatchOf: 'Match {k} of 6', koraBoss: 'Boss match', koraVs: 'vs {n}', koraDiff: ['Easy', 'Medium', 'Hard', 'Legendary'], koraQuick: 'Quick match', koraQuickSub: 'Pick a level', koraLocal: '2 on 1 phone', koraLocalSub: 'You and a friend', koraFriend: 'Challenge a friend', koraFriendSub: 'Online match, each on your own phone', koraSoon: 'Soon', koraFriendSoon: 'Friend challenges are coming next update 🔥', koraPath: 'Career', koraRecord: 'W {w} · D {d} · L {l}', koraAllDone: '🏆 You finished the career! Legend', koraSquad: 'Players', koraTier0: 'Rookie', koraTier1: 'Pro', koraTier2: 'Legend', koraTier0s: 'Rookies', koraTier1s: 'Pros', koraTier2s: 'Legends 👑', koraSelected: 'Playing', koraOwned: 'Owned', koraSelect: 'Play with him', koraBuy: 'Buy', koraMax: 'Max', koraDiscOn: '40% off for beating him in a boss match', st_spd: 'Speed', st_jmp: 'Jump', st_sht: 'Shot', st_hed: 'Header', st_sup: 'Power', koraPickDiff: 'Harder levels pay more coins', koraP2Pick: 'Your friend picks a player:', koraWin: 'You won! 🎉', koraLose: 'You lost this time', koraDraw: 'Draw', koraLocalWin: '{n} wins!', koraNext: 'Next match ▶', koraAgain: 'Play again', koraBack: 'Back', koraDisc: '👑 Boss beaten! {n} is now 40% off', koraHow: 'How to play?', koraHowSteps: ['Arrows to move, blue to jump, red to shoot', 'Shots depend on the ball: on the ground it lifts, in the air it’s a fast volley', 'The meter under your name fills up — tap the power button when it glows', 'Headers save and score: jump for high balls', 'No parking inside your own goal for more than 2 seconds', 'In My team, name your club and players and pick the kit; in Skills, buy bicycle kicks, double jumps and more', 'Play in portrait or landscape, as you like'], gr_morning: 'Good morning', gr_noon: 'Good afternoon', gr_evening: 'Good evening', gr_late: 'Up late?', wHeadBack: 'Hey', wHeadNew: 'Welcome', wNewLine: 'The table was missing you', wName: '{name}!', wStreak: '{n}-day streak', wPunch: ['The table is waiting', 'Who wins today?', 'The dice are on your side 🎲', 'Ready to turn the tables?', 'Your friends want a rematch', 'Just one game… promise 😉', 'Today is your day, champ'], welcomeSub: 'The table’s set. Let’s play.',
     askName: 'What should we call you?', namePh: 'Your name', needName: 'Type your name first', pickAvatar: 'Pick your look', start: 'Let’s go',
     hi: 'Hi {name}', homeQ: 'What are we playing today?',
     tawla: 'Tawla', domino: 'Domino', ludo: 'Ludo',
@@ -3184,8 +3251,8 @@ var L = {
     youW: 'You won', themW: 'They won',
     qFriends: 'Friends', qDaily: 'Quests', qWheel: 'Wheel', qStats: 'Stats', qShop: 'Shop', myProfile: 'My profile', gameSet: 'Game settings', vsRecord: 'Head to head', vsLine: 'You won {w}, they won {l}', noVs: 'You haven’t played yet', theirStats: 'Level {lv} · {w} wins of {p}',
     wheel: 'Lucky wheel', wheelS: 'Wheel', wheelSub: 'One free spin every day', wheelDone: 'You spun today, come back tomorrow', spin: 'Spin', spinTomorrow: 'Come back tomorrow', wonCoins: 'You won {n} coins!', wonXp: 'You won 50 XP!',
-    badges: 'Badges', badgeNew: 'New badge: {name} (+{n})', bd_first_win: 'First win', bd_wins_10: '10 wins', bd_wins_50: '50 wins', bd_online_1: 'First online game', bd_online_10: '10 online games', bd_streak_5: '5 in a row', bd_all_games: 'Played all five', bd_level_5: 'Level 5', bd_level_10: 'Level 10', bd_rich: '1000 coins',
-    secProfile: 'Profile', secAccount: 'Account', accGoogle: 'Google account', accNone: 'Not signed in', accWhy: 'Sign in to play with friends', signInShort: 'Sign in',
+    badges: 'Badges', badgeNew: 'New badge: {name} (+{n})', bd_first_win: 'First win', bd_wins_10: '10 wins', bd_wins_50: '50 wins', bd_online_1: 'First online game', bd_online_10: '10 online games', bd_streak_5: '5 in a row', bd_all_games: 'Played every game', bd_level_5: 'Level 5', bd_level_10: 'Level 10', bd_rich: '1000 coins',
+    secProfile: 'Profile', secAccount: 'Account', accGoogle: 'Google account', accNone: 'Not signed in', accWhy: 'Sign in to play with friends and keep your coins and purchases if you change phones', signInShort: 'Sign in',
     secNotif: 'Notifications', notifDevice: 'Notifications on this device', pst_on: 'On', pst_off: 'Off', pst_blocked: 'Blocked in device settings', pst_na: 'Not available in this browser',
     nfChat: 'Chat messages', nfInvite: 'Game invites', nfFriend: 'Friend requests', pushTest: 'Send a test notification',
     ptRetry: 'Device registered… retrying', ptOk: 'Sent ✓ it should arrive in a few seconds', ptNoDev: 'No device registered. Turn notifications off and on again', ptNoUrl: 'Notification server not connected (config/push)', ptOld: 'The server could not verify your account (auth). Sign out of Google and back in', ptFcm: 'The server found your phone but Google refused the send: {e}', ptSrv: 'The notification server is still on the old version. Paste the new code and deploy a new version', ptNoSee: 'The phone registered but the server cannot see it', ptKey: 'The Firebase key on the server is invalid (SA_JSON)', ptErr: 'Stopped at: {e}', ptNet: 'Could not reach the notification server', ptWait: 'Sending to the server…',
@@ -3289,6 +3356,30 @@ var L = {
     bots: ['Hamada', 'Uncle Saber', 'Boss Zaki', 'Om Sayed']
   }
 };
+Object.assign(L.ar, {
+  pickFriendL: 'هتلعب مع مين؟', savedOn: '✓ حاجتك محفوظة على حسابك', savingOn: 'بنحفظ حاجتك…', restored: 'رجّعنالك كوينزك ومشترياتك وفريقك ✓',
+  kora: 'كورة الأساطير', pool: 'بلياردو 8', poolNet: 'صاحبك أونلاين', poolFriend: 'العب بلياردو مع صاحبك',
+  poolNetHint: 'كل واحد من موبايله، وبنفس القواعد. كل واحد بيلعب بعصايته.', koraNetHint: 'ماتش 90 ثانية، كل واحد من موبايله وبلعيبه وطقمه.',
+  koraConn: '⏳ بنوصّلك بصاحبك…', koraWait: '⏳ مستنيين {name}… الماتش واقف', koraSlow: 'النت بينكم بطيء شوية، فالحركة ممكن تتأخر سِنّة',
+  leaveEarly: 'الجيم لسه في أوله، فمش هيتحسب عليك حاجة.', leaveLoss: 'لو خرجت دلوقتي هتتحسب عليك خسارة، وصاحبك ياخد المكسب.', leaveLossN: 'لو خرجت دلوقتي هتتحسب عليك خسارة، والكمبيوتر هيكمّل مكانك مع الباقيين.',
+  oldVersion: '{name} عنده نسخة قديمة، لازم يحدّث اللعبة الأول', awayBot: '{name} النت قطع عنده، والكمبيوتر هيلعب مكانه لحد ما يرجع', outBot: '{name} خرج، والكمبيوتر هيكمّل مكانه', backIn: '{name} رجع للجيم',
+  friendAway: '{name} النت قطع عنده… مستنيينه يرجع', selfAway: 'النت عندك فاصل… بنحاول نرجّعك', awayLong: '{name} غايب من شوية', claimWin: 'احسب الجيم ليا', cameBack: 'صاحبك رجع! كمّلوا',
+  backToGame: 'بنرجّعك للجيم…', syncFailT: 'مش عارفين نرجّعك للجيم', syncFailS: 'اتأكد إن النت شغّال وجرّب تاني.', tryAgain: 'جرّب تاني',
+  liveT: 'الجيم لسه مستنيك', liveS: 'كنت بتلعب {game} مع {name}. ترجع تكمّل؟', liveYes: 'ارجع للجيم', liveNo: 'لأ، سيبه', liveNoLoss: 'سيبه (خسارة)',
+  leftWin: 'الجيم اتحسب مكسب ليك 🏆', leftEarly: 'الجيم كان لسه في أوله، فمتحسبش على حد.', lateT: 'اتأخرت على الجيم', lateLoss: 'غبت كتير، فالجيم اتحسب خسارة عليك.', allLeft: 'كل الباقيين خرجوا'
+});
+Object.assign(L.en, {
+  pickFriendL: 'Who are you playing?', savedOn: '✓ Your progress is saved', savingOn: 'Saving your progress…', restored: 'Your coins, purchases and team are back ✓',
+  kora: 'Legends Football', pool: '8-ball pool', poolNet: 'Friend online', poolFriend: 'Play pool with a friend',
+  poolNetHint: 'Each on your own phone, same rules. Everyone plays with their own cue.', koraNetHint: 'A 90-second match, each on your own phone with your own player and kit.',
+  koraConn: '⏳ Connecting you to your friend…', koraWait: '⏳ Waiting for {name}… the match is paused', koraSlow: 'The connection between you is slow, so moves may lag a little',
+  leaveEarly: 'The game has only just started, so nothing counts against you.', leaveLoss: 'If you leave now it counts as a loss and your friend gets the win.', leaveLossN: 'If you leave now it counts as a loss, and the computer takes your seat.',
+  oldVersion: '{name} has an old version and needs to update first', awayBot: '{name} lost connection, the computer is playing for them until they’re back', outBot: '{name} left, the computer takes their seat', backIn: '{name} is back',
+  friendAway: '{name} lost connection… waiting for them', selfAway: 'You’re offline… reconnecting', awayLong: '{name} has been away for a while', claimWin: 'Count it as my win', cameBack: 'Your friend is back!',
+  backToGame: 'Taking you back to the game…', syncFailT: 'We couldn’t get you back in', syncFailS: 'Check your connection and try again.', tryAgain: 'Try again',
+  liveT: 'Your game is still on', liveS: 'You were playing {game} with {name}. Go back?', liveYes: 'Back to the game', liveNo: 'No, leave it', liveNoLoss: 'Leave (loss)',
+  leftWin: 'The game counts as your win 🏆', leftEarly: 'The game had only just started, so it doesn’t count.', lateT: 'You were away too long', lateLoss: 'You were away too long, so it counts as a loss.', allLeft: 'Everyone else left'
+});
 function t(k, v) {
   var d = L[S.lang] || L.ar, s = d[k];
   if (s === undefined) s = L.ar[k];
@@ -3304,7 +3395,7 @@ function applyLang() {
 
 var AVATARS = ['😎', '🧔🏽', '👩🏽', '🧕🏽', '👨🏽‍🦱', '🦁', '🐪', '🦅'];
 var SKINS = ['sadaf', 'khayamiya', 'neon', 'marble', 'pharaoh'];
-var APP_VER = '3.3.1';
+var APP_VER = '3.4.0';
 var BOTS = [{ k: 0, av: '🧑🏽' }, { k: 1, av: '👴🏽' }, { k: 2, av: '🧔🏽' }, { k: 3, av: '👵🏽' }];
 function botsFor(level, count) {
   var first = { easy: 0, medium: 1, hard: 2 }[level] || 0;
@@ -3466,6 +3557,7 @@ var current = null;
 function setInGame(on) { document.documentElement.classList.toggle('in-game', !!on); }
 function setSkin(k) { S.skin = k; document.documentElement.setAttribute('data-skin', k); save(); $$('[data-pick-skin]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick-skin') === k)); }); }
 function toast(msg, ms) {
+  if (FAST) return;
   var el = document.createElement('div');
   el.className = 'toast'; el.textContent = msg;
   while (toastRoot.children.length > 1) toastRoot.removeChild(toastRoot.firstChild);
@@ -3623,7 +3715,7 @@ var FX = (function () {
   };
 })();
 var wonAt = 0;
-function confetti() { wonAt = Date.now(); if (!prefersReduced()) FX.party(); }
+function confetti() { if (FAST) return; wonAt = Date.now(); if (!prefersReduced()) FX.party(); }
 
 /* ===== ميدالية الفوز والجوايز ===== */
 var STAR8 = function (r) { for (var i = 0, s = ''; i < 16; i++) { var a = i * Math.PI / 8, q = i % 2 ? r * .77 : r; s += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); } return s + 'Z'; };
@@ -3761,7 +3853,7 @@ function paintKora() {
       '<span class="kg-rw">' + ICON.coin + '+' + L.reward + '</span><canvas class="kg-badge" width="60" height="60"></canvas></button>') +
     '<div class="kh-row"><button type="button" class="kh-tile" id="kh-quick"><i>⚡</i><b>' + t('koraQuick') + '</b><small>' + t('koraQuickSub') + '</small></button>' +
       '<button type="button" class="kh-tile" id="kh-local"><i>👥</i><b>' + t('koraLocal') + '</b><small>' + t('koraLocalSub') + '</small></button></div>' +
-    '<button type="button" class="kh-tile wide soon" id="kh-friend"><i>🏆</i><b>' + t('koraFriend') + '</b><small>' + t('koraFriendSub') + '</small><em>' + t('koraSoon') + '</em></button>' +
+    '<button type="button" class="kh-tile wide" id="kh-friend"><i>🏆</i><b>' + t('koraFriend') + '</b><small>' + t('koraFriendSub') + '</small></button>' +
     '<h3 class="kh-h">' + t('koraPath') + '</h3>' +
     '<div class="kh-path">' + K.CAREER_ARENAS.map(function (ai, lg) { var a = K.ARENAS[ai];
       var cells = ''; for (var k = 0; k < 6; k++) { var n = lg * 6 + k, st = ks.stars[n] || 0, cls = n < ks.lvl ? 'done' : n === ks.lvl ? 'now' : 'lock';
@@ -3778,7 +3870,7 @@ function paintKora() {
   var cb = $('#kh-career', body); if (cb) cb.addEventListener('click', function () { Snd.play('tap'); koraPlay({ career: L, opp: L.opp, ai: L.ai, oppUp: L.oppUp, arena: L.arena, time: L.time }); });
   $('#kh-quick', body).addEventListener('click', function () { Snd.play('tap'); openQuickPick(); });
   $('#kh-local', body).addEventListener('click', function () { Snd.play('tap'); openLocalPick(); });
-  $('#kh-friend', body).addEventListener('click', function () { Snd.play('tap'); toast(t('koraFriendSoon'), 2600); });
+  $('#kh-friend', body).addEventListener('click', function () { Snd.play('tap'); openSportInvite('kora'); });
   $('#kh-how', body).addEventListener('click', function () { Snd.play('tap'); openKoraHow(); });
 }
 /* ----- محرّر الطقم: نفس الأجزاء لنادينا وللأندية التانية ----- */
@@ -3998,7 +4090,6 @@ function koraResult(cfg, r) {
     msg = draw ? t('koraDraw') : t('koraLocalWin', { n: kName(win ? K.CHAR[ks.sel] : K.CHAR[cfg.opp]) });
   } else {
     if (win) ks.w = (ks.w || 0) + 1; else if (draw) ks.d = (ks.d || 0) + 1; else ks.l = (ks.l || 0) + 1;
-    S.stats = S.stats || {}; var st = S.stats.kora || (S.stats.kora = { w: 0, l: 0 }); if (win) st.w++; else if (!draw) st.l++;
     var base = cfg.career ? cfg.career.reward : cfg.reward;
     if (win) { stars = 1 + (s0 - s1 >= 2 ? 1 : 0) + (s1 === 0 ? 1 : 0); gain = base + (stars - 1) * 20; }
     else gain = Math.round(base * (draw ? 0.3 : 0.1));
@@ -4007,7 +4098,8 @@ function koraResult(cfg, r) {
       if (n === ks.lvl) ks.lvl = n + 1;
       if (cfg.career.boss && K.CHAR[cfg.opp].tier === 2 && ks.owned.indexOf(cfg.opp) < 0 && !ks.disc[cfg.opp]) { ks.disc[cfg.opp] = 0.6; msg = t('koraDisc', { n: kName(K.CHAR[cfg.opp]) }); }
     }
-    S.coins = coins() + gain; save(); paintCoins();
+    S.coins = coins() + gain; S.stats.kora.p++; if (win) S.stats.kora.w++; save(); paintCoins();
+    recordGame('kora', win, false, null, true);
     if (win) { Snd.play('win'); confetti(); }
   }
   save();
@@ -4401,8 +4493,8 @@ function poolSheetHTML() {
   var felts = Object.keys(FELTS).filter(ownsFelt).map(function (k) { return '<button type="button" class="ph-felt" data-pfelt="' + k + '" aria-pressed="' + (p.felt === k) + '" aria-label="' + t('ft_' + k) + '" style="background:radial-gradient(circle at 40% 35%,' + FELT_HEX[k] + ',' + FELT_HEX[k] + 'aa 70%,#0008)"></button>'; }).join('');
   var more = Object.keys(FELTS).some(function (k) { return !ownsFelt(k); }) ? '<p class="hint">' + t('poolMoreFelts') + '</p>' : '';
   return '<div class="ph"><div class="ph-top"><span class="ph-ball" aria-hidden="true">🎱</span><div><h2>' + t('poolT') + '</h2><p class="hint">' + rec + '</p></div>' + coinChip() + '</div>' +
-    field(t('poolMode'), segHTML('mode', [['ai', t('poolVsCpu')], ['local', t('poolLocal')]], p.mode)) +
-    '<div id="ph-lvl"' + (p.mode === 'local' ? ' hidden' : '') + '>' + field(t('poolLevel'), segHTML('lvl', lv, p.lvl).replace('class="seg"', 'class="seg ph-lv"')) + '</div>' +
+    field(t('poolMode'), segHTML('mode', [['ai', t('poolVsCpu')], ['local', t('poolLocal')], ['net', t('poolNet')]], p.mode)) +
+    '<div id="ph-lvl"' + (p.mode !== 'ai' ? ' hidden' : '') + '>' + field(t('poolLevel'), segHTML('lvl', lv, p.lvl).replace('class="seg"', 'class="seg ph-lv"')) + '</div>' +
     field(t('poolTable'), '<div class="ph-felts">' + felts + '</div>', more) +
     field(t('poolCue'), '<div class="ph-cue">' + poolStick(p.cue) + '<b>' + poolCueName(p.cue) + '</b><button type="button" class="btn plain" data-cues>' + t('poolChange') + '</button></div>') +
     '<button type="button" class="btn plain sm wide" data-how>' + t('poolHow') + '</button>' +
@@ -4414,7 +4506,7 @@ function openPool() {
     setInGame(false);
     var w = openSheet(poolSheetHTML()), p = PS();
     bindSeg(w, function (k, v) {
-      if (k === 'mode') { p.mode = v; $('#ph-lvl', w).hidden = v === 'local'; }
+      if (k === 'mode') { p.mode = v; $('#ph-lvl', w).hidden = v !== 'ai'; }
       if (k === 'lvl') p.lvl = +v;
       save();
     });
@@ -4423,7 +4515,7 @@ function openPool() {
       if (f) { p.felt = f.getAttribute('data-pfelt'); save(); Snd.play('tap'); $$('[data-pfelt]', w).forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); }); return; }
       if (ev.target.closest('[data-cues]')) { Snd.play('tap'); openPoolCues(w); return; }
       if (ev.target.closest('[data-how]')) { Snd.play('tap'); openSheet('<h2>' + t('poolHow') + '</h2><ol class="ph-how">' + t('poolHowSteps').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><button type="button" class="btn cta" data-ok style="margin-top:16px">' + t('koraGotIt') + '</button>').addEventListener('click', function (e) { if (e.target.closest('[data-ok]')) closeSheet(e.currentTarget); }); return; }
-      if (ev.target.closest('[data-go]')) { Snd.play('tap'); closeSheet(w); poolPlay({ mode: p.mode, lvl: p.lvl, felt: p.felt }); }
+      if (ev.target.closest('[data-go]')) { Snd.play('tap'); closeSheet(w); if (p.mode === 'net') { setTimeout(function () { openSportInvite('pool'); }, 260); return; } poolPlay({ mode: p.mode, lvl: p.lvl, felt: p.felt }); }
     });
   }).catch(function () { toast(t('poolLoadErr')); });
 }
@@ -4472,9 +4564,10 @@ function poolResult(cfg, r) {
   var p = PS(), local = cfg.mode === 'local', won = r.winner === 0, lvl = Math.max(0, Math.min(3, cfg.lvl | 0)), gain = 0;
   p.games = (p.games || 0) + 1;
   if (!local) {
-    S.stats = S.stats || {}; var st = S.stats.pool || (S.stats.pool = { w: 0, p: 0 }); st.p++; if (won) st.w++;
+    S.stats.pool.p++; if (won) S.stats.pool.w++;
     gain = won ? POOL_REWARD[lvl] : Math.round(POOL_REWARD[lvl] * 0.1);
     S.coins = coins() + gain; paintCoins();
+    recordGame('pool', won, false, null, true);
   }
   save();
   if (won || local) { Snd.play('win'); confetti(); } else Snd.play('lose');
@@ -4746,7 +4839,7 @@ function openProfile() {
     '<div class="field"><label for="s-name">' + t('yourName') + '</label><input id="s-name" class="inp" maxlength="16" value="' + esc(S.name) + '"></div>' +
     field(t('photoLbl'), photoField(S.name)) +
     (ready ? '<h3 class="sset">' + t('secAccount') + '</h3>' + (signed
-      ? setRow(t('accGoogle'), esc(email), '<button class="btn plain sm" data-signout>' + t('signOut') + '</button>')
+      ? setRow(t('accGoogle'), esc(email) + '<br>' + t(syncMeta().uid === myUid ? 'savedOn' : 'savingOn'), '<button class="btn plain sm" data-signout>' + t('signOut') + '</button>')
       : setRow(t('accNone'), t('accWhy'), '<button class="btn cta sm" data-signin>' + t('signInShort') + '</button>')) : '') +
     (ready && signed ? pushBlock() : '') +
     (ready && signed ? '<h3 class="sset">' + t('secPrivacy') + '</h3>' + setRow(t('showOnline'), t('showOnlineSub'), swBtn('showOnline', S.showOnline !== false)) : '') +
@@ -4853,7 +4946,8 @@ function confirmExit() {
   });
 }
 function confirmLeave() {
-  var w = openSheet('<p class="res-title">' + t('leaveQ') + '</p><p class="res-sub">' + t('leaveSub') + '</p>' +
+  var lk = current && current.online && current.online.link, sub = !lk ? 'leaveSub' : !lk.started() ? 'leaveEarly' : lk.n > 2 && lk.proto > 1 ? 'leaveLossN' : 'leaveLoss';
+  var w = openSheet('<p class="res-title">' + t('leaveQ') + '</p><p class="res-sub">' + t(sub) + '</p>' +
     '<div class="row-btns"><button class="btn plain" data-no>' + t('leaveNo') + '</button><button class="btn cta" data-yes>' + t('leaveYes') + '</button></div>');
   $('[data-no]', w).addEventListener('click', function () { closeSheet(w); });
   $('[data-yes]', w).addEventListener('click', function () { closeSheet(w); if (current && current.onLeave) current.onLeave(); else renderHome(); });
@@ -5052,7 +5146,7 @@ function showReact(name, e, mine) {
 var XP_WIN = 30, XP_LOSE = 10, XP_ONLINE = 10;
 var FRAMES = { none: 0, gold: 500, leaf: 900, ice: 1000, neon: 800, fire: 1200, royal: 1800 };
 var LOGIN_REWARD = [20, 30, 40, 50, 60, 80, 120];
-var GAMES5 = ['tawla', 'domino', 'estimation', 'tarneeb', 'basra', 'ludo', 'chess', 'c4', 'snl'];
+var GAMES5 = ['tawla', 'domino', 'estimation', 'tarneeb', 'basra', 'ludo', 'chess', 'c4', 'snl', 'kora', 'pool'];
 
 function xpOf() { return S.xp || 0; }
 function levelOf(xp) { return Math.floor(Math.sqrt((xp || 0) / 50)) + 1; }
@@ -5065,7 +5159,8 @@ function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getM
 function dayNum(k) { var p = k.split('-'); return Math.floor(new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 86400000); }
 
 /* ----- بعد كل جيم ----- */
-function recordGame(game, won, online, vsUid) {
+// paid: اللعبة إدّت كوينزها بنفسها (الكورة والبلياردو قدّام الكمبيوتر)
+function recordGame(game, won, online, vsUid, paid) {
   if (online && vsUid) bumpVs(vsUid, won);
   var before = levelOf(xpOf());
   S.xp = xpOf() + (won ? XP_WIN : XP_LOSE) + (online ? XP_ONLINE : 0);
@@ -5079,7 +5174,7 @@ function recordGame(game, won, online, vsUid) {
   if (online) S.onlineGames = (S.onlineGames || 0) + 1;
   save();
   var c = (won ? WIN_COINS : PLAY_COINS) + (won && st.cur >= 3 ? 10 : 0);
-  addCoins(c);
+  if (!paid) addCoins(c);
   var after = levelOf(xpOf());
   if (after > before) setTimeout(function () { levelUp(after); }, 900);
   pushStats();
@@ -5104,7 +5199,9 @@ var DAILY_POOL = [
   { id: 'wdomino', goal: 1, coins: 50, txt: 'chWinG', g: 'domino' },
   { id: 'wludo', goal: 1, coins: 50, txt: 'chWinG', g: 'ludo' },
   { id: 'wbasra', goal: 1, coins: 50, txt: 'chWinG', g: 'basra' },
-  { id: 'wchess', goal: 1, coins: 60, txt: 'chWinG', g: 'chess' }
+  { id: 'wchess', goal: 1, coins: 60, txt: 'chWinG', g: 'chess' },
+  { id: 'wkora', goal: 1, coins: 50, txt: 'chWinG', g: 'kora' },
+  { id: 'wpool', goal: 1, coins: 50, txt: 'chWinG', g: 'pool' }
 ];
 function dailyState() {
   var k = todayKey(), d = S.daily;
@@ -5622,7 +5719,7 @@ function openSoon() {
  * وبعد أي تحديث بيظهر «الجديد في الإصدار» مرة واحدة. */
 var UPD_URL = 'https://technicalteam774.github.io/lamma/version.json';
 var APK_PAGE = 'https://github.com/TechnicalTeam774/lamma/releases/latest';
-var CHANGES = {"3.3.1": ["🎄 موسم الكريسماس خلص: شلنا الثيم والتلج وبابا نويل، واللعبة رجعت لشكلها الأصلي", "🎨 لو كنت مختار ثيم أو ورق الكريسماس، هترجع لوحدك للشكل الأساسي"], "3.3.0": ["📱 البلياردو بقى بيتلعب بالعرض: اقلب الموبايل والعب، حتى لو لفّ الشاشة عندك مقفول", "🎯 سهم التنشين أوضح: بيوريك الكورة رايحة فين، والباقي عليك إنت", "🪵 العصاية بقت أتقل وأنعم في إيدك، والجيب مبقاش ينوّر قبل الضربة"], "3.2.0": ["🎯 تحكم أدق في العصاية: حرّك صباعك بالراحة للتنشين الدقيق وبسرعة للّفّة الكبيرة، والتنشين مبيتحركش وإنت بتسيب الشاشة", "🔍 عدسة بتكبّرلك مكان الخبطة وإنت بتنشّن على الموبايل، والجيب بينوّر لما الكورة تبقى رايحاله", "💪 قوة الضربة بتثبت على اللي اخترته، ولو رجّعت صباعك لفوق الضربة بتتلغي"], "3.1.0": ["🎱 البلياردو بقى زي الترابيزة الحقيقية: الكورة بتزحلق وتتدحرج وتهدّي بالراحة، والحروف بترجّعها حسب قوة الضربة", "🌀 السبين بقى حقيقي: متابعة ورجوع وأقواس، وتغيير زاوية الرجوع من الحرف", "🎯 تنشين أدق: اسحب عشان تلف العصاية من غير ما تنط، ودوسة سريعة توجّهها"], "3.0.1": ["🎱 كور البلياردو بقت تتحرك بنعومة وبسرعتها الحقيقية حتى على الموبايلات الأضعف", "🟢 الكورة بتتدحرج وتهدّي بالتدريج لحد ما تقف، زي الترابيزة الحقيقية"], "3.0.0": ["✨ شكل جديد للعبة كلها: نفس الألوان والأزرار في كل شاشة، ونقشة خيامية على الكروت والشاشات", "🎲 الحركة بقت طبيعية: الورق بيطير من إيدك للترابيزة والأكلة بتتلمّ للي كسبها، وحجر الدومنة بينزل في مكانه، والزهر بيتدحرج", "⚽🎱 كشافات وضلال في ملاعب الكورة ونور فوق ترابيزة البلياردو، وشرر وتراب مع الضربات والأجوان", "🎉 احتفال جديد لما تكسب، والصندوق بيتفتح قدامك والكوينز بتطير على رصيدك", "🔄 لودو والسلّم والشطرنج وأربعة تكسب بقوا أكبر وأوضح لما تلف الموبايل بالعرض"], "2.2.0": ["⚽ جديد: كورة الأساطير — ماتشات 1 ضد 1 بالراس والشوطة والقوى الخاصة", "12 لعيب منهم 4 أساطير هم الأقوى — اشتريهم ورقّي سرعتهم ونطّهم وشوطتهم بالكوينز", "مشوار من 5 دوريات و30 ماتش، وكل دوري آخره ماتش زعيم", "ماتش سريع بـ 4 مستويات (سهل لحد أسطوري)، واتنين يلعبوا على موبايل واحد", "🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم"], "2.1.5": ["🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم", "طاقية بابا نويل على صورتك مع ثيم الكريسماس، وشاشة البداية بقت كريسماس", "الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول"], "2.1.4": ["الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز"], "2.1.3": ["الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة"], "2.1.2": ["شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "شاشة الأصحاب وترتيب الصحاب اتظبطوا، ومبقاش فيه حاجة طالعة برّه الشاشة", "«إزاي تلعب» بقت الألعاب كلها قدامك في شبكة", "ملفي والإحصائيات اتظبطوا", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل"], "2.1.1": ["الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لما تدوس على إشعار رسالة، بيفتحلك الشات بتاعها على طول", "زرار «جرّب الإشعارات» بقى يقولك السبب بالظبط لو فيه مشكلة", "نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.1.0": ["نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.0.0": ["شكل جديد للعبة كلها: رئيسية مرتبة، شريط تنقّل تحت، وإعدادات ومحل وشرح بتصميم واحد", "ترابيزة كوتشينة حقيقية للبصرة واستيمشن، وتقدر تغيّر لونها من المحل", "استيمشن: اللاعيبة قاعدين حوالين الترابيزة، وكل ورقة بتنزل قدام صاحبها", "لعبة جديدة: أربعة تكسب — ضد الكمبيوتر أو مع صاحبك", "الردود جوه اللعب اتغيّرت: جُمل جاهزة وإيموجي بشكل أهدى", "زرار الرجوع: ضغطتين على الرئيسية يقفلوا الأبلكيشن", "استيمشن وأربعة تكسب بقوا في تحدّي الصحاب وفي نتايجك", "بروفايل الصاحب بشكل جديد"], "1.1.1": ["كل تحديث بقى له رقم جديد، فالأبلكيشن هيبلّغك بيه أول ما ينزل", "زرار «نزّل التحديث» بقى ينزّل ملف الأبلكيشن على طول", "اللعبة بتفتح أسرع بكتير", "رقم حسابك بقى يبان في الإعدادات"], "1.1.0": ["اللعبة بقت تفتح أسرع بكتير — فايربيز مابقتش توقف ظهور اللعبة، والملفات بتتخزّن من أول مرة", "رقم الإصدار بقى واحد في كل مكان — في الأبلكيشن وفي صفحة التنزيل", "استيمشن بقت تتلعب مع صحابك — أربعة أونلاين، بالمناقصة والحكم والتوقّع", "لوحة المزايدة اتحركت فوق، مابقتش مغطّية الورق اللي في إيدك", "شكل الكوتشينة اتعمل من أول وجديد: ورق زي الحقيقي، والورق في إيدك بيتفرد مروحة", "الأكلة بقت تفضل على الترابيزة لحد ما تشوف الورقة الرابعة ومين كسبها", "بورد لودو اتعمل من جديد بشكل أحلى", "موسيقى جديدة هادية، والقديمة اللي فيها خرشة اتشالت", "زرار الرجوع بقى يشتغل صح ويسألك قبل ما تخرج", "المحل كبر: 11 ثيم و7 ورق و7 أحجار و7 إيموجي و7 إطارات، وكل تبويب بيقولك الحاجة بتبان فين", "الإشعارات: القناة بقت تتعمل مع فتح الأبلكيشن، والإشعار بيبان جوه اللعبة، وتجربة الإشعار بقت تقولك وقفت فين بالظبط", "رقم حسابك بقى يبان في الإعدادات عشان نقدر نفحص الإشعارات"], "1.0.12": ["لعبة جديدة: استيمشن بأربع لاعيبة، بالمناقصة والحكم والتوقّع", "شرح كامل لاستيمشن جوه اللعبة: إزاي تزايد وتحسب نقطك", "تصليح الإشعارات: الجهاز بقى يتسجّل صح أول ما يفتح الأبلكيشن"]};
+var CHANGES = {"3.4.0": ["🏁 الأونلاين بقى أعدل: اللي بيخرج في نص الجيم بيتحسب عليه خسارة، واللي النت قطع عنده بيرجع لنفس الجيم، وفي ألعاب الأربعة الكمبيوتر بيكمّل مكانه", "⚽🎱 كورة الأساطير والبلياردو بقوا أونلاين مع صحابك، كل واحد من موبايله", "💾 ادخل بحساب جوجل، وكوينزك ومشترياتك وفريق الكورة بيرجعولك على أي موبايل جديد", "🏆 مكسبك في الكورة والبلياردو بقى بيزوّد المستوى والتحديات والصندوق ومسابقة الأسبوع", "🧠 الكمبيوتر «معلّم» بقى أشطر بجد في الدومنة والبصرة والطرنيب والاستيمشن، ومن غير ما يبص في ورقك"], "3.3.1": ["🎄 موسم الكريسماس خلص: شلنا الثيم والتلج وبابا نويل، واللعبة رجعت لشكلها الأصلي", "🎨 لو كنت مختار ثيم أو ورق الكريسماس، هترجع لوحدك للشكل الأساسي"], "3.3.0": ["📱 البلياردو بقى بيتلعب بالعرض: اقلب الموبايل والعب، حتى لو لفّ الشاشة عندك مقفول", "🎯 سهم التنشين أوضح: بيوريك الكورة رايحة فين، والباقي عليك إنت", "🪵 العصاية بقت أتقل وأنعم في إيدك، والجيب مبقاش ينوّر قبل الضربة"], "3.2.0": ["🎯 تحكم أدق في العصاية: حرّك صباعك بالراحة للتنشين الدقيق وبسرعة للّفّة الكبيرة، والتنشين مبيتحركش وإنت بتسيب الشاشة", "🔍 عدسة بتكبّرلك مكان الخبطة وإنت بتنشّن على الموبايل، والجيب بينوّر لما الكورة تبقى رايحاله", "💪 قوة الضربة بتثبت على اللي اخترته، ولو رجّعت صباعك لفوق الضربة بتتلغي"], "3.1.0": ["🎱 البلياردو بقى زي الترابيزة الحقيقية: الكورة بتزحلق وتتدحرج وتهدّي بالراحة، والحروف بترجّعها حسب قوة الضربة", "🌀 السبين بقى حقيقي: متابعة ورجوع وأقواس، وتغيير زاوية الرجوع من الحرف", "🎯 تنشين أدق: اسحب عشان تلف العصاية من غير ما تنط، ودوسة سريعة توجّهها"], "3.0.1": ["🎱 كور البلياردو بقت تتحرك بنعومة وبسرعتها الحقيقية حتى على الموبايلات الأضعف", "🟢 الكورة بتتدحرج وتهدّي بالتدريج لحد ما تقف، زي الترابيزة الحقيقية"], "3.0.0": ["✨ شكل جديد للعبة كلها: نفس الألوان والأزرار في كل شاشة، ونقشة خيامية على الكروت والشاشات", "🎲 الحركة بقت طبيعية: الورق بيطير من إيدك للترابيزة والأكلة بتتلمّ للي كسبها، وحجر الدومنة بينزل في مكانه، والزهر بيتدحرج", "⚽🎱 كشافات وضلال في ملاعب الكورة ونور فوق ترابيزة البلياردو، وشرر وتراب مع الضربات والأجوان", "🎉 احتفال جديد لما تكسب، والصندوق بيتفتح قدامك والكوينز بتطير على رصيدك", "🔄 لودو والسلّم والشطرنج وأربعة تكسب بقوا أكبر وأوضح لما تلف الموبايل بالعرض"], "2.2.0": ["⚽ جديد: كورة الأساطير — ماتشات 1 ضد 1 بالراس والشوطة والقوى الخاصة", "12 لعيب منهم 4 أساطير هم الأقوى — اشتريهم ورقّي سرعتهم ونطّهم وشوطتهم بالكوينز", "مشوار من 5 دوريات و30 ماتش، وكل دوري آخره ماتش زعيم", "ماتش سريع بـ 4 مستويات (سهل لحد أسطوري)، واتنين يلعبوا على موبايل واحد", "🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم"], "2.1.5": ["🎅 بابا نويل بيطير بالزلاجة والغزلان فوق الشاشة في الكريسماس — دوس عليه وخد هدية كل يوم", "طاقية بابا نويل على صورتك مع ثيم الكريسماس، وشاشة البداية بقت كريسماس", "الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول"], "2.1.4": ["الكلام بقى بمقاسه الطبيعي حتى لو موبايلك متظبّط على خط كبير — مفيش أسامي بتتقص ولا كروت بتتكسر", "الشات اتجدد: كلام أصغر وفقاعات أشيك، والإيموجي لوحده بيبان كبير، وزرار إرسال جديد", "كارت التحدي اللي خلص بقى مظبوط، وزرار الجايزة جنبه", "الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز"], "2.1.3": ["الطاولة بقت أسرع بكتير: الدور بتاع اللي قدامك بقى ياخد نص الوقت", "لما نسخة جديدة تنزل هيجيلك إشعار، ولما تدوس عليه يفتحلك التحديث على طول", "شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة"], "2.1.2": ["شاشة البداية جديدة: تحية على حسب الوقت وجملة مختلفة كل مرة تفتح", "أقسام المحل بقت 8 مربعات باينين كلهم بأيقونات، من غير سحب لجنب", "قسم جديد في المحل: صندوق الحظ 🎁 — حاجة جديدة مش عندك بـ 600 كوينز", "شاشة الأصحاب وترتيب الصحاب اتظبطوا، ومبقاش فيه حاجة طالعة برّه الشاشة", "«إزاي تلعب» بقت الألعاب كلها قدامك في شبكة", "ملفي والإحصائيات اتظبطوا", "الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل"], "2.1.1": ["الإشعارات اتصلحت: رسايل الصحاب والدعوات وطلبات الصداقة بقت بتوصل", "لما تدوس على إشعار رسالة، بيفتحلك الشات بتاعها على طول", "زرار «جرّب الإشعارات» بقى يقولك السبب بالظبط لو فيه مشكلة", "نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.1.0": ["نغمة جديدة للعبة 🎵 — شغّلها من الإعدادات ← الموسيقى، وتقدر ترجع للموسيقى الهادية من نفس المكان", "لعبة جديدة: طرنيب — شركا 2 ضد 2 بالمزايدة، ضد الكمبيوتر أو مع 3 من صحابك", "لعبة جديدة: السلّم والثعبان — لحد 4 لاعيبة", "بطولة الأسبوع بين الصحاب: ترتيب بيتصفّر كل جمعة، والتلاتة الأوائل ياخدوا كوينز", "صندوق هدية بعد كل 5 جيمات: كوينز أو شكل جديد من المحل", "لقب تحت اسمك حسب اللعبة اللي بتكسب فيها أكتر، وبيبان لصحابك", "اليوم السابع في مكافأة الدخول بقى فيه صندوق كمان", "الورق بيتوزّع قدامك ورقة ورقة، وصوت جديد للورق", "بورد الطاولة بقى له عمق ولمعة", "نتيجة استيمشن بقت تتسجّل في نتايجك (كانت بتضيع)"], "2.0.0": ["شكل جديد للعبة كلها: رئيسية مرتبة، شريط تنقّل تحت، وإعدادات ومحل وشرح بتصميم واحد", "ترابيزة كوتشينة حقيقية للبصرة واستيمشن، وتقدر تغيّر لونها من المحل", "استيمشن: اللاعيبة قاعدين حوالين الترابيزة، وكل ورقة بتنزل قدام صاحبها", "لعبة جديدة: أربعة تكسب — ضد الكمبيوتر أو مع صاحبك", "الردود جوه اللعب اتغيّرت: جُمل جاهزة وإيموجي بشكل أهدى", "زرار الرجوع: ضغطتين على الرئيسية يقفلوا الأبلكيشن", "استيمشن وأربعة تكسب بقوا في تحدّي الصحاب وفي نتايجك", "بروفايل الصاحب بشكل جديد"], "1.1.1": ["كل تحديث بقى له رقم جديد، فالأبلكيشن هيبلّغك بيه أول ما ينزل", "زرار «نزّل التحديث» بقى ينزّل ملف الأبلكيشن على طول", "اللعبة بتفتح أسرع بكتير", "رقم حسابك بقى يبان في الإعدادات"], "1.1.0": ["اللعبة بقت تفتح أسرع بكتير — فايربيز مابقتش توقف ظهور اللعبة، والملفات بتتخزّن من أول مرة", "رقم الإصدار بقى واحد في كل مكان — في الأبلكيشن وفي صفحة التنزيل", "استيمشن بقت تتلعب مع صحابك — أربعة أونلاين، بالمناقصة والحكم والتوقّع", "لوحة المزايدة اتحركت فوق، مابقتش مغطّية الورق اللي في إيدك", "شكل الكوتشينة اتعمل من أول وجديد: ورق زي الحقيقي، والورق في إيدك بيتفرد مروحة", "الأكلة بقت تفضل على الترابيزة لحد ما تشوف الورقة الرابعة ومين كسبها", "بورد لودو اتعمل من جديد بشكل أحلى", "موسيقى جديدة هادية، والقديمة اللي فيها خرشة اتشالت", "زرار الرجوع بقى يشتغل صح ويسألك قبل ما تخرج", "المحل كبر: 11 ثيم و7 ورق و7 أحجار و7 إيموجي و7 إطارات، وكل تبويب بيقولك الحاجة بتبان فين", "الإشعارات: القناة بقت تتعمل مع فتح الأبلكيشن، والإشعار بيبان جوه اللعبة، وتجربة الإشعار بقت تقولك وقفت فين بالظبط", "رقم حسابك بقى يبان في الإعدادات عشان نقدر نفحص الإشعارات"], "1.0.12": ["لعبة جديدة: استيمشن بأربع لاعيبة، بالمناقصة والحكم والتوقّع", "شرح كامل لاستيمشن جوه اللعبة: إزاي تزايد وتحسب نقطك", "تصليح الإشعارات: الجهاز بقى يتسجّل صح أول ما يفتح الأبلكيشن"]};
 function verNum(v) { var p = String(v || '0').split('.'); return (+p[0] || 0) * 1e6 + (+p[1] || 0) * 1e3 + (+p[2] || 0); }
 var updLast = 0;
 function checkUpdate(manual) {
@@ -5729,11 +5826,15 @@ function onAuthChange(user) {
   if (user) {
     myUid = user.uid;
     ensureProfile(user).then(function () {
+      if (myUid !== user.uid) return;
       startPresence(); listenFriends(); listenRequests(); listenInvites(); listenInbox();
+      cloudSync().then(function () { if (myUid === user.uid) checkLive(); });
       loadPushCfg().then(function () { if (S.pushOn) enablePush(false).then(function (ok) { if (!ok) ensureToken(); }); });
+    }).catch(function () {   // اللعبة فتحت والنت لسه بيشبك: نجرّب تاني بدل ما الأونلاين يفضل واقف
+      setTimeout(function () { if (fbAuth.currentUser && fbAuth.currentUser.uid === user.uid && !unsub.friends) onAuthChange(fbAuth.currentUser); }, 6000);
     });
   } else {
-    stopAllListeners(); myUid = null; myCode = ''; friendsData = {}; requestsData = {};
+    stopAllListeners(); syncOn = false; clearTimeout(syncT); syncT = null; myUid = null; myCode = ''; friendsData = {}; requestsData = {};
   }
   if (socialRoot && socialRoot.isConnected) renderSocial();
 }
@@ -6027,7 +6128,8 @@ setInterval(function () {
 // تسجيل الخروج عشان تدخل بحساب جوجل تاني
 function signOutGoogle() {
   var done = function () { toast(t('signedOut')); if (socialRoot && socialRoot.isConnected) renderSocial(); };
-  var p = fbAuth ? fbAuth.signOut() : Promise.resolve();
+  // نحفظ آخر حاجة على الحساب قبل ما نخرج منه
+  var p = Promise.race([cloudSync(), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { return fbAuth ? fbAuth.signOut() : null; });
   if (window.LammaNative && window.LammaNative.signOut) window.LammaNative.signOut().catch(function () {});
   p.then(done).catch(done);
 }
@@ -6038,6 +6140,104 @@ function setPresenceVisible(on) {
   var v = on ? firebase.firestore.FieldValue.serverTimestamp() : (firebase.firestore.Timestamp && firebase.firestore.Timestamp.fromMillis ? firebase.firestore.Timestamp.fromMillis(0) : null);
   fbDb.collection('users').doc(myUid).set({ lastSeen: v }, { merge: true }).catch(function () {});
 }
+
+/* ===== لمّة — حفظ تعب اللاعب على حسابه =====
+ * الكوينز والمشتريات والمستوى وفريق الكورة بيتحفظوا في users/{uid}/tokens/_save (مكان محدش يقراه غير صاحبه).
+ * كل نسخة ليها رقم (rev). لو جهاز تاني غيّر حاجة، بنجمع الاتنين على بعض: المشتريات مابتضيعش، والكوينز مابتتحسبش مرتين. */
+var SAVE_SKIP = { photo: 1, pace: 1, lang: 1, music: 1, musicPick: 1, sfx: 1, vibe: 1, notif: 1, pushOn: 1, pushErr: 1, pushTok: 1, pushTokId: 1, setup: 1, seenVer: 1, updLater: 1, updLaterAt: 1, relPinged: 1 };
+var SAVE_ADD = /^(coins|xp|chests|onlineGames|stats\..+|vs\..+|week\.w|kora\.[wdl]|pool\.games)$/;
+var SAVE_MAX = /^(chestProg|streak\..+|kora\.lvl|kora\.stars\..+|kora\.up\..+)$/;
+var SYNC_KEY = 'lamma.sync', syncT = null, syncBusy = null, syncAgain = false, syncOn = false;
+function savePick() {
+  var o = {};
+  Object.keys(S).forEach(function (k) { if (!SAVE_SKIP[k] && S[k] !== undefined) o[k] = S[k]; });
+  var s = JSON.stringify(o);
+  if (s.length > 600000 && o.movies) { o.movies = Object.assign({}, o.movies, { extra: {} }); s = JSON.stringify(o); }
+  return JSON.parse(s);
+}
+function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+function sameJ(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+// b: آخر نسخة الاتنين كانوا متفقين عليها (أو مفيش)، l: الجهاز ده، c: الحساب
+function saveMerge(b, l, c) {
+  var mine = !b && (l.xp || 0) > (c.xp || 0);   // أول مرة الجهاز يقابل الحساب: الاختيارات بتيجي من اللي لعب أكتر
+  function num(path, bv, lv, cv) {
+    if (SAVE_ADD.test(path)) return b ? Math.max(0, cv + lv - (+bv || 0)) : Math.max(cv, lv);
+    return Math.max(cv, lv);
+  }
+  function go(path, bv, lv, cv) {
+    if (lv === undefined) return cv;
+    if (cv === undefined) return lv;
+    if (path === 'daily') return mergeDaily(lv, cv);
+    if (path === 'login') return lastDay(lv, cv, lv.day, cv.day);
+    if (path === 'wheelDay') return lastDay(lv, cv, lv, cv);
+    if (path === 'week' && lv.id !== cv.id) return (lv.id || 0) > (cv.id || 0) ? lv : cv;
+    if (typeof lv === 'number' && typeof cv === 'number' && (SAVE_ADD.test(path) || SAVE_MAX.test(path))) return num(path, bv, lv, cv);
+    if (Array.isArray(lv) && Array.isArray(cv) && path !== 'kora.skills.eq') return cv.concat(lv.filter(function (x) { return !cv.some(function (y) { return sameJ(x, y); }); }));
+    if (isObj(lv) && isObj(cv)) {
+      var o = {};
+      Object.keys(cv).concat(Object.keys(lv)).forEach(function (k) { if (!(k in o)) o[k] = go(path ? path + '.' + k : k, isObj(bv) ? bv[k] : undefined, lv[k], cv[k]); });
+      return o;
+    }
+    if (b) return sameJ(lv, bv) ? cv : lv;
+    var a1 = mine ? lv : cv, a2 = mine ? cv : lv;
+    return a1 === '' || a1 == null ? a2 : a1;
+  }
+  return go('', b || undefined, l, c);
+}
+function lastDay(lv, cv, ld, cd) { var n = function (k) { return k ? dayNum(k) : 0; }; return n(ld) >= n(cd) ? lv : cv; }
+function mergeDaily(l, c) {
+  if (l.day !== c.day) return lastDay(l, c, l.day, c.day);
+  return { day: l.day, games: (c.games || []).concat((l.games || []).filter(function (g) { return (c.games || []).indexOf(g) < 0; })),
+    tasks: (c.tasks || []).map(function (tk) { var m = (l.tasks || []).filter(function (x) { return x.id === tk.id; })[0] || tk; return { id: tk.id, prog: Math.max(tk.prog || 0, m.prog || 0), claimed: !!(tk.claimed || m.claimed) }; }) };
+}
+function syncMeta() { try { return JSON.parse(window.localStorage.getItem(SYNC_KEY) || 'null') || {}; } catch (e) { return {}; } }
+function saveApply(o) {
+  Object.keys(S).forEach(function (k) { if (!SAVE_SKIP[k] && !(k in o)) delete S[k]; });
+  Object.keys(o).forEach(function (k) { if (!SAVE_SKIP[k]) S[k] = o[k]; });
+  try { window.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* التخزين مقفول */ }
+}
+function cloudSoon() { if (syncOn && myUid && !syncT) syncT = setTimeout(cloudSync, 15000); }
+function cloudSync() {
+  clearTimeout(syncT); syncT = null;
+  if (!myUid || !fbDb || !fbDb.runTransaction) return Promise.resolve(false);
+  if (syncBusy) { syncAgain = true; return syncBusy; }
+  var uid = myUid, ref = fbDb.collection('users').doc(uid).collection('tokens').doc('_save'), res = null;
+  var p = fbDb.runTransaction(function (tx) {
+    return tx.get(ref).then(function (s) {
+      var d = s.exists ? s.data() || {} : null, c = null, m = syncMeta(), L = savePick(), out, rev = d ? d.rev || 0 : 0, first = false;
+      if (d) { try { c = JSON.parse(d.data); } catch (e) { c = null; } }
+      if (!isObj(c)) out = L;
+      else if (m.uid && m.uid !== uid) { out = c; first = true; }   // حساب تاني على نفس الجهاز: كل حساب بحاجته
+      else if (!m.uid) { out = saveMerge(null, L, c); first = (c.xp || 0) > (L.xp || 0) || (c.coins || 0) > (L.coins || 0); }
+      else if (rev === m.rev) out = L;
+      else out = saveMerge(m.base || null, L, c);
+      var txt = JSON.stringify(out);
+      if (!d || txt !== d.data) { rev++; tx.set(ref, { data: txt, rev: rev, at: srvTime(), app: APP_VER }); }
+      res = { L: L, out: out, rev: rev, first: first, swap: !!(m.uid && m.uid !== uid) };
+    });
+  }).then(function () {
+    if (myUid !== uid || !res) return false;
+    var now = savePick(), fin = sameJ(now, res.L) ? res.out : saveMerge(res.L, now, res.out);   // لعب وإحنا بنحفظ؟ نضيف الفرق
+    if (res.swap) { try { window.localStorage.setItem(SYNC_KEY + '.bak', JSON.stringify(res.L)); } catch (e) { /* مش مهم */ } }
+    var changed = !sameJ(now, fin);
+    try { window.localStorage.setItem(SYNC_KEY, JSON.stringify({ uid: uid, rev: res.rev, base: res.out, at: Date.now() })); } catch (e) { /* التخزين مقفول */ }
+    if (changed) { saveApply(fin); afterRestore(res.first); }
+    syncOn = true;
+    if (!sameJ(fin, res.out)) cloudSoon();
+    return true;
+  }).catch(function () { syncOn = true; if (!syncT) syncT = setTimeout(cloudSync, 60000); return false; })
+    .then(function (ok) { syncBusy = null; if (syncAgain) { syncAgain = false; cloudSoon(); } return ok; });
+  syncBusy = p;
+  return p;
+}
+function afterRestore(first) {
+  applyTheme(); document.documentElement.setAttribute('data-skin', S.skin);
+  paintCoins();
+  if (first) toast(t('restored'), 3200);
+  if (current || $('.sheet-wrap', sheetRoot)) return;
+  if ($('.home', app)) renderHome(); else if (koraRoot && koraRoot.isConnected && window.Kora) paintKora();
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden && syncT) cloudSync(); });
 
 /* ===== لمّة — الإشعارات =====
  * الموبايل بيسجّل «عنوان إشعارات» (token) في users/{uid}/tokens.
@@ -6288,91 +6488,233 @@ var MULTI = { domino: 4, ludo: 4, estimation: 4, tarneeb: 4, snl: 4 };
 function pad6(n) { var s = String(n); while (s.length < 6) s = '0' + s; return s; }
 function tsMillis(ts) { return ts && ts.toMillis ? ts.toMillis() : Date.now(); }
 function maxPlayers(game) { return MULTI[game] || 2; }
-// استيمشن لازم يكون أربعة بالظبط، مفيش كمبيوتر بيكمّل
+// استيمشن وطرنيب لازم يبدأوا بأربعة بالظبط، ولو حد خرج بعدها الكمبيوتر بيكمّل مكانه
 function needPlayers(game) { return game === 'estimation' || game === 'tarneeb' ? 4 : 2; }
+/* اللي بيخرج بيتحسب عليه خسارة، واللي النت قطع عنده بيرجع لنفس الجيم:
+ * كل حركات الجيم محفوظة في acts، فالرجوع = نعيدها بسرعة من الأول لحد ما نوصل للحظة دي.
+ * الحركة ليها by (مين بعتها) و as (باسم مين) لما الكمبيوتر يلعب مكان حد غايب. */
+var PROTO = 2, NEW_ONLY = { kora: 1, pool: 1 }, LIVE_KEY = 'lamma.live';
+var AWAY_MS = 75000, CLAIM_MS = 120000, FAIR_ACTS = 4;   // أقل من 4 حركات: الجيم لسه مابدأش بجد
+function liveGet() { try { return JSON.parse(window.localStorage.getItem(LIVE_KEY) || 'null'); } catch (e) { return null; } }
+function livePut(o) { try { if (o) window.localStorage.setItem(LIVE_KEY, JSON.stringify(o)); else window.localStorage.removeItem(LIVE_KEY); } catch (e) { /* مش مهم */ } }
+function actor(a) { return a.as || a.by; }
+function srvTime() { return firebase.firestore.FieldValue.serverTimestamp(); }
 
-function OnlineLink(roomId, players, infos) {
+function OnlineLink(roomId, players, infos, o) {
   var self = this;
-  this.roomId = roomId; this.players = players; this.infos = infos || {};
+  o = o || {};
+  this.roomId = roomId; this.players = players; this.infos = infos || {}; this.game = o.game || ''; this.proto = o.proto || 1;
   this.seat = players.indexOf(myUid); this.n = players.length;
-  this.maxN = 0; this.seen = {}; this.queue = []; this.waiter = null; this.closed = false; this.onLeft = null;
+  this.maxN = 0; this.cur = 0; this.base = 0; this.gameNo = 0; this.rec = o.rec || 0; this.mid = o.mid;   // mid: الكورة حركاتها مش acts، فهي اللي بتقول الماتش ابتدى
+  this.seen = {}; this.queue = []; this.waiter = null; this.want = null; this.closed = false; this.dead = false;
+  this.out = {}; this.away = {}; this.beat = {}; this.beatV = {}; this.lastOk = this.lastTick = Date.now(); this.room = null;
+  this.onLeft = this.onAway = this.onBack = this.onOut = this.onSelf = this.onWire = null;
+  players.forEach(function (u) { self.beat[u] = Date.now(); });
+  (o.acts || []).forEach(function (a) { self.take(a); });
   this.ref = fbDb.collection('rooms').doc(roomId);
+  if (!this.queue.length) this.persist();
   this.unActs = this.ref.collection('acts').orderBy('n').onSnapshot(function (snap) {
+    var late = false;
     snap.docChanges().forEach(function (ch) {
-      if (ch.type !== 'added') return;
+      if (ch.type !== 'added' || (ch.doc.metadata && ch.doc.metadata.hasPendingWrites)) return;
       var a = ch.doc.data();
-      if (!a || self.seen[a.n]) return;
-      self.seen[a.n] = true;
-      if (a.n > self.maxN) self.maxN = a.n;
-      if (a.by === myUid) return;
-      self.queue.push(a);
+      if (self.take(a) && actor(a) === myUid && !FAST) late = true;   // حد (أو الكمبيوتر) لعب مكاني وأنا بره
     });
+    self.persist();
+    if (late) { self.resync(); return; }
     self.feed();
-  }, function () { toast(t('netErr')); });
-  this.alive = {}; this.away = {}; this.onAway = null; this.onBack = null;
+  }, function () { if (!self.closed) toast(t('netErr')); });
   this.unRoom = this.ref.onSnapshot(function (s) {
-    var d = s.data();
-    if (d && d.alive) self.alive = d.alive;
-    if (d && d.status === 'left' && d.leftBy !== myUid && !self.closed) {
-      self.closed = true;
-      if (self.onLeft) self.onLeft(self.uidInfo(d.leftBy).name);
-    }
+    var d = s.data(); if (!d) return;
+    self.room = d;
+    Object.keys(d.alive || {}).forEach(function (u) {   // بنعدّ من ساعة جهازنا، فلو ساعة الموبايل غلط مفيش مشكلة
+      var v = d.alive[u] && d.alive[u].toMillis ? d.alive[u].toMillis() : 0;
+      if (v && v !== self.beatV[u]) { self.beatV[u] = v; self.beat[u] = Date.now(); }
+    });
+    self.check();
   });
-  // كل واحد بيقول «أنا لسه هنا» كل 20 ثانية، ولو حد اختفى بنقول للباقيين
   this.ping = function () {
     if (self.closed) return;
-    var upd = {}; upd['alive.' + myUid] = firebase.firestore.FieldValue.serverTimestamp();
-    self.ref.update(upd).catch(function () {});
+    var upd = {}; upd['alive.' + myUid] = srvTime();
+    self.ref.update(upd).then(function () { self.lastOk = Date.now(); self.check(); }).catch(function () {});
   };
   this.ping();
   this.pingT = setInterval(this.ping, 20000);
-  this.onVis = function () { if (document.visibilityState === 'visible') self.ping(); };
+  this.onVis = function () { if (document.visibilityState === 'visible') { self.ping(); self.tick(); } };
   document.addEventListener('visibilitychange', this.onVis);
-  this.checkT = setInterval(function () {
-    if (self.closed) return;
-    self.players.forEach(function (u) {
-      if (u === myUid) return;
-      var ts = self.alive[u], age = ts && ts.toMillis ? Date.now() - ts.toMillis() : 0;
-      if (age > 75000 && !self.away[u]) { self.away[u] = true; if (self.onAway) self.onAway(self.uidInfo(u).name); }
-      else if (age <= 75000 && self.away[u]) { self.away[u] = false; if (self.onBack) self.onBack(); }
-    });
-  }, 10000);
+  this.checkT = setInterval(function () { self.tick(); }, 5000);
 }
-OnlineLink.prototype.uidInfo = function (uid) {
+var OLP = OnlineLink.prototype;
+OLP.take = function (a) {
+  if (!a || !a.n || this.seen[a.n]) return false;
+  this.seen[a.n] = true; if (a.n > this.maxN) this.maxN = a.n;
+  this.queue.push(a);
+  return true;
+};
+OLP.persist = function () {
+  if (this.closed || this.dead) return;
+  livePut({ room: this.roomId, game: this.game, uid: myUid, n: this.n, vs: this.n === 2 ? this.players[1 - this.seat] : '', rec: this.rec, base: this.base, cur: this.cur, mid: this.started(), ts: Date.now() });
+};
+OLP.uidInfo = function (uid) {
   var f = friendsData[uid] || {}, i = this.infos[uid] || {};
   return { uid: uid, name: i.name || f.name || '', photo: f.photo || i.photo || '', frame: f.frame || 'none' };
 };
 // اللاعب اللي قاعد على كرسي (من ناحيتي): 0 أنا، 1 اللي بعدي، ...
-OnlineLink.prototype.info = function (localSeat) { return this.uidInfo(this.players[(localSeat + this.seat) % this.n]); };
-OnlineLink.prototype.hostLocal = function () { return (this.n - this.seat) % this.n; };
-OnlineLink.prototype.feed = function () {
-  if (this.waiter && this.queue.length) { var w = this.waiter; this.waiter = null; w(this.queue.shift()); }
+OLP.uidAt = function (localSeat) { return this.players[(localSeat + this.seat) % this.n]; };
+OLP.info = function (localSeat) { return this.uidInfo(this.uidAt(localSeat)); };
+OLP.hostLocal = function () { return (this.n - this.seat) % this.n; };
+OLP.started = function () { return !this.closed && (this.mid != null ? this.mid : this.cur - this.base >= FAIR_ACTS); };
+OLP.offline = function () { return Date.now() - this.lastOk > 45000; };
+
+/* ----- مين موجود ومين غايب ----- */
+OLP.gone = function (u) { return !!(this.out[u] || this.away[u]); };
+// أول واحد موجود هو اللي بيحرّك الكمبيوتر بدل الغايبين
+OLP.driver = function () { for (var i = 0; i < this.n; i++) { var u = this.players[i]; if (u === myUid || !this.gone(u)) return u; } return myUid; };
+// مين بيوزّع ويبدأ الجيم الجديد: صاحب الأوضة، ولو خرج اللي بعده
+OLP.dealer = function () { return this.seat === 0 || (this.proto > 1 && this.n > 2 && this.gone(this.players[0]) && this.driver() === myUid); };
+OLP.tick = function () {
+  var self = this, now = Date.now(), slept = now - this.lastTick > 30000;
+  this.lastTick = now;
+  if (this.closed || this.dead) return;
+  if (slept) { this.players.forEach(function (u) { self.beat[u] = now; }); this.ping(); }   // الموبايل كان نايم: نستنى نسمع من الباقيين الأول
+  this.check();
 };
-// الحركة الجاية من صحابك (بتستنى لحد ما توصل)
-OnlineLink.prototype.next = function () {
+OLP.check = function () {
+  var self = this, d = this.room, now = Date.now(), off = this.offline();
+  if (this.closed || this.dead || FAST) return;
+  if (this.onSelf && off !== !!this.wasOff) { this.wasOff = off; this.onSelf(off); }
+  if (d && d.status === 'left') { var mid = this.started(); this.closed = true; if (this.onLeft) this.onLeft(d.leftBy, mid); return; }
+  if (d && d.out) Object.keys(d.out).forEach(function (u) { if (!self.out[u] && u !== myUid) { self.out[u] = true; self.away[u] = false; if (self.onOut) self.onOut(u); } });
+  if (this.n > 2) {
+    var rest = this.players.filter(function (u) { return u !== myUid && !self.out[u]; });
+    if (!rest.length) { var ok = this.started(); this.closed = true; if (this.onLeft) this.onLeft(null, ok); return; }
+  }
+  if (!off) this.players.forEach(function (u) {
+    if (u === myUid || self.out[u]) return;
+    var age = now - self.beat[u];
+    if (age > AWAY_MS && !self.away[u]) { self.away[u] = now; if (self.onAway) self.onAway(u); }
+    else if (age <= AWAY_MS && self.away[u]) { self.away[u] = false; if (self.onBack) self.onBack(u); }
+  });
+  this.cover();
+};
+// لو اللي عليه الدور مش موجود (في الجيمات اللي فيها أكتر من اتنين) الكمبيوتر بيلعب مكانه
+OLP.cover = function () {
+  var self = this, w = this.want;
+  if (this.coverT || !this.waiter || !w || !w.gen || this.n < 3 || this.proto < 2 || this.closed) return;
+  if (!this.gone(w.uid) || this.offline() || this.driver() !== myUid) return;
+  var a = null;
+  this.coverT = setTimeout(function () {
+    self.coverT = null;
+    if (self.dead || self.closed || self.want !== w || !self.waiter || !self.gone(w.uid) || self.driver() !== myUid) return;
+    try { a = w.gen(); } catch (e) { a = null; }
+    if (a) self.send(a.kind, a.data, w.uid);
+  }, w.slow || 1100);
+};
+// صاحبي غاب كتير: أقدر أحسب الجيم ليا
+OLP.canClaim = function () { var u = this.players[1 - this.seat]; return this.n === 2 && !!this.away[u] && Date.now() - this.beat[u] > CLAIM_MS && !this.offline(); };
+OLP.claim = function () {
+  var self = this, u = this.players[1 - this.seat], known = this.beatV[u];
+  return fbDb.runTransaction(function (tx) {
+    return tx.get(self.ref).then(function (s) {
+      var d = s.data() || {}, v = d.alive && d.alive[u] && d.alive[u].toMillis ? d.alive[u].toMillis() : 0;
+      if (d.status === 'left' || (v && known && v !== known)) return false;   // رجع في آخر لحظة
+      tx.update(self.ref, { status: 'left', leftBy: u });
+      return true;
+    });
+  });
+};
+
+/* ----- الحركات ----- */
+OLP.feed = function () {
+  if (this.waiter && this.queue.length) { var w = this.waiter; this.waiter = null; this.want = null; w(this.shift()); }
+};
+OLP.shift = function () { var a = this.queue.shift(); this.cur = Math.max(this.cur, a.n); return a; };
+// الحركة الجاية. seat: الكرسي اللي عليه الدور (من ناحيتي)، gen: الكمبيوتر يلعب إيه لو صاحبه غايب
+OLP.next = function (seat, gen, slow) {
   var self = this;
-  if (this.queue.length) return Promise.resolve(this.queue.shift());
-  return new Promise(function (res) { self.waiter = res; });
+  if (this.queue.length) return Promise.resolve(this.shift());
+  return new Promise(function (res) {
+    self.want = { uid: seat == null ? null : self.uidAt(seat), gen: gen || null, slow: slow || 0 };
+    self.waiter = res;
+    self.caughtUp(); self.cover();
+  });
 };
-OnlineLink.prototype.send = function (kind, data) {
-  if (this.closed) return Promise.resolve();
-  var n = ++this.maxN;
+// دوري، بس حركتي موجودة أصلاً (بنعيد الجيم)؟ ولو الطابور خلص يبقى وصلنا للحظة دي
+OLP.mine = function () {
+  if (this.queue.length) {
+    if (actor(this.queue[0]) === myUid) return true;
+    this.resync(); return true;
+  }
+  this.caughtUp();
+  return false;
+};
+OLP.caughtUp = function () { if (FAST) { setFast(false); this.persist(); var self = this; setTimeout(function () { self.check(); }, 0); } };
+OLP.send = function (kind, data, as) {
+  if (this.closed || this.dead) return Promise.resolve();
+  var self = this, n = ++this.maxN, a = { n: n, by: myUid, kind: kind, data: data || {} };
   this.seen[n] = true;
-  return this.ref.collection('acts').doc(pad6(n)).set({ n: n, by: myUid, kind: kind, data: data || {}, ts: firebase.firestore.FieldValue.serverTimestamp() })
-    .catch(function () { toast(t('netErr')); });
+  if (as) a.as = as;
+  var p = this.ref.collection('acts').doc(pad6(n)).set(Object.assign({ ts: srvTime() }, a)).catch(function (e) {
+    if (e && e.code === 'permission-denied') self.resync();   // في حركة سبقتني بنفس الرقم: نرجع للحقيقة اللي عند الكل
+    else toast(t('netErr'));
+  });
+  if (as) { this.queue.push(a); this.feed(); } else this.cur = n;
+  this.persist();
+  return p;
 };
-OnlineLink.prototype.stop = function () {
-  clearInterval(this.pingT); clearInterval(this.checkT);
+// نبني الجيم من الأول من الحركات المحفوظة
+OLP.resync = function () {
+  if (this.dead || this.closed) return;
+  this.dead = true; this.stop();
+  var now = Date.now(); OnlineLink.syncs = (OnlineLink.syncs || []).filter(function (x) { return now - x < 60000; }); OnlineLink.syncs.push(now);
+  if (OnlineLink.syncs.length > 4) { setFast(false); syncFail(this.roomId); return; }
+  rejoinRoom(this.roomId);
+};
+OLP.stop = function () {
+  clearInterval(this.pingT); clearInterval(this.checkT); clearTimeout(this.coverT); this.coverT = null;
   if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
   awayBanner(null);
   if (this.unActs) { this.unActs(); this.unActs = null; }
   if (this.unRoom) { this.unRoom(); this.unRoom = null; }
-  this.waiter = null;
+  if (this.onStop) this.onStop();
+  this.waiter = null; this.want = null;
 };
-OnlineLink.prototype.leave = function () {
-  if (!this.closed) { this.closed = true; this.ref.update({ status: 'left', leftBy: myUid }).catch(function () {}); }
+// خروج بإرادتي: في نص جيم = خسارة، والباقيين يكمّلوا
+OLP.leave = function () {
+  if (this.dead) { this.stop(); return; }
+  if (!this.closed) {
+    var lost = this.started(), upd = {};
+    this.closed = true; livePut(null);
+    upd['out.' + myUid] = true;
+    if (this.n === 2 || this.proto < 2) { upd.status = 'left'; upd.leftBy = myUid; }
+    this.ref.update(upd).catch(function () {});
+    if (lost) recordResult(this.game, false, this.n === 2 ? this.players[1 - this.seat] : null);
+  }
+  livePut(null);
   this.stop();
 };
+
+/* ----- نتيجة الجيم (مرة واحدة بس، حتى لو رجعنا وعدناه) ----- */
+function recordResult(game, won, vsUid) {
+  var st = S.stats[game] || (S.stats[game] = { w: 0, p: 0 });
+  st.p = (st.p || 0) + 1; if (won) st.w = (st.w || 0) + 1;
+  save(); recordGame(game, won, true, vsUid);
+}
+function finishMatch(m, game, won, winners) {
+  var L = m.online && m.link;
+  if (!L) { var st = S.stats[game] || (S.stats[game] = { w: 0, p: 0 }); st.p++; if (won) st.w++; save(); recordGame(game, won, false, null); return true; }
+  L.gameNo++; L.base = L.cur; if (L.mid != null) L.mid = false;
+  if (L.gameNo <= L.rec) return false;   // اتسجّلت قبل كده
+  L.rec = L.gameNo; L.persist();
+  if (L.proto > 1) {   // اللي فاصل دلوقتي هيلاقي النتيجة لما يرجع
+    var upd = {}; upd['res.' + L.gameNo] = { w: (winners || []).map(function (s) { return L.uidAt(s); }), n: L.cur };
+    L.ref.update(upd).catch(function () {});
+  }
+  recordResult(game, won, L.n === 2 ? L.players[1 - L.seat] : null);
+  return true;
+}
+// بعد الدور: أستنى حد يبدأ، ولا أنا اللي ببدأ؟
+function roundWait(m) { return !!(m.online && (!m.link.dealer() || m.link.queue.length)); }
 
 /* ----- تبديل وجهة النظر ----- */
 function twMirror(m) { return { from: m.from === 'bar' ? 'bar' : 23 - m.from, to: m.to === 'off' ? 'off' : 23 - m.to, d: m.d, hit: !!m.hit }; }
@@ -6407,7 +6749,8 @@ function inviteToGame(game, cfg, uids) {
   var ref = fbDb.collection('rooms').doc(), names = {}, photos = {};
   names[myUid] = S.name || ''; photos[myUid] = S.photo || '';
   uids.forEach(function (u) { var f = friendsData[u] || {}; names[u] = f.name || ''; photos[u] = f.photo || ''; });
-  ref.set({ game: game, cfg: JSON.stringify(c), host: myUid, guests: uids, accepted: {}, declined: {}, names: names, photos: photos, status: 'invited', ts: firebase.firestore.FieldValue.serverTimestamp() })
+  var who = {}; who[myUid] = myCard(game);
+  ref.set({ game: game, cfg: JSON.stringify(c), host: myUid, guests: uids, accepted: {}, declined: {}, names: names, photos: photos, status: 'invited', v: PROTO, who: who, ts: firebase.firestore.FieldValue.serverTimestamp() })
     .then(function () {
       return Promise.all(uids.map(function (u) {
         notifyFriend(u, 'invite', { game: t(game) });
@@ -6436,8 +6779,11 @@ function hostLobby(ref, game, uids) {
     var players = [myUid].concat(uids.filter(function (u) { return d.accepted && d.accepted[u]; }));
     if (players.length < needPlayers(game)) return;
     finish(); dropInvites();
-    ref.update({ status: 'active', players: players }).then(function () {
-      d.players = players; d.status = 'active';
+    // نسخة قديمة عند حد: بنلعب بالطريقة القديمة، والكورة والبلياردو محتاجين النسخة الجديدة
+    var proto = players.every(function (u) { return u === myUid || (d.vers && d.vers[u] >= 2); }) ? PROTO : 1;
+    if (proto < 2 && NEW_ONLY[game]) { ref.update({ status: 'closed' }).catch(function () {}); toast(t('oldVersion', { name: (d.names || {})[players[1]] || '' }), 3200); return; }
+    ref.update({ status: 'active', players: players, proto: proto }).then(function () {
+      d.players = players; d.status = 'active'; d.proto = proto;
       startOnlineMatch(ref.id, d);
     }).catch(function () { toast(t('netErr')); });
   }
@@ -6491,7 +6837,7 @@ function showGameInvite(fromUid, inv) {
     room.get().then(function (s) {
       var d = s.data();
       if (!d || d.status !== 'invited') { toast(t('inviteExpired')); return; }
-      upd['accepted.' + myUid] = true;
+      upd['accepted.' + myUid] = true; upd['vers.' + myUid] = PROTO; upd['who.' + myUid] = myCard(d.game);
       return room.update(upd).then(function () { guestLobby(room, d); });
     }).catch(function () { toast(t('netErr')); });
   });
@@ -6516,19 +6862,29 @@ function guestLobby(room, d0) {
   });
 }
 /* ----- بداية الجيم عند الكل ----- */
-function startOnlineMatch(roomId, d) {
+// acts: حركات جيم شغّال راجعينله (فاضية لو جيم جديد)
+function startOnlineMatch(roomId, d, acts) {
   if (unsub.chat) { unsub.chat(); unsub.chat = null; }
   socialRoot = null; chatWith = null;
   closeAllSheets();
   if (current) { current.destroy(); current = null; }
-  var infos = {};
+  var infos = {}, live = liveGet();
   d.players.forEach(function (u) { infos[u] = { name: (d.names || {})[u] || '', photo: (d.photos || {})[u] || '' }; });
-  var link = new OnlineLink(roomId, d.players, infos), cfg = JSON.parse(d.cfg), game = d.game;
+  acts = (acts || []).slice().sort(function (a, b) { return a.n - b.n; });
+  setFast(acts.length > 0);
+  var link = new OnlineLink(roomId, d.players, infos, { game: d.game, proto: d.proto || 1, acts: acts, rec: live && live.room === roomId && live.uid === myUid ? live.rec : 0,
+    mid: d.game === 'kora' ? !!(live && live.room === roomId && live.uid === myUid && live.mid) : null });
+  var cfg = JSON.parse(d.cfg), game = d.game;
   var online = {
     link: link, seat: link.seat, n: link.n, role: link.seat === 0 ? 'host' : 'guest',
     friend: link.info(1), info: function (s) { return link.info(s); }, hostLocal: function () { return link.hostLocal(); }
   };
-  var timer = cfg.timer || 0;
+  var timer = cfg.timer || 0, here = function () { return !link.dead && current && current.online && current.online.link === link; };
+  link.onLeft = function (uid, counted) { if (here()) friendLeft(link, uid, counted); };
+  link.onSelf = function (off) { if (here()) awayBanner(off ? { me: true } : null); };
+  link.onAway = function (uid) { if (!here()) return; var nm = link.uidInfo(uid).name; if (link.n > 2 && link.proto > 1) toast(t('awayBot', { name: nm }), 2600); else awayBanner({ name: nm, link: link }); };
+  link.onBack = function (uid) { awayBanner(null); if (here() && link.n > 2) toast(t('backIn', { name: link.uidInfo(uid).name }), 2200); };
+  link.onOut = function (uid) { if (here()) toast(t('outBot', { name: link.uidInfo(uid).name }), 3000); };
   if (game === 'tawla') current = new TawlaMatch({ variant: cfg.variant, level: 'medium', target: cfg.variant === 't31' ? 31 : cfg.target, timer: timer, online: online });
   else if (game === 'domino') current = new DominoMatch({ players: link.n, level: 'medium', target: cfg.target, timer: timer, online: online });
   else if (game === 'ludo') current = new LudoMatch({ players: link.n, level: 'medium', timer: timer, online: online });
@@ -6537,41 +6893,399 @@ function startOnlineMatch(roomId, d) {
   else if (game === 'tarneeb') current = new TarneebMatch({ level: 'medium', target: cfg.target, timer: timer, online: online });
   else if (game === 'snl') current = new SnlMatch({ players: link.n, timer: timer, online: online });
   else if (game === 'chess') current = new ChessMatch({ side: link.seat === 0 ? cfg.side : (cfg.side === 'w' ? 'b' : 'w'), level: 'medium', timer: timer, online: online });
+  else if (game === 'pool') current = new PoolNet(cfg, d, online);
+  else if (game === 'kora') current = new KoraNet(cfg, d, online);
   else current = new BasraMatch({ level: 'medium', target: cfg.target, timer: timer, online: online });
-  link.onLeft = function (name) { if (current && current.online && current.online.link === link) friendLeft(name); };
-  link.onAway = function (name) { if (current && current.online && current.online.link === link) awayBanner(name); };
-  link.onBack = function () { awayBanner(null); };
 }
-// شريط فوق: صاحبك فصل، والجيم مستنيه
-function awayBanner(name) {
+/* ----- الرجوع لجيم شغّال ----- */
+var fastT = null;
+function setFast(on) {
+  clearTimeout(fastT);
+  if (on) {
+    backCover(t('backToGame'));
+    fastT = setTimeout(function () { if (!FAST) return; FAST = false; backCover(null); toast(t('netErr')); }, 20000);
+  } else backCover(null);
+  FAST = !!on;
+}
+function backCover(text) {
+  var el = $('.back-cover');
+  if (!text) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'back-cover'; document.body.appendChild(el); }
+  el.innerHTML = '<div class="spin" aria-hidden="true"></div><b>' + esc(text) + '</b>';
+}
+function rejoinRoom(roomId, tries) {
+  backCover(t('backToGame'));
+  var ref = fbDb.collection('rooms').doc(roomId), d = null, late = false;
+  var slow = setTimeout(function () { late = true; backCover(null); syncFail(roomId); }, 15000);
+  return ref.get({ source: 'server' }).then(function (s) {
+    d = s.data(); if (!d) throw new Error('room');
+    return ref.collection('acts').orderBy('n').get({ source: 'server' });
+  }).then(function (q) {
+    if (late) return;
+    clearTimeout(slow);
+    var acts = []; q.forEach(function (x) { acts.push(x.data()); });
+    backCover(null);
+    startOnlineMatch(roomId, d, acts);
+  }).catch(function () {
+    clearTimeout(slow); if (late) return;
+    if ((tries || 0) < 2) { setTimeout(function () { rejoinRoom(roomId, (tries || 0) + 1); }, 2500); return; }
+    backCover(null); syncFail(roomId);
+  });
+}
+function syncFail(roomId) {
+  closeAllSheets();
+  var sh = openSheet('<p class="res-title">' + t('syncFailT') + '</p><p class="res-sub">' + t('syncFailS') + '</p><div class="row-btns"><button class="btn plain" data-home>' + t('toHome') + '</button><button class="btn cta" data-try>' + t('tryAgain') + '</button></div>', { locked: true });
+  $('[data-try]', sh).addEventListener('click', function () { closeSheet(sh); OnlineLink.syncs = []; rejoinRoom(roomId); });
+  $('[data-home]', sh).addEventListener('click', function () { closeSheet(sh); renderHome(); });
+}
+// أول ما اللعبة تفتح: في جيم كنا فيه والنت (أو الأبلكيشن) قفل؟
+function checkLive() {
+  var L = liveGet();
+  if (!L) return;
+  if (L.uid !== myUid) { livePut(null); return; }
+  if (current && current.online) return;
+  var ref = fbDb.collection('rooms').doc(L.room), vs = L.vs || null;
+  ref.get({ source: 'server' }).then(function (s) {
+    var d = s.data();
+    if (current && current.online) return;
+    if (!d || !d.players || d.players.indexOf(myUid) < 0) { livePut(null); return; }
+    for (var k = (L.rec || 0) + 1; d.res && d.res[k]; k++) {   // جيمات خلصت وأنا بره
+      recordResult(L.game, (d.res[k].w || []).indexOf(myUid) >= 0, vs);
+      L.rec = k; L.mid = false; livePut(L);
+    }
+    var mid = !!L.mid;
+    if (d.status === 'left') {
+      livePut(null);
+      if (mid) { var won = d.leftBy !== myUid; recordResult(L.game, won, vs); toast(t(won ? 'leftWin' : 'lateLoss'), 3600); }
+      return;
+    }
+    if (d.status !== 'active' || (d.out && d.out[myUid])) { livePut(null); return; }
+    var others = d.players.filter(function (u) { return u !== myUid && !(d.out && d.out[u]); });
+    var fresh = others.filter(function (u) { var a = d.alive && d.alive[u]; return a && a.toMillis && Date.now() - a.toMillis() < 6 * 60000; });
+    if (!fresh.length) { livePut(null); if (d.players.length === 2) ref.update({ status: 'closed' }).catch(function () {}); return; }
+    var names = others.map(function (u) { return (d.names || {})[u] || ''; }).join(S.lang === 'en' ? ', ' : ' و');
+    var sh = openSheet('<p class="res-title">' + t('liveT') + '</p><p class="res-sub">' + esc(t('liveS', { game: t(L.game), name: names })) + '</p><div class="row-btns"><button class="btn plain" data-no>' + t(mid ? 'liveNoLoss' : 'liveNo') + '</button><button class="btn cta" data-yes>' + t('liveYes') + '</button></div>', { locked: true });
+    $('[data-yes]', sh).addEventListener('click', function () { closeSheet(sh); Snd.unlock(); rejoinRoom(L.room); });
+    $('[data-no]', sh).addEventListener('click', function () {
+      closeSheet(sh); livePut(null);
+      var upd = {}; upd['out.' + myUid] = true; if (d.players.length === 2 || !(d.proto > 1)) { upd.status = 'left'; upd.leftBy = myUid; }
+      ref.update(upd).catch(function () {});
+      if (mid) recordResult(L.game, false, vs);
+    });
+  }).catch(function () { /* مفيش نت: هنسأل تاني المرة الجاية */ });
+}
+// شريط فوق: صاحبك فصل، أو النت عندك إنت اللي فاصل
+var awayT = null;
+function awayBanner(o) {
   var el = $('.away-bar');
-  if (!name) { if (el) el.remove(); return; }
+  clearInterval(awayT);
+  if (!o) { if (el) el.remove(); return; }
   if (!el) {
     el = document.createElement('div'); el.className = 'away-bar';
     document.body.appendChild(el);
-    el.addEventListener('click', function (ev) { if (ev.target.closest('[data-exit]')) confirmLeave(); });
+    el.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-exit]')) confirmLeave();
+      if (ev.target.closest('[data-claim]')) { ev.target.disabled = true; var L = el.link; if (L) L.claim().then(function (ok) { if (!ok) toast(t('cameBack')); }).catch(function () { toast(t('netErr')); paint(); }); }
+    });
   }
-  el.innerHTML = '<span>' + esc(t('friendAway', { name: name })) + '</span><button class="btn plain sm" data-exit>' + t('exitGame') + '</button>';
+  el.link = o.link || null;
+  var paint = function () {
+    var can = o.link && o.link.canClaim(), started = o.link && o.link.started();
+    el.innerHTML = '<span>' + esc(o.me ? t('selfAway') : t(can && started ? 'awayLong' : 'friendAway', { name: o.name })) + '</span>' +
+      (can && started ? '<button class="btn cta sm" data-claim>' + t('claimWin') + '</button>' : '<button class="btn plain sm" data-exit>' + t('exitGame') + '</button>');
+  };
+  paint();
+  if (o.link) { var was = o.link.canClaim(); awayT = setInterval(function () { var c = o.link.canClaim(); if (c !== was) { was = c; paint(); } }, 3000); }
 }
-function friendLeft(name) {
-  if (current && current.tt) current.tt.stop();
-  closeAllSheets();
-  var sh = openSheet('<p class="res-title">' + esc(t('friendLeft', { name: name })) + '</p><button class="btn cta" data-home>' + t('toHome') + '</button>', { locked: true });
+// الجيم وقف: صاحبي خرج (مكسب ليا)، أو أنا اللي غبت كتير (خسارة)
+function friendLeft(link, uid, counted) {
+  var me = uid === myUid, name = uid ? link.uidInfo(uid).name : '';
+  if (current) { if (current.tt) current.tt.stop(); current.alive = false; if (current.halt) current.halt(); }
+  livePut(null); awayBanner(null); closeAllSheets();
+  if (counted) recordResult(link.game, !me, link.n === 2 ? link.players[1 - link.seat] : null);
+  if (counted && !me) confetti();
+  Snd.play(counted && !me ? 'win' : 'pop');
+  var title = me ? t('lateT') : uid ? t('friendLeft', { name: name }) : t('allLeft');
+  var sub = counted ? t(me ? 'lateLoss' : 'leftWin') : me ? '' : t('leftEarly');
+  var sh = openSheet('<p class="res-title">' + esc(title) + '</p>' + (sub ? '<p class="res-sub">' + t(counted ? (me ? 'lateLoss' : 'leftWin') : 'leftEarly') + '</p>' : '') + '<button class="btn cta" data-home>' + t('toHome') + '</button>', { locked: true });
   $('[data-home]', sh).addEventListener('click', function () { closeSheet(sh); renderHome(); });
 }
 // شاشة باقي اللاعيبة بعد ما الجيم يخلص: مستنيين صاحب الأوضة يبدأ
 function waitNote(name) { return '<p class="res-sub wait-note">' + esc(t('waitHost', { name: name })) + '</p>'; }
 
+/* ----- الكورة والبلياردو مع صاحب أونلاين ----- */
+// كارت اللاعب: اللي صاحبي محتاج يعرفه عن عدّتي (بيتكتب في الأوضة قبل البداية)
+function myCard(game) {
+  if (game === 'pool') return { cue: PS().cue, av: S.avatar || '🙂' };
+  if (game !== 'kora') return {};
+  var k = KS(), o = { ch: k.sel, up: Object.assign({}, kUp(k.sel)), sk: k.skills.eq.slice(0, 2) };
+  if (k.names[k.sel]) o.nm = k.names[k.sel];
+  if (k.nums[k.sel] != null && k.nums[k.sel] !== '') o.no = k.nums[k.sel];
+  if (k.club.name) o.cn = k.club.name;
+  if (k.club.short) o.cs = k.club.short;
+  if (k.club.kit) o.kit = JSON.stringify(k.club.kit);
+  return o;
+}
+function readKoraCard(c, name) {
+  var K = window.Kora, ch, up = {}, kit = null, d = K.MY_CLUB;
+  c = c || {}; ch = K.CHAR[c.ch] || K.CHAR.hamo;
+  ['spd', 'jmp', 'sht', 'hed', 'sup'].forEach(function (k) { up[k] = Math.max(0, Math.min(5, (c.up && c.up[k]) | 0)); });
+  try { kit = c.kit ? JSON.parse(c.kit) : null; } catch (e) { kit = null; }
+  if (kit) { var ok = {}; Object.keys(d.kit).forEach(function (k) { ok[k] = /^(#[0-9a-f]{3,8}|[a-z]{1,12})$/i.test(String(kit[k])) ? kit[k] : d.kit[k]; }); kit = ok; }
+  var cn = String(c.cn || name || '').slice(0, 24);
+  return { ch: ch, up: up, sk: (c.sk || []).filter(function (x) { return !!K.SKILLS[x]; }).slice(0, K.SKILL_SLOTS || 2), name: String(name || kName(ch)).slice(0, 16), num: c.no != null ? String(c.no).slice(0, 2) : (KORA_NUM[ch.id] || 10),
+    club: { ar: cn, en: cn, short: String(c.cs || cn).slice(0, 4), kit: kit || d.kit } };
+}
+function openSportInvite(game, friendUid) {
+  (game === 'kora' ? loadKora() : loadPool()).then(function () {
+    var picks = friendUid ? [friendUid] : [];
+    var w = openSheet('<h2>' + t(game === 'kora' ? 'koraFriend' : 'poolFriend') + '</h2><p class="hint">' + t(game === 'kora' ? 'koraNetHint' : 'poolNetHint') + '</p>' + (game === 'kora' ? arenaPickHTML() : '') +
+      field(t('pickFriendL'), '<div id="sp-fr">' + friendPickHTML(picks, game) + '</div>') + '<button type="button" class="btn cta" data-go>' + t('sendInvite') + '</button>');
+    if (game === 'kora') bindArenaPick(w);
+    w.addEventListener('click', function (ev) {
+      var fb = ev.target.closest('[data-fr]');
+      if (fb) { var u = fb.getAttribute('data-fr'); picks = picks[0] === u ? [] : [u]; Snd.play('tap'); $$('[data-fr]', w).forEach(function (x) { x.classList.toggle('on', picks.indexOf(x.getAttribute('data-fr')) >= 0); }); return; }
+      if (ev.target.closest('[data-social]')) { closeSheet(w); setTimeout(openSocial, 260); return; }
+      if (ev.target.closest('[data-go]')) {
+        if (!picks.length) { toast(t('pickFriend')); return; }
+        Snd.unlock(); Snd.play('tap'); closeSheet(w);
+        inviteToGame(game, game === 'kora' ? { arena: pickedArena(), time: 90 } : { felt: PS().felt }, picks);
+      }
+    });
+  }).catch(function () { toast(t('netErr')); });
+}
+// الشاشة اللي ورا الملعب، والشات
+function netStage(g, game) {
+  setInGame(true);
+  app.innerHTML = '<div class="game net-stage"><div class="gbar"><button class="ib back exitb" aria-label="' + t('exitGame') + '">' + ICON.x + '</button><div class="gtitle"><b>' + t(game) + '</b><small>' + esc(g.online.friend.name) + '</small></div>' + gameChatButton() + '</div><div class="spin" aria-hidden="true"></div></div>';
+  g.root = app.firstChild; wireGameChat(g, g.root);
+  $('.back', g.root).addEventListener('click', function () { Snd.play('tap'); confirmLeave(); });
+}
+// نتيجة الجيم: صاحب الأوضة بيبدأ اللي بعده، والتاني بيستنى
+function netResult(g, title, sub, mid) {
+  var wait = roundWait(g);
+  g.sheet = openSheet('<div class="kr"><p class="res-title">' + title + '</p>' + (sub ? '<p class="res-sub">' + esc(sub) + '</p>' : '') + (mid || '') +
+    (wait ? waitNote(g.online.friend.name) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
+      : '<div class="row-btns"><button class="btn plain" data-a="home">' + t('toHome') + '</button><button class="btn cta" data-a="again">' + t('again') + '</button></div>') + '</div>', { locked: true });
+  g.sheet.addEventListener('click', function (ev) {
+    var x = ev.target.closest('[data-a]'); if (!x) return;
+    closeSheet(g.sheet); g.sheet = null; Snd.play('tap');
+    if (x.getAttribute('data-a') === 'home') renderHome(); else g.round();
+  });
+  if (wait) g.round();
+}
+
+/* ----- بلياردو أونلاين -----
+ * الحركات: rack (رصّة الكور، بنفس البذرة عند الاتنين) وبعدها shot لكل ضربة بنتيجتها. */
+function PoolNet(cfg, d, online) {
+  this.online = online; this.link = online.link; this.cfg = cfg || {}; this.who = d.who || {}; this.alive = true; this.no = 0; this.phase = 'wait';
+  netStage(this, 'pool');
+  var self = this;
+  loadPool().then(function () { if (self.alive) self.round(); }).catch(function () { setFast(false); toast(t('poolLoadErr')); });
+}
+var PNP = PoolNet.prototype;
+PNP.stop = function () { if (this.m) { this.m.destroy(); this.m = null; } };
+PNP.halt = function () { if (this.m) this.m.busy = true; };
+PNP.destroy = function () { this.alive = false; this.stop(); stopGameChat(); this.link.leave(); };
+PNP.onBack = function () { return !!(this.m && this.m.back()); };
+PNP.refresh = function () {};
+PNP.round = async function () {
+  var L = this.link, self = this, act;
+  if (L.seat === 0 && !L.queue.length) { L.caughtUp(); L.send('rack', { seed: 1 + Math.floor(Math.random() * 1e9), first: this.no % 2 }, L.players[0]); }
+  act = await L.next(this.online.hostLocal());
+  if (!this.alive || !act || L.dead) return;
+  if (act.kind !== 'rack') { L.resync(); return; }
+  if (this.sheet) { closeSheet(this.sheet); this.sheet = null; }
+  this.no++; this.stop(); this.phase = 'play';
+  var fr = this.online.friend, me = this.who[myUid] || {}, he = this.who[fr.uid] || {}, cues = window.Pool.CUES;
+  this.m = window.Pool.start({ mount: document.body, mode: 'net', lang: S.lang, felt: FELT_HEX[this.cfg.felt] || FELT_HEX.green, seed: act.data.seed | 0, first: act.data.first === L.seat ? 0 : 1,
+    cue: cues[me.cue] ? me.cue : 'classic', cue2: cues[he.cue] ? he.cue : 'classic', n1: S.name || t('you'), n2: fr.name || t('poolP2'), av1: String(me.av || S.avatar || '🙂').slice(0, 8), av2: String(he.av || '😎').slice(0, 8),
+    sfx: function (n, v) { if (!FAST) Snd.play(n, v); }, buzz: buzz, onExit: function () { confirmLeave(); }, onChat: function () { openGameChat(self); },
+    onEnd: function (r) { self.over(r); },
+    net: { send: function (rec) { L.send('shot', { j: JSON.stringify(rec) }); }, next: function () { self.step(); } } });
+};
+// الدور على مين؟ أنا أضرب، أو أستنى ضربة صاحبي (ولو راجعين لجيم شغّال نطبّق اللي فات بسرعة)
+PNP.step = async function () {
+  var L = this.link, m = this.m, mine, act, r, rec;
+  while (this.alive && m && m === this.m && !m.g.over && !L.dead) {
+    mine = m.g.turn === 0;
+    if (mine && !L.mine()) { m.yourTurn(); return; }
+    if (L.dead) return;
+    if (!mine) m.theirTurn();
+    act = await L.next(m.g.turn);
+    if (!this.alive || m !== this.m || L.dead || !act) return;
+    if (act.kind !== 'shot' || (actor(act) === myUid) !== mine) { L.resync(); return; }
+    try { rec = JSON.parse(act.data.j); } catch (e) { rec = {}; }
+    if (!FAST && !mine && ['ang', 'power', 'x', 'y', 'side', 'top', 'vmax'].every(function (k) { return isFinite(rec[k]); })) { m.remoteShot(rec); return; }
+    r = m.applyFast(rec);
+    if (m.g.over) { this.over({ winner: m.g.winner, reason: r && r.msg }); return; }
+  }
+};
+PNP.over = function (r) {
+  if (!this.alive) return;
+  this.phase = 'over';
+  var won = r.winner === 0, fr = this.online.friend, why = r.reason === 'win8' && !won ? window.Pool.text('oppWin8', S.lang, { n: fr.name }) : window.Pool.text(r.reason, S.lang);
+  finishMatch(this, 'pool', won, [won ? 0 : 1]);
+  if (this.link.queue.length) { this.round(); return; }   // بنعيد حركات قديمة، والجيم اللي بعده ابتدى خلاص
+  this.link.caughtUp();
+  if (won) { Snd.play('win'); confetti(); } else Snd.play('lose');
+  netResult(this, won ? t('poolWin') : t('poolLose'), why);
+};
+
+/* ----- كورة أونلاين -----
+ * الحركات: go (بداية ماتش) و end (النتيجة). اللعب نفسه ماشي على سكة مباشرة بين الموبايلين (KoraWire). */
+function KoraNet(cfg, d, online) {
+  this.online = online; this.link = online.link; this.cfg = cfg || {}; this.who = d.who || {}; this.alive = true; this.no = 0; this.phase = 'wait';
+  netStage(this, 'kora');
+  var self = this;
+  loadKora().then(function () { if (self.alive) self.round(); }).catch(function () { setFast(false); toast(t('koraLoadErr')); });
+}
+var KNP = KoraNet.prototype;
+KNP.stop = function () { if (this.m) { this.m.destroy(); this.m = null; } if (this.wire) { this.wire.close(); this.wire = null; } };
+KNP.halt = function () { if (this.wire) { this.wire.close(); this.wire = null; } if (this.m) this.m.alive = false; };
+KNP.destroy = function () { this.alive = false; this.stop(); stopGameChat(); this.link.leave(); };
+KNP.refresh = function () {};
+KNP.round = async function () {
+  var L = this.link, act, sc;
+  if (L.seat === 0 && !L.queue.length) { L.caughtUp(); L.send('go', { arena: this.cfg.arena | 0, time: this.cfg.time || 90 }, L.players[0]); }
+  act = await L.next(this.online.hostLocal());
+  if (!this.alive || !act || L.dead) return;
+  if (act.kind !== 'go') { L.resync(); return; }
+  if (this.sheet) { closeSheet(this.sheet); this.sheet = null; }
+  this.no++; this.stop(); this.phase = 'play';
+  if (!L.queue.length) this.play(act.data || {});
+  act = await L.next(this.online.hostLocal());
+  if (!this.alive || !act || L.dead) return;
+  sc = act.data && act.data.score;
+  if (act.kind !== 'end' || !Array.isArray(sc)) { L.resync(); return; }
+  this.over(L.seat === 0 ? [sc[0] | 0, sc[1] | 0] : [sc[1] | 0, sc[0] | 0]);
+};
+KNP.play = function (g) {
+  var L = this.link, self = this, K = window.Kora, host = L.seat === 0, fr = this.online.friend, sent = false, begun = false;
+  var a = readKoraCard(this.who[myUid], S.name), b = readKoraCard(this.who[fr.uid], fr.name);
+  var wire = this.wire = new KoraWire(L, host, function (x) { if (self.m && self.alive) { try { self.m.netRecv(x); } catch (e) { /* رسالة بايظة */ } } });
+  var near = function (x, y) { var q = function (h, i) { return parseInt(String(h).replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3').substr(1 + i * 2, 2), 16) || 0; }; return [0, 1, 2].reduce(function (s, i) { return s + Math.abs(q(x, i) - q(y, i)); }, 0); };
+  if (near(a.club.kit.c1, b.club.kit.c1) <= 150) {   // الطقمين شبه بعض: صاحبك بيبان عندك بطقم احتياطي سادة
+    var k1 = a.club.kit, alt = ['#1f6fd6', '#f2c230', '#2f9e5b', '#8a4fd0'].sort(function (x, y) { return Math.min(near(y, k1.c1), near(y, k1.c2)) - Math.min(near(x, k1.c1), near(x, k1.c2)); })[0];
+    b.club = Object.assign({}, b.club, { kit: { p: 'plain', c1: alt, c2: '#ffffff', sh: '#16203a', so: alt } });
+  }
+  this.m = K.start({ mount: document.body, mode: 'net', c1: a.ch, u1: a.up, s1: a.sk, kit1: a.club.kit, club1: a.club, n1: a.name, num1: a.num,
+    c2: b.ch, u2: b.up, s2: b.sk, kit2: b.club.kit, club2: b.club, n2: b.name, num2: b.num, arena: g.arena | 0, time: g.time || 90,
+    lang: S.lang, sfx: koraSfx, onExit: function () { confirmLeave(); },
+    onEnd: function (r) { if (host && !sent && self.alive) { sent = true; L.send('end', { score: r.score }, L.players[0]); } },
+    net: { role: host ? 'host' : 'guest', send: function (m) { wire.send(m); }, slow: function () { return wire.relay; },
+      why: function (fresh) { return begun ? t('koraWait', { name: fr.name }) : t('koraConn'); },
+      live: function () { begun = true; if (!L.mid) { L.mid = true; L.persist(); } if (wire.relay && !wire.told) { wire.told = true; toast(t('koraSlow'), 3200); } } } });
+};
+KNP.over = function (sc) {
+  this.phase = 'over';
+  var won = sc[0] > sc[1], draw = sc[0] === sc[1], self = this, fr = this.online.friend;
+  if (finishMatch(this, 'kora', won, draw ? [] : [won ? 0 : 1])) { var ks = KS(); if (won) ks.w++; else if (draw) ks.d++; else ks.l++; save(); }
+  if (this.link.queue.length) { this.round(); return; }
+  this.link.caughtUp();
+  setTimeout(function () {
+    if (!self.alive) return;
+    self.stop();
+    if (won) { Snd.play('win'); confetti(); } else if (!draw) Snd.play('lose');
+    netResult(self, t(won ? 'koraWin' : draw ? 'koraDraw' : 'koraLose'), '', '<div class="kr-score"><span>' + esc(S.name || t('you')) + '</span><b>' + sc[0] + ' - ' + sc[1] + '</b><span>' + esc(fr.name) + '</span></div>');
+  }, 500);
+};
+/* السكة بين الموبايلين: اتصال مباشر (WebRTC)، والتعارف عن طريق الأوضة.
+ * لو الشبكة مش سامحة باتصال مباشر، الرسايل بتعدّي من الأوضة نفسها بسرعة أقل. */
+function KoraWire(L, host, onMsg) {
+  var self = this, first = true;
+  this.L = L; this.host = host; this.onMsg = onMsg; this.peer = L.players[1 - L.seat]; this.col = L.ref.collection('acts');
+  this.relay = false; this.ever = false; this.told = false; this.closed = false; this.pc = null; this.dc = null; this.gs = ''; this.pid = ''; this.at = Date.now(); this.heard = 0; this.tries = 0;
+  this.un = this.col.orderBy('ts').limitToLast(25).onSnapshot(function (snap) {
+    var hello = null;
+    snap.docChanges().forEach(function (ch) {
+      if (ch.type !== 'added' || (ch.doc.metadata && ch.doc.metadata.hasPendingWrites)) return;
+      var d = ch.doc.data(); if (!d || d.to !== myUid) return;
+      if (d.rl) { if (!first) { self.relayOn(); self.got(d.rl); } }
+      else if (d.sig === 'hello') hello = d;   // آخر واحدة بس هي اللي تهم
+      else if (d.sig) self.signal(d);
+    });
+    if (hello) self.signal(hello);
+    first = false;
+  }, function () {});
+  this.T = setInterval(function () { self.tick(); }, 1000);
+  if (!host) this.hello();
+}
+var KWP = KoraWire.prototype;
+function rid() { return Math.random().toString(36).slice(2, 10); }
+KWP.post = function (o) { o.to = this.peer; o.by = myUid; o.ts = srvTime(); this.col.add(o).catch(function () {}); };
+KWP.hello = function () { this.gs = rid(); this.at = Date.now(); this.tries++; this.post({ sig: 'hello', gs: this.gs }); };
+KWP.relayOn = function () { if (!this.isOpen()) this.relay = true; };
+KWP.isOpen = function () { return !!(this.dc && this.dc.readyState === 'open'); };
+KWP.tick = function () {
+  if (this.closed) return;
+  var now = Date.now(), quiet = now - Math.max(this.heard, 0) > 4000, wait = now - this.at;
+  if (this.isOpen()) { if (!quiet) { this.tries = 1; return; } }
+  else if (wait > 9000 || !window.RTCPeerConnection) this.relayOn();
+  // ساكت من فترة؟ نتعرّف من جديد، وكل مرة نستنى أكتر
+  if (!this.host && quiet && wait > Math.min(40000, 11000 * Math.max(1, this.tries))) this.hello();
+};
+KWP.newPc = function () {
+  var self = this, pc;
+  if (this.pc) { try { this.pc.close(); } catch (e) { } }
+  this.dc = null;
+  pc = this.pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] });
+  pc.ondatachannel = function (ev) { self.bind(ev.channel, pc); };
+  return pc;
+};
+KWP.bind = function (dc, pc) {
+  var self = this;
+  this.dc = dc;
+  dc.onopen = function () { if (self.pc === pc) { self.relay = false; } };
+  dc.onmessage = function (ev) { if (self.pc === pc) self.got(ev.data); };
+};
+KWP.got = function (txt) { var m; try { m = JSON.parse(txt); } catch (e) { return; } this.heard = Date.now(); this.ever = true; if (!this.closed) this.onMsg(m); };
+// بنستنى لحد ما كل العناوين تتجمع ونبعتها مرة واحدة (أوفر من رسالة لكل عنوان)
+function iceDone(pc) {
+  return new Promise(function (res) {
+    if (pc.iceGatheringState === 'complete') { res(); return; }
+    var T = setTimeout(res, 1800);
+    pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') { clearTimeout(T); res(); } });
+  });
+}
+KWP.signal = async function (d) {
+  var pc, pid;
+  if (this.closed || !window.RTCPeerConnection) return;
+  try {
+    if (this.host && d.sig === 'hello') {
+      pc = this.newPc(); pid = this.pid = rid(); this.at = Date.now();
+      this.bind(pc.createDataChannel('k', { ordered: false, maxRetransmits: 0 }), pc);
+      await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
+      if (this.pid === pid && !this.closed) this.post({ sig: 'offer', gs: d.gs, pc: pid, sdp: pc.localDescription.sdp });
+    } else if (!this.host && d.sig === 'offer' && d.gs === this.gs) {
+      pc = this.newPc(); this.at = Date.now();
+      await pc.setRemoteDescription({ type: 'offer', sdp: d.sdp });
+      await pc.setLocalDescription(await pc.createAnswer()); await iceDone(pc);
+      if (this.pc === pc && !this.closed) this.post({ sig: 'answer', pc: d.pc, sdp: pc.localDescription.sdp });
+    } else if (this.host && d.sig === 'answer' && d.pc === this.pid && this.pc) await this.pc.setRemoteDescription({ type: 'answer', sdp: d.sdp });
+  } catch (e) { /* السكة المباشرة منفعتش: هنكمّل من الأوضة */ }
+};
+KWP.send = function (m) {
+  if (this.closed) return;
+  if (this.isOpen()) { if (this.dc.bufferedAmount < 60000) { try { this.dc.send(JSON.stringify(m)); } catch (e) { } } }
+  else if (this.relay) this.post({ rl: JSON.stringify(m) });
+};
+KWP.close = function () {
+  this.closed = true; clearInterval(this.T); if (this.un) { this.un(); this.un = null; }
+  if (this.pc) { try { this.pc.close(); } catch (e) { } this.pc = null; } this.dc = null;
+};
+
 /* ----- اختيار اللعبة من الشات ----- */
 function openGamePicker(friendUid) {
-  var games = ['tawla', 'domino', 'estimation', 'tarneeb', 'basra', 'ludo', 'chess', 'c4', 'snl'];
+  var games = ['tawla', 'domino', 'estimation', 'tarneeb', 'basra', 'ludo', 'chess', 'c4', 'snl', 'kora', 'pool'];
   var sh = openSheet('<h2>' + t('pickGame') + '</h2><div class="gpick">' +
     games.map(function (g) { return '<button class="btn plain gp" data-g="' + g + '">' + t(g) + '</button>'; }).join('') + '</div>');
   sh.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-g]');
     if (!b) return;
     closeSheet(sh); Snd.play('tap');
-    setTimeout(function () { openSetup(b.getAttribute('data-g'), { friend: friendUid }); }, 260);
+    var g = b.getAttribute('data-g');
+    setTimeout(function () { if (NEW_ONLY[g]) openSportInvite(g, friendUid); else openSetup(g, { friend: friendUid }); }, 260);
   });
 }
 // قايمة الصحاب جوه شاشة الإعداد (الدومنة واللودو: لحد 3 صحاب)
@@ -6938,7 +7652,7 @@ TP.rollAnim = async function (a, b, who) {
   this.diceBox.innerHTML = list.map(function (v) { return dieHTML(v, true); }).join('');
   Snd.play('dice');
   var els = $$('.die', this.diceBox), t0 = Date.now();
-  while (Date.now() - t0 < 420) {
+  while (!FAST && Date.now() - t0 < 420) {
     els.forEach(function (e) { e.setAttribute('data-v', 1 + Math.floor(Math.random() * 6)); });
     await sleep(70);
   }
@@ -6971,6 +7685,7 @@ TP.opening = async function () {
 };
 TP.awaitRoll = function () {
   if (!this.alive) return;
+  if (this.link && this.link.mine()) return this.botTurn(0);
   this.phase = 'roll'; this.turnMark(true); this.status('');
   this.undoBtn.hidden = true; this.rollBtn.hidden = false;
   this.diceBox.innerHTML = ''; this.diceBox.className = 'dice';
@@ -7043,14 +7758,16 @@ TP.undo = function () {
   this.undoBtn.hidden = !this.stack.length;
   this.readyMove();
 };
-TP.botTurn = async function () {
+// pl: دور مين (1 الخصم، و0 أنا لما نكون بنعيد حركات جيم رجعتله)
+TP.botTurn = async function (pl) {
   if (!this.alive) return;
+  pl = pl === 0 ? 0 : 1;
   this.phase = 'bot'; this.turnMark(false); this.rollBtn.hidden = true; this.undoBtn.hidden = true;
   this.tt.stop();
   this.sel = null; this.hl(null); this.markSources();
   var a, b, moves;
   if (this.online) {
-    var act = await this.link.next();
+    var act = await this.link.next(pl);
     if (!this.alive || !act) return;
     var guest = this.online.role === 'guest';
     a = act.data.dice[0]; b = act.data.dice[1];
@@ -7078,20 +7795,20 @@ TP.botTurn = async function () {
     toast(t('botNoMoves', { name: this.botName() }));
     if (++this.idle >= 8) return this.gameOver(staleWinner(this.state), 'stale');
     await sleep(1100);
-    return this.awaitRoll();
+    return pl ? this.awaitRoll() : this.botTurn();
   }
   this.idle = 0;
   for (var k = 0; k < moves.length; k++) {
     if (!this.alive) return;
     var m = moves[k], cap = m.hit;
-    this.state = T.applyMove(this.state, 1, m); this.rem = removeOne(this.rem, m.d);
+    this.state = T.applyMove(this.state, pl, m); this.rem = removeOne(this.rem, m.d);
     this.sync(true); Snd.play(cap ? 'hit' : 'move'); this.markDice(); this.updateMeta();
     if (cap) toast(this.variant === 'mahbusa' ? t('pinnedYou') : t('hitYou'), 1200);
     if (T.winner(this.state) >= 0) { await sleep(600); return this.gameOver(T.winner(this.state)); }
     await sleep(350);
   }
   await sleep(120);
-  this.awaitRoll();
+  if (pl) this.awaitRoll(); else this.botTurn();
 };
 TP.gameOver = function (w, how) {
   if (!this.alive || this.phase === 'over') return;
@@ -7100,12 +7817,12 @@ TP.gameOver = function (w, how) {
   var pts = how === 'stale' ? 1 : T.gamePoints(this.state, w), wi = w, meWon = wi === 0, self = this;
   this.score[wi] += pts; this.updateScore();
   var done = this.score[wi] >= this.target;
-  if (done) { S.stats.tawla.p++; if (meWon) S.stats.tawla.w++; save(); recordGame('tawla', meWon, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null); } else if (meWon) addCoins(ROUND_COINS, 'quiet');
+  if (done) finishMatch(this, 'tawla', meWon, [wi]); else if (meWon && !FAST) addCoins(ROUND_COINS, 'quiet');
   Snd.play(meWon ? 'win' : 'lose');
   if (meWon && done) confetti();
   var sub = how === 'stale' ? t('staleEnd') : this.variant === 't31' ? t('t31Pts', { n: pts }) : T.isMars(this.state, w) ? t('mars') : '';
   var title = done ? (meWon ? t('matchWin') : t('matchLose')) : (meWon ? t('gameWin') : t('gameLose'));
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   var html = '<p class="res-title">' + title + '</p>' + (sub ? '<p class="res-sub">' + sub + '</p>' : '') +
     '<div class="scoreline"><div>' + this.score[0] + '<small>' + esc(S.name || t('you')) + '</small></div><div>:</div><div>' + this.score[1] + '<small>' + esc(this.botName()) + '</small></div></div>' +
     (guestWait ? waitNote(this.botName()) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
@@ -7153,19 +7870,18 @@ TP.timeUp = async function () {
 // أونلاين: مين يبدأ بيتحدد عند صاحب الأوضة ويتبعت للتاني
 TP.openDice = async function () {
   if (!this.online) return [1 + Math.floor(rnd() * 6), 1 + Math.floor(rnd() * 6)];
-  if (this.online.role === 'host') {
+  var L = this.link;
+  if (L.dealer() && !L.queue.length) {
     var a, b;
     do { a = 1 + Math.floor(rnd() * 6); b = 1 + Math.floor(rnd() * 6); } while (a === b);
-    this.link.send('open', { a: a, b: b, reset: !!this.resetNext });
+    L.send('open', { a: a, b: b, reset: !!this.resetNext }, L.players[0]);
     this.resetNext = false;
-    return [a, b];
-  }
-  this.msg(esc(t('waitFriend', { name: this.botName() })));
-  var act = await this.link.next();
+  } else if (!L.dealer()) this.msg(esc(t('waitFriend', { name: this.botName() })));
+  var act = await L.next(this.online.hostLocal());
   if (!act || !this.alive) return null;
   if (this.pendingSheet) { closeSheet(this.pendingSheet); this.pendingSheet = null; }
   if (act.data.reset) { this.score = [0, 0]; this.updateScore(); }
-  return [act.data.b, act.data.a];
+  return this.online.role === 'host' ? [act.data.a, act.data.b] : [act.data.b, act.data.a];
 };
 // أونلاين: ابعت رميتي وحركاتي لصاحبي
 TP.sendTurn = function () {
@@ -7312,9 +8028,11 @@ DP.newRound = async function () {
   var self = this, lead;
   this.round++;
   this.pending = null; this.pendSides = null; this.phase = 'deal'; this.turnP = -1;
-  if (this.online && this.online.role === 'guest') {
-    this.setStatus(t('waitFriend', { name: this.pname(this.online.hostLocal()) }));
-    var act = await this.link.next();
+  if (this.online) {
+    var L = this.link;
+    if (L.dealer() && !L.queue.length) L.send('deal', this.makeDeal(), L.players[0]);
+    else if (!L.dealer()) this.setStatus(t('waitFriend', { name: this.pname(this.online.hostLocal()) }));
+    var act = await L.next(this.online.hostLocal(), function () { return { kind: 'deal', data: self.makeDeal() }; }, 3500);
     if (!act || !this.alive) return;
     if (this.pendingSheet) { closeSheet(this.pendingSheet); this.pendingSheet = null; }
     if (act.data.reset) { for (var q = 0; q < this.n; q++) this.scores[q] = 0; this.lastWinner = -1; }
@@ -7325,12 +8043,19 @@ DP.newRound = async function () {
     this.st = D.deal(this.n, rnd); this.sortMine();
     if (this.lastWinner < 0) { var o = D.opener(this.st); this.st.forced = { player: o.player, a: o.a, b: o.b }; lead = o.player; }
     else lead = this.lastWinner;
-    if (this.online) { this.link.send('deal', { st: JSON.stringify(this.st), lead: lead, round: this.round, reset: !!this.resetNext }); this.resetNext = false; }
   }
   this.drawTable(null); this.renderHand(); this.updateSeats(); this.setStatus('');
   dealing(this.handEl); Snd.play('deal');
   this.tmsg(t('round', { n: this.round }));
   this.timer = setTimeout(function () { if (!self.alive) return; self.tmsg(''); self.turn(lead); }, 1000 * paceK());
+};
+// أونلاين: التوزيعة بترتيب كراسي صاحب الأوضة، وكل واحد بيلفّها على كرسيه
+DP.makeDeal = function () {
+  var st = D.deal(this.n, rnd), lead;
+  if (this.lastWinner < 0) { var o = D.opener(st); st.forced = { player: o.player, a: o.a, b: o.b }; lead = o.player; }
+  else lead = (this.lastWinner + this.online.seat) % this.n;
+  var reset = !!this.resetNext; this.resetNext = false;
+  return { st: JSON.stringify(st), lead: lead, round: this.round, reset: reset };
 };
 DP.turn = function (p) {
   if (!this.alive) return;
@@ -7338,6 +8063,7 @@ DP.turn = function (p) {
   if (p === 0) this.humanTurn(); else this.botTurn(p);
 };
 DP.humanTurn = async function () {
+  if (this.link && this.link.mine()) return this.remoteTurn(0);
   var st = this.st, drew = 0, self = this;
   this.drewNow = this.drewNow || 0;
   if (!D.playable(st, 0).length) {
@@ -7350,7 +8076,9 @@ DP.humanTurn = async function () {
       var ok = await new Promise(function (res) {
         self.bone.onclick = function () { self.bone.onclick = null; res(true); };
         self.drawRes = res;
+        if (self.tt && self.timerSecs) self.tt.start(self.timerSecs, function () { if (self.bone.onclick) self.bone.onclick(); });   // السحب كمان ليه وقت
       });
+      if (this.tt) this.tt.stop();
       this.bone.classList.remove('tap');
       if (!ok || !this.alive) return;
       D.draw(st, 0); drew++; this.drewNow++; this.sortMine();
@@ -7450,7 +8178,7 @@ DP.roundOver = async function (res) {
   if (!this.alive) return;
   var top = Math.max.apply(null, this.scores), done = top >= this.target, mw = this.scores.indexOf(top);
   if (done) {
-    S.stats.domino.p++; if (mw === 0) S.stats.domino.w++; save(); recordGame('domino', mw === 0, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null);
+    finishMatch(this, 'domino', mw === 0, [mw]);
     Snd.play(mw === 0 ? 'win' : 'lose');
     if (mw === 0) confetti();
   } else Snd.play(w === 0 ? 'win' : 'pop');
@@ -7461,7 +8189,7 @@ DP.roundOver = async function (res) {
   for (var p = 0; p < this.n; p++) {
     rows += '<tr' + (p === w ? ' class="win"' : '') + '><td>' + this.pav(p) + ' ' + esc(this.pname(p)) + '</td><td>' + res.pips[p] + '</td><td>' + this.scores[p] + '</td></tr>';
   }
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   var html = '<p class="res-title">' + title + '</p><p class="res-sub">' + sub + '</p><table class="rtable"><tbody>' + rows + '</tbody></table>' +
     (guestWait ? waitNote(this.pname(this.online.hostLocal())) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
       : done
@@ -7499,9 +8227,9 @@ DP.timeUp = function () {
 
 // أونلاين: دور صاحبك بييجي من النت ويتطبق بنفس القواعد
 DP.remoteTurn = async function (p) {
-  var st = this.st, k;
+  var st = this.st, k, self = this;
   this.bubble(p, THINK_DOTS, true);
-  var act = await this.link.next();
+  var act = await this.link.next(p, function () { return { kind: 'turn', data: self.coverTurn(p) }; });
   if (!this.alive || !act) return;
   this.bubble(p, '');
   var d = act.data || {};
@@ -7520,8 +8248,16 @@ DP.remoteTurn = async function (p) {
   if (i < 0) { toast(t('netErr')); return; }
   var placed = D.play(st, p, i, d.play.side);
   Snd.play('tile'); this.drawTable(placed.id, seatRect(this.seatEl(p))); this.updateSeats();
+  if (p === 0) { this.drewNow = 0; this.sortMine(); this.renderHand(); }
   await sleep(480);
   this.afterMove(p);
+};
+// حد خرج أو فصل: الكمبيوتر بيلعب مكانه
+DP.coverTurn = function (p) {
+  var c = JSON.parse(JSON.stringify(this.st)), drew = 0;
+  while (!D.playable(c, p).length && c.bone.length) { D.draw(c, p); drew++; }
+  var m = D.choose(c, p, 'medium', rnd), x = m && c.hands[p][m.i];
+  return { drew: drew, play: m ? { a: x[0], b: x[1], side: m.side === 'C' ? 'R' : m.side } : null };
 };
 
 /* ===== لمّة — شاشة اللودو ===== */
@@ -7694,14 +8430,14 @@ LP.newGame = function () {
 LP.turnStart = function () {
   if (!this.alive) return;
   this.updateMeta();
-  if (this.st.turn === 0) { this.phase = 'roll'; this.rollBtn.hidden = false; this.diceBox.innerHTML = ''; var me = this; this.tt.start(this.timerSecs, function () { me.timeUp(); }); }
+  if (this.st.turn === 0 && !(this.link && this.link.mine())) { this.phase = 'roll'; this.rollBtn.hidden = false; this.diceBox.innerHTML = ''; var me = this; this.tt.start(this.timerSecs, function () { me.timeUp(); }); }
   else { this.rollBtn.hidden = true; this.botTurn(); }
 };
 LP.rollDie = async function (forced) {
   var v = forced || 1 + Math.floor(rnd() * 6), d;
   this.diceBox.innerHTML = dieHTML(v, true); d = $('.die', this.diceBox);
   Snd.play('dice'); buzz(18);
-  for (var i = 0; i < 6; i++) { d.setAttribute('data-v', 1 + Math.floor(Math.random() * 6)); Snd.play('tap'); await sleep(70); }
+  for (var i = 0; i < (FAST ? 0 : 6); i++) { d.setAttribute('data-v', 1 + Math.floor(Math.random() * 6)); Snd.play('tap'); await sleep(70); }
   d.setAttribute('data-v', v); d.classList.remove('roll'); d.classList.add('set');
   return v;
 };
@@ -7726,10 +8462,10 @@ LP.onToken = function (pi, k) {
   this.tt.stop();
   this.doMove(0, m, this.die);
 };
-LP.doMove = async function (pi, m, d) {
+LP.doMove = async function (pi, m, d, quiet) {
   var self = this;
   this.phase = 'anim';
-  if (this.online && pi === 0) this.link.send('turn', { d: d, m: { k: m.k, from: m.from, to: m.to } });
+  if (this.online && pi === 0 && !quiet) this.link.send('turn', { d: d, m: { k: m.k, from: m.from, to: m.to } });
   $$('.lt.can', this.tokG).forEach(function (e) { e.classList.remove('can'); });
   var c = this.cols[pi], el = this.tokenEl(pi, m.k), path = [], p;
   if (m.from < 0) path.push(0); else for (p = m.from + 1; p <= m.to; p++) path.push(p);
@@ -7787,9 +8523,9 @@ LP.timeUp = async function () {
 LP.gameOver = function (w) {
   this.phase = 'over'; this.tt.stop(); this.updateMeta(); this.rollBtn.hidden = true;
   var meWon = w === 0, self = this;
-  S.stats.ludo.p++; if (meWon) S.stats.ludo.w++; save(); recordGame('ludo', meWon, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null);
+  finishMatch(this, 'ludo', meWon, [w]);
   Snd.play(meWon ? 'win' : 'lose'); if (meWon) confetti();
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   var sh = openSheet('<p class="res-title">' + (meWon ? t('luWin') : esc(t('luLose', { name: this.pname(w) }))) + '</p>' +
     (guestWait ? waitNote(this.pname(this.online.hostLocal())) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
       : '<div class="row-btns"><button class="btn plain" data-a="home">' + t('toHome') + '</button><button class="btn cta" data-a="again">' + t('again') + '</button></div>'), { locked: true });
@@ -7800,7 +8536,7 @@ LP.gameOver = function (w) {
     else { if (self.online) self.link.send('again', {}); self.newGame(); }
   });
   if (guestWait) {
-    this.link.next().then(function (a) {
+    this.link.next(this.online.hostLocal()).then(function (a) {
       if (!self.alive || !a) return;
       closeSheet(sh); self.newGame();
     });
@@ -7815,7 +8551,10 @@ LP.refresh = function () {
 
 // أونلاين: رمية وحركة صاحبك
 LP.remoteTurn = async function (pi) {
-  var act = await this.link.next();
+  var self = this, act = await this.link.next(pi, function () {
+    var v = 1 + Math.floor(rnd() * 6), m = v === 6 && self.sixes === 2 ? null : LU.choose(self.st, pi, v, 'medium', rnd);
+    return { kind: 'turn', data: v === 6 && self.sixes === 2 ? { d: v, m: null, three: true } : { d: v, m: m ? { k: m.k, from: m.from, to: m.to } : null } };
+  });
   if (!this.alive || !act) return;
   var a = act.data || {}, d = await this.rollDie(a.d);
   if (!this.alive) return;
@@ -7823,7 +8562,7 @@ LP.remoteTurn = async function (pi) {
   if (d === 6) this.sixes++;
   if (!a.m) { await sleep(400); return this.nextTurn(d === 6); }
   await sleep(250);
-  this.doMove(pi, a.m, d);
+  this.doMove(pi, a.m, d, true);
 };
 
 /* ===== لمّة — شاشة الشطرنج ===== */
@@ -7933,7 +8672,7 @@ CP.next = function () {
   if (s.over) return this.gameOver(s);
   if (CH.inCheck(this.st)) { this.msg(t('check')); Snd.play('pop'); }
   this.updateInfo();
-  if (this.st.turn === this.side) {
+  if (this.st.turn === this.side && !(this.link && this.link.mine())) {
     this.phase = 'move'; this.legal = CH.legal(this.st); this.stEl.textContent = t('yourTurn');
     var me = this; this.tt.start(this.timerSecs, function () { me.timeUp(); });
   } else { this.stEl.textContent = ''; this.botTurn(); }
@@ -7992,11 +8731,11 @@ CP.timeUp = function () {
 CP.gameOver = function (s) {
   this.phase = 'over'; this.tt.stop(); this.updateInfo(); this.stEl.textContent = '';
   var meWon = s.result === this.side, draw = s.result === 'draw', self = this;
-  S.stats.chess.p++; if (meWon) S.stats.chess.w++; save(); recordGame('chess', meWon, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null);
+  finishMatch(this, 'chess', meWon, draw ? [] : [meWon ? 0 : 1]);
   Snd.play(meWon ? 'win' : draw ? 'pop' : 'lose'); if (meWon) confetti();
   var title = draw ? t('chDraw') : meWon ? t('mateWin') : esc(t('mateLose', { name: this.botName() }));
   var sub = draw ? t({ stalemate: 'drawStale', fifty: 'drawFifty', material: 'drawMaterial', repeat: 'drawRepeat' }[s.reason]) : '';
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   var sh = openSheet('<p class="res-title">' + title + '</p>' + (sub ? '<p class="res-sub">' + sub + '</p>' : '') +
     (guestWait ? waitNote(this.botName()) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
       : '<div class="row-btns"><button class="btn plain" data-a="home">' + t('toHome') + '</button><button class="btn cta" data-a="again">' + t('again') + '</button></div>'), { locked: true });
@@ -8007,7 +8746,7 @@ CP.gameOver = function (s) {
     else { if (self.online) self.link.send('again', {}); self.newGame(); }
   });
   if (guestWait) {
-    this.link.next().then(function (a) {
+    this.link.next(1).then(function (a) {
       if (!self.alive || !a) return;
       closeSheet(sh); self.newGame();
     });
@@ -8022,7 +8761,7 @@ CP.refresh = function () {
 // أونلاين: نقلة صاحبك
 CP.remoteTurn = async function () {
   var b = document.createElement('div'); b.className = 'bubble soft'; b.innerHTML = THINK_DOTS; this.seatOp.appendChild(b);
-  var act = await this.link.next();
+  var act = await this.link.next(this.st.turn === this.side ? 0 : 1);
   b.remove();
   if (!this.alive || !act) return;
   var d = act.data || {};
@@ -8124,17 +8863,18 @@ BP.paint = function () {
 BP.tmsg = function (text) { var el = this.tmsgEl; el.innerHTML = text ? '<div>' + esc(text) + '</div>' : ''; if (text) setTimeout(function () { if (el.firstChild && el.firstChild.textContent === text) el.innerHTML = ''; }, 1300); };
 BP.newRound = async function () {
   this.round++;
-  if (this.online && this.online.role === 'guest') {
-    this.phase = 'wait'; this.statusEl.textContent = t('waitFriend', { name: this.botName() });
-    var act = await this.link.next();
+  if (this.online) {
+    var L = this.link;
+    if (L.dealer() && !L.queue.length) { L.send('deal', { st: bsPack(BS.newRound((this.round - 1) % 2, rnd)), round: this.round, reset: !!this.resetNext }, L.players[0]); this.resetNext = false; }
+    else if (!L.dealer()) { this.phase = 'wait'; this.statusEl.textContent = t('waitFriend', { name: this.botName() }); }
+    var act = await L.next(this.online.hostLocal());
     if (!this.alive || !act) return;
     if (this.pendingSheet) { closeSheet(this.pendingSheet); this.pendingSheet = null; }
     if (act.data.reset) this.total = [0, 0];
     this.round = act.data.round;
-    this.st = bsUnpack(act.data.st, true);
+    this.st = bsUnpack(act.data.st, this.online.role === 'guest');
   } else {
     this.st = BS.newRound((this.round - 1) % 2, rnd);
-    if (this.online) { this.link.send('deal', { st: bsPack(this.st), round: this.round, reset: !!this.resetNext }); this.resetNext = false; }
   }
   this.statusEl.textContent = '';
   this.phase = 'deal'; this.paint();
@@ -8143,6 +8883,7 @@ BP.newRound = async function () {
 };
 BP.turn = function () {
   if (!this.alive) return;
+  if (this.st.turn === 0 && this.link && this.link.mine()) return this.remoteTurn(0);
   if (this.st.turn === 0) {
     this.phase = 'play'; this.paint(); this.statusEl.textContent = t('yourTurn');
     var me = this; this.tt.start(this.timerSecs, function () { me.timeUp(); });
@@ -8155,9 +8896,9 @@ BP.onCard = function (id) {
   this.tt.stop();
   this.playCard(0, i);
 };
-BP.playCard = async function (p, i) {
+BP.playCard = async function (p, i, quiet) {
   this.phase = 'anim';
-  if (this.online && p === 0) this.link.send('card', { id: this.st.hands[0][i].id });
+  if (this.online && p === 0 && !quiet) this.link.send('card', { id: this.st.hands[0][i].id });
   var st = this.st, card = st.hands[p][i], pre = BS.captureFor(card, st.table), self = this;
   // الورقة تنزل على الأرض والورق اللي هيتاخد ينوّر
   var ids = new Set(pre.take.map(function (c) { return c.id; }));
@@ -8208,19 +8949,20 @@ BP.roundOver = function () {
   this.total[0] += sc.pts[0]; this.total[1] += sc.pts[1];
   var done = (this.total[0] >= this.target || this.total[1] >= this.target) && this.total[0] !== this.total[1];
   var w = this.total[0] > this.total[1] ? 0 : 1, meWon = done && w === 0;
-  if (done) { S.stats.basra.p++; if (meWon) S.stats.basra.w++; save(); recordGame('basra', meWon, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null); Snd.play(meWon ? 'win' : 'lose'); if (meWon) confetti(); }
+  if (done) { finishMatch(this, 'basra', meWon, [w]); Snd.play(meWon ? 'win' : 'lose'); if (meWon) confetti(); }
   this.paint();
   var rows = [0, 1].map(function (p) {
     return '<tr><td>' + esc(names[p]) + '</td><td><bdi dir="ltr">' + sc.piles[p] + (sc.piles[p] > sc.piles[1 - p] ? ' <small>+30</small>' : '') + '</bdi></td><td>' + sc.basras[p] + '</td><td><bdi dir="ltr"><b>+' + sc.pts[p] + '</b></bdi></td><td>' + self.total[p] + '</td></tr>';
   }).join('');
   var title = done ? (meWon ? t('bsYouWin') : esc(t('bsLose', { name: names[1] }))) : sc.pts[0] === sc.pts[1] ? t('roundTie') : sc.pts[0] > sc.pts[1] ? t('bsRoundYou') : esc(t('bsRoundBot', { name: names[1] }));
+  var guestWait = roundWait(this);
   var html = '<p class="res-title">' + title + '</p>' +
     '<table class="rtable bs-rt"><thead><tr><th></th><th>' + t('bsCards') + '</th><th>' + t('bsBasraCol') + '</th><th>' + t('bsRoundPts') + '</th><th>' + t('total') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-    (this.online && this.online.role === 'guest' ? waitNote(names[1]) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
+    (guestWait ? waitNote(names[1]) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
       : done ? '<div class="row-btns"><button class="btn plain" data-a="home">' + t('toHome') + '</button><button class="btn cta" data-a="again">' + t('again') + '</button></div>'
       : '<button class="btn cta" data-a="next">' + t('nextRound') + '</button>');
   var sh = openSheet(html, { locked: true });
-  if (this.online && this.online.role === 'guest') { this.pendingSheet = sh; this.newRound(); }
+  if (guestWait) { this.pendingSheet = sh; this.newRound(); }
   sh.addEventListener('click', function (ev) {
     var x = ev.target.closest('[data-a]'); if (!x) return;
     closeSheet(sh); Snd.play('tap');
@@ -8236,14 +8978,15 @@ BP.refresh = function () {
 };
 
 // أونلاين: الورقة اللي صاحبك نزلها
-BP.remoteTurn = async function () {
+BP.remoteTurn = async function (pl) {
+  pl = pl === 0 ? 0 : 1;
   var b = document.createElement('div'); b.className = 'bubble soft'; b.innerHTML = THINK_DOTS; this.seatOp.appendChild(b);
-  var act = await this.link.next();
+  var act = await this.link.next(pl);
   b.remove();
   if (!this.alive || !act) return;
-  var id = act.data && act.data.id, i = this.st.hands[1].findIndex(function (c) { return c.id === id; });
+  var id = act.data && act.data.id, i = this.st.hands[pl].findIndex(function (c) { return c.id === id; });
   if (i < 0) { toast(t('netErr')); return; }
-  this.playCard(1, i);
+  this.playCard(pl, i, true);
 };
 
 /* ===== استيمشن — محرك اللعبة =====
@@ -8282,7 +9025,8 @@ var Est = (function () {
       est: [null, null, null, null],
       estTurn: -1, estDone: 0,
       trick: [], lead: -1, won: [0, 0, 0, 0], tricks: 0, winnerOf: [],
-      lastTrick: null, lastWinner: -1
+      lastTrick: null, lastWinner: -1,
+      gone: {}, voids: [{}, {}, {}, {}]     // الورق اللي نزل، ومين معندوش نوع إيه (باين لكل اللي على الترابيزة)
     };
   }
   function higher(a, b) {
@@ -8352,6 +9096,8 @@ var Est = (function () {
     var ok = legal(st, p), c = ok.filter(function (x) { return x.id === id; })[0];
     if (!c) return st;
     st.hands[p] = st.hands[p].filter(function (x) { return x.id !== id; });
+    if (st.trick.length && st.trick[0].c.s !== c.s) st.voids[p][st.trick[0].c.s] = true;
+    st.gone[id] = true;
     st.trick.push({ p: p, c: c });
     if (st.trick.length < 4) { st.turn = (p + 1) % 4; return st; }
     var best = trickWinner(st.trick, st.trump);
@@ -8399,10 +9145,60 @@ var Est = (function () {
     });
     return { suit: best, val: bv };
   }
+  /* معلّم: بيعدّ الورق وبيعرف مين خلّص نوع، وبيجرّب كل اختيار على كذا توزيعة ممكنة */
+  function world(st, p) {
+    var un = [], sizes = [0, 0, 0, 0], q, s, r, mine = {};
+    st.hands[p].forEach(function (c) { mine[c.id] = 1; });
+    for (s = 0; s < 4; s++) for (r = 2; r <= 14; r++) { var id = SUITS[s] + r; if (!mine[id] && !st.gone[id]) un.push({ s: SUITS[s], r: r, id: id }); }
+    for (q = 0; q < 4; q++) if (q !== p) sizes[q] = st.hands[q].length;
+    var d = window.Mind.deal(un, sizes, function (q, c) { return !st.voids[q][c.s]; }, Math.random);
+    d.hands[p] = st.hands[p];
+    return d.hands;
+  }
+  function fork(st, hands) {
+    return { hands: hands.map(function (x) { return x.slice(); }), phase: 'play', turn: st.turn, first: st.first, bids: st.bids, out: st.out, best: st.best, declarer: st.declarer, trump: st.trump, est: st.est.slice(), estTurn: -1, estDone: 4,
+      trick: st.trick.slice(), lead: st.lead, won: st.won.slice(), tricks: st.tricks, winnerOf: [], lastTrick: null, lastWinner: -1, gone: {}, voids: [{}, {}, {}, {}] };
+  }
+  function finish(w, p) {
+    while (w.phase === 'play') play(w, w.turn, aiPlay(w, w.turn, 'medium').id);
+    var sc = score(w), v = sc[p].pts, q;
+    for (q = 0; q < 4; q++) if (q !== p) v -= sc[q].pts * .2;
+    return v;
+  }
+  // لو قلت n والحكم trump: هتطلع بكام في المتوسط؟
+  function tryCall(st, p, opts, max) {
+    return window.Mind.best(opts, max, function () { return world(st, p); }, function (hands, o) {
+      var w = fork(st, hands), q;
+      w.trump = o.trump; w.est[p] = o.n;
+      if (o.dec) { w.declarer = p; w.est = [null, null, null, null]; w.est[p] = o.n; }
+      for (q = 0; q < 4; q++) if (w.est[q] === null) w.est[q] = Math.max(0, Math.min(CARDS, Math.round(handStrength(hands[q], w.trump))));
+      w.turn = w.lead = w.declarer;
+      return finish(w, p);
+    });
+  }
+  function hardBid(st, p) {
+    var h = st.hands[p], opts = [], r, i;
+    var suits = SUITS.concat('NT').map(function (s) { return { s: s, v: handStrength(h, s) + (s === 'NT' ? -.5 : h.filter(function (c) { return c.s === s; }).length * .22), b: handStrength(h, s) }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 2);
+    suits.forEach(function (x) { for (var n = Math.max(MIN_BID, Math.floor(x.b) - 1); n <= Math.min(CARDS, Math.ceil(x.b) + 1); n++) if (canBid(st, { n: n, suit: x.s })) opts.push({ n: n, trump: x.s, dec: true }); });
+    if (!opts.length) return 'pass';
+    if (opts.length === 1) opts.push(opts[0]);
+    r = tryCall(st, p, opts, 8); i = r.i;
+    return r.avg[i] > api.bidMin ? { n: opts[i].n, suit: opts[i].trump } : 'pass';
+  }
+  function hardEst(st, p) {
+    var m = handStrength(st.hands[p], st.trump), bad = forbidden(st, p), opts = [], n;
+    for (n = Math.max(0, Math.floor(m) - 2); n <= Math.min(CARDS, Math.ceil(m) + 1); n++) if (n !== bad) opts.push({ n: n, trump: st.trump });
+    return opts[tryCall(st, p, opts, 8).i].n;
+  }
+  function hardPlay(st, p) {
+    var ok = legal(st, p);
+    if (ok.length === 1) return ok[0];
+    return ok[window.Mind.best(ok, 8, function () { return world(st, p); }, function (hands, c) { var w = fork(st, hands); play(w, p, c.id); return finish(w, p); }).i];
+  }
   function aiBid(st, p, level) {
+    if (level === 'hard' && window.Mind) return hardBid(st, p);
     var h = st.hands[p], b = bestSuit(h), n = Math.round(b.val);
     if (level === 'easy') n -= 1;
-    if (level === 'hard' && b.val - Math.floor(b.val) > .55) n += 1;
     if (n < MIN_BID) return 'pass';
     var cand = { n: n, suit: b.suit };
     if (canBid(st, cand)) return cand;
@@ -8412,6 +9208,7 @@ var Est = (function () {
     return 'pass';
   }
   function aiEst(st, p, level) {
+    if (level === 'hard' && window.Mind) return hardEst(st, p);
     var n = Math.round(handStrength(st.hands[p], st.trump));
     if (level === 'easy' && Math.random() < .5) n -= 1;
     n = Math.max(0, Math.min(CARDS, n));
@@ -8420,6 +9217,7 @@ var Est = (function () {
     return n;
   }
   function aiPlay(st, p, level) {
+    if (level === 'hard' && window.Mind) return hardPlay(st, p);
     var ok = legal(st, p), need = st.est[p] - st.won[p], left = st.hands[p].length;
     if (level === 'easy') return ok[Math.floor(Math.random() * ok.length)];
     var wantMore = need > 0;
@@ -8444,12 +9242,13 @@ var Est = (function () {
     }
     return lo[0];
   }
-  return {
-    SUITS: SUITS, SUIT_RANK: SUIT_RANK, MIN_BID: MIN_BID, CARDS: CARDS,
+  var api = {
+    bidMin: 8, SUITS: SUITS, SUIT_RANK: SUIT_RANK, MIN_BID: MIN_BID, CARDS: CARDS,
     newRound: newRound, canBid: canBid, bid: bid, higher: higher, trickWinner: trickWinner,
     forbidden: forbidden, estimate: estimate, legal: legal, play: play, score: score,
     aiBid: aiBid, aiEst: aiEst, aiPlay: aiPlay, handStrength: handStrength, sortHand: sortHand, card: card
   };
+  return api;
 })();
 window.Est = Est;
 
@@ -8600,12 +9399,12 @@ EP.newRound = async function () {
   this.panel.hidden = true;
   this.showTrick = null;
   this.shown = -1;
-  if (this.online && this.online.role === 'guest') {
-    // الهوست هو اللي بيوزّع، وإحنا بنستنى التوزيعة وبنلفّها على كرسينا
-    this.phase = 'wait';
-    this.statusEl.textContent = t('waitFriend', { name: this.pname(this.online.hostLocal()) });
-    this.paint();
-    var act = await this.link.next();
+  if (this.online) {
+    // صاحب الأوضة بيوزّع، وكل واحد بيلفّ التوزيعة على كرسيه
+    var L = this.link, self = this;
+    if (L.dealer() && !L.queue.length) L.send('deal', this.makeDeal(ES), L.players[0]);
+    else if (!L.dealer()) { this.phase = 'wait'; this.statusEl.textContent = t('waitFriend', { name: this.pname(this.online.hostLocal()) }); this.paint(); }
+    var act = await L.next(this.online.hostLocal(), function () { return { kind: 'deal', data: self.makeDeal(ES) }; }, 3500);
     if (!this.alive || !act) return;
     if (this.pendingSheet) { closeSheet(this.pendingSheet); this.pendingSheet = null; }
     if (act.data.reset) { this.total = [0, 0, 0, 0]; }
@@ -8613,10 +9412,6 @@ EP.newRound = async function () {
     this.st = esFromDeal(act.data.hands, act.data.first, this.online.seat);
   } else {
     this.st = ES.newRound((this.round - 1) % 4, rnd);
-    if (this.online) {
-      this.link.send('deal', { hands: esPackHands(this.st), first: this.st.first, round: this.round, reset: !!this.resetNext });
-      this.resetNext = false;
-    }
   }
   this.paint();
   Snd.play('deal');
@@ -8628,15 +9423,20 @@ EP.newRound = async function () {
   this.step();
 };
 
+EP.makeDeal = function (eng) {
+  var st = eng.newRound((this.round - 1) % 4, rnd), reset = !!this.resetNext;
+  this.resetNext = false;
+  return { hands: esPackHands(st), first: st.first, round: this.round, reset: reset };
+};
 EP.step = async function () {
   if (!this.alive) return;
-  var st = this.st;
+  var st = this.st, who = st.phase === 'est' ? st.estTurn : st.turn, mine = who === 0 && !(st.phase !== 'over' && st.phase !== 'redeal' && this.link && this.link.mine());
   if (st.phase === 'redeal') { this.tmsg(t('esAllPass')); await sleep(1200); return this.newRound(); }
-  if (st.phase === 'bid') return st.turn === 0 ? this.askBid() : this.botBid();
-  if (st.phase === 'est') return st.estTurn === 0 ? this.askEst() : this.botEst();
+  if (st.phase === 'bid') return mine ? this.askBid() : this.botBid();
+  if (st.phase === 'est') return mine ? this.askEst() : this.botEst();
   if (st.phase === 'play') {
     if (st.trick.length === 0 && st.tricks > 0) { /* أكلة جديدة */ }
-    return st.turn === 0 ? this.myTurn() : this.botPlay();
+    return mine ? this.myTurn() : this.botPlay();
   }
   if (st.phase === 'over') return this.roundOver();
 };
@@ -8668,7 +9468,7 @@ EP.askBid = function () {
       '<button class="btn cta" data-ok' + (sel.suit ? '' : ' disabled') + '>' + t('esSayIt') + '</button></div>';
   }
   draw();
-  this.tt.start(this.timerSecs, function () { self.panel.hidden = true; self.tt.stop(); ES.bid(st, 0, 'pass'); self.paint(); self.step(); });
+  this.tt.start(this.timerSecs, function () { self.doBid(0, 'pass'); });
   this.panel.onclick = function (ev) {
     var n = ev.target.closest('[data-n]'), s = ev.target.closest('[data-s]');
     if (n) { sel.n = +n.getAttribute('data-n'); Snd.play('tap'); draw(); return; }
@@ -8677,10 +9477,10 @@ EP.askBid = function () {
     if (ev.target.closest('[data-ok]') && sel.suit) self.doBid(0, { n: sel.n, suit: sel.suit });
   };
 };
-EP.doBid = async function (p, b) {
+EP.doBid = async function (p, b, quiet) {
   this.tt.stop();
   this.panel.hidden = true; this.panel.onclick = null;
-  if (p === 0 && this.online) this.link.send('bid', { b: b });
+  if (p === 0 && this.online && !quiet) this.link.send('bid', { b: b });
   ES.bid(this.st, p, b);
   Snd.play(b === 'pass' ? 'tap' : 'pop');
   this.paint();
@@ -8700,10 +9500,10 @@ EP.botBid = async function () {
   this.phase = 'bot'; this.paint();
   this.bubble(p, THINK_DOTS, true);
   if (this.online) {
-    var act = await this.link.next();
+    var self = this, act = await this.link.next(p, function () { return { kind: 'bid', data: { b: ES.aiBid(self.st, p, 'medium') } }; });
     if (!this.alive || !act) return;
     this.bubble(p, '');
-    return this.doBid(p, act.data.b);
+    return this.doBid(p, act.data.b, true);
   }
   await sleep(700 * paceK());
   if (!this.alive) return;
@@ -8734,10 +9534,10 @@ EP.askEst = function () {
     if (b && !b.disabled) self.doEst(0, +b.getAttribute('data-e'));
   };
 };
-EP.doEst = async function (p, n) {
+EP.doEst = async function (p, n, quiet) {
   this.tt.stop();
   this.panel.hidden = true; this.panel.onclick = null;
-  if (p === 0 && this.online) this.link.send('est', { n: n });
+  if (p === 0 && this.online && !quiet) this.link.send('est', { n: n });
   ES.estimate(this.st, p, n);
   Snd.play('pop');
   this.bubble(p, t('esSaid', { n: n }));
@@ -8756,10 +9556,10 @@ EP.botEst = async function () {
   this.phase = 'bot'; this.paint();
   this.bubble(p, THINK_DOTS, true);
   if (this.online) {
-    var act = await this.link.next();
+    var self = this, act = await this.link.next(p, function () { return { kind: 'est', data: { n: ES.aiEst(self.st, p, 'medium') } }; });
     if (!this.alive || !act) return;
     this.bubble(p, '');
-    return this.doEst(p, act.data.n);
+    return this.doEst(p, act.data.n, true);
   }
   await sleep(620 * paceK());
   if (!this.alive) return;
@@ -8790,10 +9590,10 @@ EP.botPlay = async function () {
   this.statusEl.textContent = '';
   this.bubble(p, THINK_DOTS, true);
   if (this.online) {
-    var act = await this.link.next();
+    var self = this, act = await this.link.next(p, function () { return { kind: 'play', data: { id: ES.aiPlay(self.st, p, 'medium').id } }; });
     if (!this.alive || !act) return;
     this.bubble(p, '');
-    return this.playCard(p, act.data.id);
+    return this.playCard(p, act.data.id, true);
   }
   await sleep(640 * paceK());
   if (!this.alive) return;
@@ -8801,9 +9601,9 @@ EP.botPlay = async function () {
   var c = ES.aiPlay(this.st, p, this.level);
   this.playCard(p, c.id);
 };
-EP.playCard = async function (p, id) {
+EP.playCard = async function (p, id, quiet) {
   this.phase = 'anim';
-  if (p === 0 && this.online) this.link.send('play', { id: id });
+  if (p === 0 && this.online && !quiet) this.link.send('play', { id: id });
   var st = this.st;
   var n = st.trick.length;
   var from = this.playedFrom(p, id);
@@ -8872,7 +9672,7 @@ EP.roundOver = function () {
   for (i = 1; i < 4; i++) if (this.total[i] > this.total[best]) best = i;
   var done = this.round >= this.target;
   var meWon = done && best === 0;
-  if (done) { S.stats.estimation = S.stats.estimation || { w: 0, p: 0 }; S.stats.estimation.p++; if (meWon) S.stats.estimation.w++; save(); recordGame('estimation', meWon, !!this.online); }
+  if (done) { finishMatch(this, 'estimation', meWon, [0, 1, 2, 3].filter(function (p) { return self.total[p] === self.total[best]; })); }
   if (meWon) confetti();
   Snd.play(done ? (meWon ? 'win' : 'lose') : 'pop');
   var rows = [0, 1, 2, 3].map(function (p) {
@@ -8880,7 +9680,7 @@ EP.roundOver = function () {
       '<td class="' + (sc[p].pts >= 0 ? 'plus' : 'minus') + '">' + (sc[p].pts > 0 ? '+' : '') + sc[p].pts + '</td><td><b>' + self.total[p] + '</b></td></tr>';
   }).join('');
   var title = done ? (meWon ? t('esYouWin') : t('esWinner', { name: this.pname(best) })) : t('esRoundDone', { n: this.round });
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   var html = '<p class="res-title">' + title + '</p>' +
     '<table class="rtable es-tbl"><thead><tr><th>' + t('esWho') + '</th><th>' + t('esCalled') + '</th><th>' + t('esGot') + '</th><th>' + t('esPts') + '</th><th>' + t('esTotal') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     (guestWait
@@ -9069,7 +9869,7 @@ FP.next = function () {
   if (!this.alive) return;
   var s = C4.status(this.st);
   if (s.over) return this.gameOver(s);
-  if (this.st.turn === this.me) {
+  if (this.st.turn === this.me && !(this.link && this.link.mine())) {
     this.phase = 'move'; this.setTurnUI();
     var self = this; this.tt.start(this.timerSecs, function () { self.timeUp(); });
   } else { this.phase = 'bot'; this.setTurnUI(); this.botTurn(); }
@@ -9104,7 +9904,7 @@ FP.botTurn = async function () {
 };
 FP.remoteTurn = async function () {
   var b = document.createElement('div'); b.className = 'bubble soft'; b.innerHTML = THINK_DOTS; this.seatOp.appendChild(b);
-  var act = await this.link.next();
+  var act = await this.link.next(this.st.turn === this.me ? 0 : 1);
   b.remove();
   if (!this.alive || !act) return;
   var c = act.data && act.data.c;
@@ -9121,11 +9921,10 @@ FP.gameOver = function (s) {
   this.phase = 'over'; this.tt.stop(); this.setTurnUI();
   this.winLine = s.line; this.draw(-1); $$('.c4-disc.win', this.boardEl).forEach(function (e) { burstAt(e, { n: 8 }); });
   var draw = s.winner < 0, meWon = s.winner === this.me, self = this;
-  S.stats.c4.p++; if (meWon) S.stats.c4.w++; save();
-  recordGame('c4', meWon, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null);
+  finishMatch(this, 'c4', meWon, draw ? [] : [meWon ? 0 : 1]);
   Snd.play(meWon ? 'win' : draw ? 'pop' : 'lose'); if (meWon) confetti();
   var title = draw ? t('chDraw') : meWon ? t('c4Win') : esc(t('c4Lose', { name: this.botName() }));
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   setTimeout(function () {
     if (!self.alive) return;
     var sh = openSheet('<p class="res-title">' + title + '</p>' +
@@ -9137,8 +9936,8 @@ FP.gameOver = function (s) {
       if (x.getAttribute('data-a') === 'home') renderHome();
       else { if (self.online) self.link.send('again', {}); self.newGame(); }
     });
-    if (guestWait) self.link.next().then(function (a) { if (!self.alive || !a) return; closeSheet(sh); self.newGame(); });
-  }, draw ? 300 : 900);
+    if (guestWait) self.link.next(1).then(function (a) { if (!self.alive || !a) return; closeSheet(sh); self.newGame(); });
+  }, FAST ? 0 : draw ? 300 : 900);
 };
 FP.refresh = function () {
   var phase = this.phase;
@@ -9164,7 +9963,7 @@ var Tarn = (function () {
       for (i = 0; i < 4; i++) hands[i] = sortHand(hands[i]);
     }
     return { hands: hands, first: first, turn: first, phase: 'bid', bids: [null, null, null, null], out: [false, false, false, false],
-      best: null, declarer: -1, trump: null, trick: [], lead: -1, won: [0, 0, 0, 0], tricks: 0, lastTrick: null, lastWinner: -1 };
+      best: null, declarer: -1, trump: null, trick: [], lead: -1, won: [0, 0, 0, 0], tricks: 0, lastTrick: null, lastWinner: -1, gone: {}, voids: [{}, {}, {}, {}] };
   }
   function canBid(st, n) { return n >= MIN && n <= 13 && (!st.best || n > st.best.n); }
   function bid(st, p, b) {
@@ -9207,6 +10006,8 @@ var Tarn = (function () {
     var c = legal(st, p).filter(function (x) { return x.id === id; })[0];
     if (!c) return st;
     st.hands[p] = st.hands[p].filter(function (x) { return x.id !== id; });
+    if (st.trick.length && st.trick[0].c.s !== c.s) st.voids[p][st.trick[0].c.s] = true;   // باين للكل: معندوش النوع ده
+    st.gone[id] = true;
     st.trick.push({ p: p, c: c });
     if (st.trick.length < 4) { st.turn = (p + 1) % 4; return st; }
     var best = trickWinner(st.trick, st.trump);
@@ -9236,14 +10037,54 @@ var Tarn = (function () {
     SUITS.forEach(function (s) { if (s !== tr) { var n = h.filter(function (c) { return c.s === s; }).length; if (n === 0) v += 1.2; else if (n === 1) v += .6; } });
     return v;
   }
+  /* معلّم: بيعدّ الورق وبيعرف مين خلّص نوع، وبيجرّب كل اختيار على كذا توزيعة ممكنة */
+  function world(st, p) {
+    var un = [], sizes = [0, 0, 0, 0], q, s, r, mine = {};
+    st.hands[p].forEach(function (c) { mine[c.id] = 1; });
+    for (s = 0; s < 4; s++) for (r = 2; r <= 14; r++) { var id = SUITS[s] + r; if (!mine[id] && !st.gone[id]) un.push({ s: SUITS[s], r: r, id: id }); }
+    for (q = 0; q < 4; q++) if (q !== p) sizes[q] = st.hands[q].length;
+    var d = window.Mind.deal(un, sizes, function (q, c) { return !st.voids[q][c.s]; }, Math.random);
+    d.hands[p] = st.hands[p];
+    return d.hands;
+  }
+  function fork(st, hands) {
+    return { hands: hands.map(function (x) { return x.slice(); }), first: st.first, turn: st.turn, phase: 'play', bids: st.bids, out: st.out, best: st.best, declarer: st.declarer, trump: st.trump,
+      trick: st.trick.slice(), lead: st.lead, won: st.won.slice(), tricks: st.tricks, lastTrick: null, lastWinner: -1, gone: {}, voids: [{}, {}, {}, {}] };
+  }
+  function finish(w, p) {
+    while (w.phase === 'play') play(w, w.turn, aiPlay(w, w.turn, 'medium').id);
+    var sc = score(w).pts;
+    return sc[p % 2] - sc[1 - p % 2];
+  }
+  function trySuits(st, p, n, max) {   // أحسن طرنيب ليّا، وهيكسّبني كام لو قلت n
+    var h = st.hands[p], opts = SUITS.slice().sort(function (a, b) { return suitPower(h, b) - suitPower(h, a); }).slice(0, 2);
+    var r = window.Mind.best(opts, max, function () { return world(st, p); }, function (hands, s) {
+      var w = fork(st, hands); w.trump = s; w.declarer = w.turn = w.lead = p; w.best = { n: n, by: p };
+      return finish(w, p);
+    });
+    return { suit: opts[r.i], ev: r.avg[r.i] };
+  }
+  function hardBid(st, p) {
+    var min = st.best ? st.best.n + 1 : MIN;
+    if (min > 13 || expect(st.hands[p]) + 4.4 < min) return 'pass';
+    if (st.best && st.best.by % 2 === p % 2) return 'pass';   // شريكي ماسكها
+    return trySuits(st, p, min, 30).ev > api.bidMin ? min : 'pass';
+  }
+  function hardPlay(st, p) {
+    var ok = legal(st, p);
+    if (ok.length === 1) return ok[0];
+    return ok[window.Mind.best(ok, 40, function () { return world(st, p); }, function (hands, c) { var w = fork(st, hands); play(w, p, c.id); return finish(w, p); }).i];
+  }
   function aiBid(st, p, level) {
-    var v = expect(st.hands[p]) + (level === 'easy' ? 2.2 : level === 'hard' ? 2.9 : 2.6);   // + نصيب الشريك
+    if (level === 'hard' && window.Mind) return hardBid(st, p);
+    var v = expect(st.hands[p]) + (level === 'easy' ? 2.2 : 2.6);   // + نصيب الشريك
     var n = Math.floor(v), min = st.best ? st.best.n + 1 : MIN;
     if (st.best && st.best.by % 2 === p % 2 && st.best.n >= n - 1) return 'pass';   // شريكي ماسكها
     return n >= min && min <= 13 ? min : 'pass';
   }
-  function aiTrump(st, p) { return bestSuit(st.hands[p]); }
+  function aiTrump(st, p, level) { return level === 'hard' && window.Mind ? trySuits(st, p, st.best ? st.best.n : MIN, 40).suit : bestSuit(st.hands[p]); }
   function aiPlay(st, p, level) {
+    if (level === 'hard' && window.Mind) return hardPlay(st, p);
     var ok = legal(st, p), trump = st.trump, low = function (a) { return a.slice().sort(function (x, y) { return (x.s === trump) - (y.s === trump) || x.r - y.r; })[0]; };
     if (level === 'easy' && Math.random() < .25) return ok[Math.floor(Math.random() * ok.length)];
     if (!st.trick.length) {
@@ -9259,8 +10100,9 @@ var Tarn = (function () {
     if (win.length) return st.trick.length === 3 ? win[0] : (win.filter(function (c) { return c.s !== trump; }).pop() || win[0]);
     return low(ok);
   }
-  return { MIN: MIN, SUITS: SUITS, card: card, sortHand: sortHand, newRound: newRound, canBid: canBid, bid: bid, setTrump: setTrump,
+  var api = { bidMin: -3, MIN: MIN, SUITS: SUITS, card: card, sortHand: sortHand, newRound: newRound, canBid: canBid, bid: bid, setTrump: setTrump,
     legal: legal, play: play, trickWinner: trickWinner, score: score, aiBid: aiBid, aiTrump: aiTrump, aiPlay: aiPlay };
+  return api;
 })();
 
 /* ===== لمّة — شاشة طرنيب (على نفس ترابيزة استيمشن) ===== */
@@ -9320,11 +10162,11 @@ TP.paint = function () {
 TP.newRound = async function () {
   this.round++;
   this.phase = 'deal'; this.panel.hidden = true; this.showTrick = null; this.shown = -1;
-  if (this.online && this.online.role === 'guest') {
-    this.phase = 'wait';
-    this.statusEl.textContent = t('waitFriend', { name: this.pname(this.online.hostLocal()) });
-    if (this.st) this.paint();
-    var act = await this.link.next();
+  if (this.online) {
+    var L = this.link, self = this;
+    if (L.dealer() && !L.queue.length) L.send('deal', this.makeDeal(Tarn), L.players[0]);
+    else if (!L.dealer()) { this.phase = 'wait'; this.statusEl.textContent = t('waitFriend', { name: this.pname(this.online.hostLocal()) }); if (this.st) this.paint(); }
+    var act = await L.next(this.online.hostLocal(), function () { return { kind: 'deal', data: self.makeDeal(Tarn) }; }, 3500);
     if (!this.alive || !act) return;
     if (this.pendingSheet) { closeSheet(this.pendingSheet); this.pendingSheet = null; }
     if (act.data.reset) this.total = [0, 0];
@@ -9332,7 +10174,6 @@ TP.newRound = async function () {
     this.st = trFromDeal(act.data.hands, act.data.first, this.online.seat);
   } else {
     this.st = Tarn.newRound((this.round - 1) % 4, rnd);
-    if (this.online) { this.link.send('deal', { hands: esPackHands(this.st), first: this.st.first, round: this.round, reset: !!this.resetNext }); this.resetNext = false; }
   }
   this.paint();
   Snd.play('deal');
@@ -9345,14 +10186,14 @@ TP.newRound = async function () {
 };
 TP.step = function () {
   if (!this.alive) return;
-  var st = this.st, self = this;
+  var st = this.st, self = this, mine = st.turn === 0 && !(st.phase !== 'over' && st.phase !== 'redeal' && this.link && this.link.mine());
   if (st.phase === 'redeal') {
     this.tmsg(t('esAllPass')); this.round--;
-    return void setTimeout(function () { if (self.alive) self.newRound(); }, 1300);
+    return void setTimeout(function () { if (self.alive) self.newRound(); }, FAST ? 0 : 1300);
   }
-  if (st.phase === 'bid') return st.turn === 0 ? this.askBid() : this.botBid();
-  if (st.phase === 'trump') return st.declarer === 0 ? this.askTrump() : this.botTrump();
-  if (st.phase === 'play') return st.turn === 0 ? this.myTurn() : this.botPlay();
+  if (st.phase === 'bid') return mine ? this.askBid() : this.botBid();
+  if (st.phase === 'trump') return mine ? this.askTrump() : this.botTrump();
+  if (st.phase === 'play') return mine ? this.myTurn() : this.botPlay();
   if (st.phase === 'over') return this.roundOver();
 };
 TP.askBid = function () {
@@ -9377,10 +10218,10 @@ TP.askBid = function () {
     if (ev.target.closest('[data-ok]') && nums.length) self.doBid(0, sel);
   };
 };
-TP.doBid = async function (p, b) {
+TP.doBid = async function (p, b, quiet) {
   this.tt.stop();
   this.panel.hidden = true; this.panel.onclick = null;
-  if (p === 0 && this.online) this.link.send('bid', { b: b });
+  if (p === 0 && this.online && !quiet) this.link.send('bid', { b: b });
   Tarn.bid(this.st, p, b);
   this.phase = 'anim'; this.paint();
   this.bubble(p, b === 'pass' ? t('esPass') : String(b));
@@ -9395,10 +10236,10 @@ TP.botBid = async function () {
   this.phase = 'bot'; this.paint();
   this.bubble(p, THINK_DOTS, true);
   if (this.online) {
-    var act = await this.link.next();
+    var self = this, act = await this.link.next(p, function () { return { kind: 'bid', data: { b: Tarn.aiBid(self.st, p, 'medium') } }; });
     if (!this.alive || !act) return;
     this.bubble(p, '');
-    return this.doBid(p, act.data.b);
+    return this.doBid(p, act.data.b, true);
   }
   await sleep(700 * paceK());
   if (!this.alive) return;
@@ -9415,10 +10256,10 @@ TP.askTrump = function () {
   this.tt.start(this.timerSecs, function () { self.doTrump(0, Tarn.aiTrump(self.st, 0)); });
   this.panel.onclick = function (ev) { var s = ev.target.closest('[data-s]'); if (s) self.doTrump(0, s.getAttribute('data-s')); };
 };
-TP.doTrump = async function (p, suit) {
+TP.doTrump = async function (p, suit, quiet) {
   this.tt.stop();
   this.panel.hidden = true; this.panel.onclick = null;
-  if (p === 0 && this.online) this.link.send('trump', { s: suit });
+  if (p === 0 && this.online && !quiet) this.link.send('trump', { s: suit });
   Tarn.setTrump(this.st, p, suit);
   this.phase = 'anim'; this.paint();
   this.bubble(p, t('trTrump') + ' ' + ES_SUITS[suit]);
@@ -9432,15 +10273,15 @@ TP.botTrump = async function () {
   this.phase = 'bot'; this.paint();
   this.bubble(p, THINK_DOTS, true);
   if (this.online) {
-    var act = await this.link.next();
+    var self = this, act = await this.link.next(p, function () { return { kind: 'trump', data: { s: Tarn.aiTrump(self.st, p) } }; });
     if (!this.alive || !act) return;
     this.bubble(p, '');
-    return this.doTrump(p, act.data.s);
+    return this.doTrump(p, act.data.s, true);
   }
   await sleep(650 * paceK());
   if (!this.alive) return;
   this.bubble(p, '');
-  this.doTrump(p, Tarn.aiTrump(this.st, p));
+  this.doTrump(p, Tarn.aiTrump(this.st, p, this.online ? 'medium' : this.level));
 };
 TP.myTurn = function () {
   var self = this;
@@ -9459,19 +10300,19 @@ TP.botPlay = async function () {
   this.phase = 'bot'; this.paint();
   this.bubble(p, THINK_DOTS, true);
   if (this.online) {
-    var act = await this.link.next();
+    var self = this, act = await this.link.next(p, function () { return { kind: 'play', data: { id: Tarn.aiPlay(self.st, p, 'medium').id } }; });
     if (!this.alive || !act) return;
     this.bubble(p, '');
-    return this.playCard(p, act.data.id);
+    return this.playCard(p, act.data.id, true);
   }
   await sleep(600 * paceK());
   if (!this.alive) return;
   this.bubble(p, '');
   this.playCard(p, Tarn.aiPlay(this.st, p, this.level).id);
 };
-TP.playCard = async function (p, id) {
+TP.playCard = async function (p, id, quiet) {
   this.phase = 'anim';
-  if (p === 0 && this.online) this.link.send('play', { id: id });
+  if (p === 0 && this.online && !quiet) this.link.send('play', { id: id });
   var st = this.st, n = st.trick.length;
   var from = this.playedFrom(p, id);
   Tarn.play(st, p, id);
@@ -9502,7 +10343,7 @@ TP.roundOver = function () {
   this.phase = 'over'; this.paint();
   var done = this.total[0] >= this.target || this.total[1] >= this.target;
   var meWon = done && this.total[0] > this.total[1];
-  if (done) { S.stats.tarneeb.p++; if (meWon) S.stats.tarneeb.w++; save(); recordGame('tarneeb', meWon, !!this.online); }
+  if (done) { finishMatch(this, 'tarneeb', meWon, this.total[0] > this.total[1] ? [0, 2] : [1, 3]); }
   if (meWon) confetti();
   Snd.play(done ? (meWon ? 'win' : 'lose') : 'pop');
   var row = function (k, cls) {
@@ -9512,7 +10353,7 @@ TP.roundOver = function () {
   var mine = sc.team === 0;
   var sub = t(sc.made ? (mine ? 'trMadeUs' : 'trMadeThem') : (mine ? 'trFailUs' : 'trFailThem'), { n: sc.bid });
   var title = done ? t(meWon ? 'trWin' : 'trLose') : t('esRoundDone', { n: this.round });
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   var sh = openSheet('<p class="res-title">' + title + '</p><p class="res-sub">' + sub + '</p>' +
     '<table class="rtable es-tbl"><thead><tr><th></th><th>' + t('trTricks') + '</th><th>' + t('esPts') + '</th><th>' + t('esTotal') + ' / ' + this.target + '</th></tr></thead><tbody>' + row(0, ' class="me"') + row(1, '') + '</tbody></table>' +
     (guestWait ? waitNote(this.pname(this.online.hostLocal())) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
@@ -9660,7 +10501,7 @@ NP.step = function () {
   this.updateMeta();
   if (this.st.winner >= 0) return this.gameOver(this.st.winner);
   var self = this;
-  if (this.st.turn === 0) {
+  if (this.st.turn === 0 && !(this.link && this.link.mine())) {
     this.phase = 'roll'; this.rollBtn.hidden = false;
     this.tt.start(this.timerSecs, function () { if (self.phase === 'roll') { toast(t('timeUp'), 1500); self.myRoll(); } });
   } else {
@@ -9680,7 +10521,7 @@ NP.botRoll = async function () {
   this.play(1 + Math.floor(rnd() * 6));
 };
 NP.remoteRoll = async function () {
-  var act = await this.link.next();
+  var act = await this.link.next(this.st.turn, function () { return { kind: 'roll', data: { d: 1 + Math.floor(rnd() * 6) } }; });
   if (!this.alive || !act) return;
   var d = act.data && act.data.d;
   if (!(d >= 1 && d <= 6)) { toast(t('netErr')); return; }
@@ -9727,9 +10568,9 @@ NP.play = async function (d) {
 NP.gameOver = function (w) {
   this.phase = 'over'; this.tt.stop(); this.updateMeta(); this.rollBtn.hidden = true;
   var meWon = w === 0, self = this;
-  S.stats.snl.p++; if (meWon) S.stats.snl.w++; save(); recordGame('snl', meWon, !!this.online, this.online && this.online.n === 2 ? this.online.friend.uid : null);
+  finishMatch(this, 'snl', meWon, [w]);
   Snd.play(meWon ? 'win' : 'lose'); if (meWon) confetti();
-  var guestWait = this.online && this.online.role === 'guest';
+  var guestWait = roundWait(this);
   var sh = openSheet('<p class="res-title">' + (meWon ? t('snlWin') : esc(t('snlLose', { name: this.pname(w) }))) + '</p>' +
     (guestWait ? waitNote(this.pname(this.online.hostLocal())) + '<button class="btn plain" data-a="home">' + t('toHome') + '</button>'
       : '<div class="row-btns"><button class="btn plain" data-a="home">' + t('toHome') + '</button><button class="btn cta" data-a="again">' + t('again') + '</button></div>'), { locked: true });
@@ -9739,7 +10580,7 @@ NP.gameOver = function (w) {
     if (b.getAttribute('data-a') === 'home') renderHome();
     else { if (self.online) self.link.send('again', {}); self.newGame(); }
   });
-  if (guestWait) this.link.next().then(function (a) { if (!self.alive || !a) return; closeSheet(sh); self.newGame(); });
+  if (guestWait) this.link.next(this.online.hostLocal()).then(function (a) { if (!self.alive || !a) return; closeSheet(sh); self.newGame(); });
 };
 NP.refresh = function () {
   var phase = this.phase;
@@ -9748,7 +10589,7 @@ NP.refresh = function () {
 };
 
 /* ===== تشغيل ===== */
-(function () { var sp = Snd.play; Snd.play = function (k) { if (k === 'dice') buzz(20); else if (k === 'win') buzz([40, 60, 40]); return sp.apply(Snd, arguments); }; })();
+(function () { var sp = Snd.play; Snd.play = function (k) { if (FAST) return; if (k === 'dice') buzz(20); else if (k === 'win') buzz([40, 60, 40]); return sp.apply(Snd, arguments); }; })();
 readOpenParam();
 applyLang();
 document.documentElement.setAttribute('data-skin', S.skin);
